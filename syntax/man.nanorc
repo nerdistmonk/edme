@@ -4,7 +4,6 @@
 ## License:  GPL version 3 or newer
 
 syntax man "\.[1-9]x?$"
-magic "troff or preprocessor input"
 comment ".\""
 
 # Section headers, title line, and paragraphs.

@@ -102,11 +102,6 @@ void delete_node(linestruct *line)
 	/* If the first line on the screen gets deleted, step one back. */
 	if (line == openfile->edittop)
 		openfile->edittop = line->prev;
-#ifdef ENABLE_WRAPPING
-	/* If the spill-over line for hard-wrapping is deleted... */
-	if (line == openfile->spillage_line)
-		openfile->spillage_line = NULL;
-#endif
 	free(line->data);
 #ifdef ENABLE_COLOR
 	free(line->multidata);
@@ -534,7 +529,7 @@ void usage(void)
 	print_opt("-L", "--nonewlines", N_("Don't add an automatic newline"));
 #endif
 #ifdef ENABLED_WRAPORJUSTIFY
-	print_opt("-M", "--trimblanks", N_("Trim tail spaces when hard-wrapping"));
+	print_opt("-M", "--trimblanks", N_("Trim tail spaces when justifying"));
 #endif
 #ifndef NANO_TINY
 	print_opt("-N", "--noconvert", N_("Don't convert files from DOS format"));
@@ -572,9 +567,6 @@ void usage(void)
 	print_opt("-Z", "--zap", N_("Let Bsp and Del erase a marked region"));
 	print_opt("-a", "--atblanks", N_("When soft-wrapping, do it at whitespace"));
 #endif
-#ifdef ENABLE_WRAPPING
-	print_opt("-b", "--breaklonglines", N_("Automatically hard-wrap overlong lines"));
-#endif
 	print_opt("-c", "--constantshow", N_("Constantly show cursor position"));
 	print_opt("-d", "--rebinddelete", N_("Fix Backspace/Delete confusion problem"));
 #ifndef NANO_TINY
@@ -584,8 +576,8 @@ void usage(void)
 	print_opt(_("-f <file>"), _("--rcfile=<file>"),
 					N_("Use only this file for configuring nano"));
 #endif
-#if defined(ENABLE_BROWSER) || defined(ENABLE_HELP)
-	print_opt("-g", "--showcursor", N_("Show cursor in file browser & help text"));
+#ifdef ENABLE_HELP
+	print_opt("-g", "--showcursor", N_("Show cursor in help text"));
 #endif
 	print_opt("-h", "--help", N_("Show this help text and exit"));
 #ifndef NANO_TINY
@@ -602,17 +594,13 @@ void usage(void)
 #ifndef NANO_TINY
 	print_opt("-n", "--noread", N_("Do not read the file (only write it)"));
 #endif
-#ifdef ENABLE_OPERATINGDIR
-	print_opt(_("-o <dir>"), _("--operatingdir=<dir>"),
-					N_("Set operating directory"));
-#endif
 	print_opt("-p", "--preserve", N_("Preserve XON (^Q) and XOFF (^S) keys"));
 #ifndef NANO_TINY
 	print_opt("-q", "--indicator", N_("Show a position+portion indicator"));
 #endif
 #ifdef ENABLED_WRAPORJUSTIFY
 	print_opt(_("-r <number>"), _("--fill=<number>"),
-					N_("Set width for hard-wrap and justify"));
+					N_("Set width for justify"));
 #endif
 #ifdef ENABLE_SPELLER
 	if (!ISSET(RESTRICTED))
@@ -624,18 +612,12 @@ void usage(void)
 	print_opt("-u", "--unix", N_("Save a file by default in Unix format"));
 #endif
 	print_opt("-v", "--view", N_("View mode (read-only)"));
-#ifdef ENABLE_WRAPPING
-	print_opt("-w", "--nowrap", N_("Don't hard-wrap long lines [default]"));
-#endif
 	print_opt("-x", "--nohelp", N_("Don't show the two help lines"));
 #ifndef NANO_TINY
 	print_opt("-y", "--afterends", N_("Make Ctrl+Right stop at word ends"));
 #endif
 #ifdef ENABLE_COLOR
 	print_opt("-z", "--listsyntaxes", N_("List the names of available syntaxes"));
-#endif
-#ifdef HAVE_LIBMAGIC
-	print_opt("-!", "--magic", N_("Also try magic to determine syntax"));
 #endif
 #ifndef NANO_TINY
 	print_opt("-@", "--colonparsing", N_("Accept 'filename:linenumber' notation"));
@@ -662,129 +644,30 @@ void version(void)
 #endif
 	printf(_(" Compiled options:"));
 
-#ifdef NANO_TINY
-	printf(" --enable-tiny");
-#ifdef ENABLE_BROWSER
-	printf(" --enable-browser");
-#endif
-#ifdef ENABLE_COLOR
-	printf(" --enable-color");
-#endif
 #ifdef ENABLE_EXTRA
-	printf(" --enable-extra");
-#endif
-#ifdef ENABLE_FORMATTER
-	printf(" --enable-formatter");
-#endif
-#ifdef ENABLE_HELP
-	printf(" --enable-help");
+	printf(" ENABLE_EXTRA=ON");
+#else
+	printf(" ENABLE_EXTRA=OFF");
 #endif
 #ifdef ENABLE_HISTORIES
-	printf(" --enable-histories");
-#endif
-#ifdef ENABLE_JUSTIFY
-	printf(" --enable-justify");
-#endif
-#ifdef HAVE_LIBMAGIC
-	printf(" --enable-libmagic");
-#endif
-#ifdef ENABLE_LINENUMBERS
-	printf(" --enable-linenumbers");
+	printf(" ENABLE_HISTORIES=ON");
+#else
+	printf(" ENABLE_HISTORIES=OFF");
 #endif
 #ifdef ENABLE_LINTER
-	printf(" --enable-linter");
+	printf(" ENABLE_LINTER=ON");
+#else
+	printf(" ENABLE_LINTER=OFF");
 #endif
-#ifdef ENABLE_MOUSE
-	printf(" --enable-mouse");
-#endif
-#ifdef ENABLE_NANORC
-	printf(" --enable-nanorc");
-#endif
-#ifdef ENABLE_MULTIBUFFER
-	printf(" --enable-multibuffer");
-#endif
-#ifdef ENABLE_OPERATINGDIR
-	printf(" --enable-operatingdir");
-#endif
-#ifdef ENABLE_SPELLER
-	printf(" --enable-speller");
-#endif
-#ifdef ENABLE_TABCOMP
-	printf(" --enable-tabcomp");
-#endif
-#ifdef ENABLE_WRAPPING
-	printf(" --enable-wrapping");
-#endif
-#else /* !NANO_TINY */
-#ifndef ENABLE_BROWSER
-	printf(" --disable-browser");
-#endif
-#ifndef ENABLE_COLOR
-	printf(" --disable-color");
-#endif
-#ifndef ENABLE_COMMENT
-	printf(" --disable-comment");
-#endif
-#ifndef ENABLE_EXTRA
-	printf(" --disable-extra");
-#endif
-#ifndef ENABLE_FORMATTER
-	printf(" --disable-formatter");
-#endif
-#ifndef ENABLE_HELP
-	printf(" --disable-help");
-#endif
-#ifndef ENABLE_HISTORIES
-	printf(" --disable-histories");
-#endif
-#ifndef ENABLE_JUSTIFY
-	printf(" --disable-justify");
-#endif
-#ifndef HAVE_LIBMAGIC
-	printf(" --disable-libmagic");
-#endif
-#ifndef ENABLE_LINENUMBERS
-	printf(" --disable-linenumbers");
-#endif
-#ifndef ENABLE_LINTER
-	printf(" --disable-linter");
-#endif
-#ifndef ENABLE_MOUSE
-	printf(" --disable-mouse");
-#endif
-#ifndef ENABLE_MULTIBUFFER
-	printf(" --disable-multibuffer");
-#endif
-#ifndef ENABLE_NANORC
-	printf(" --disable-nanorc");
-#endif
-#ifndef ENABLE_OPERATINGDIR
-	printf(" --disable-operatingdir");
-#endif
-#ifndef ENABLE_SPELLER
-	printf(" --disable-speller");
-#endif
-#ifndef ENABLE_TABCOMP
-	printf(" --disable-tabcomp");
-#endif
-#ifndef ENABLE_WORDCOMPLETION
-	printf(" --disable-wordcomp");
-#endif
-#ifndef ENABLE_WRAPPING
-	printf(" --disable-wrapping");
-#endif
-#endif /* !NANO_TINY */
-
 #ifdef DEBUG
-	printf(" --enable-debug");
-#endif
-#ifndef ENABLE_NLS
-	printf(" --disable-nls");
+	printf(" ENABLE_DEBUG=ON");
+#else
+	printf(" ENABLE_DEBUG=OFF");
 #endif
 #ifdef ENABLE_UTF8
-	printf(" --enable-utf8");
+	printf(" ENABLE_UTF8=ON");
 #else
-	printf(" --disable-utf8");
+	printf(" ENABLE_UTF8=OFF");
 #endif
 	printf("\n");
 }
@@ -1038,7 +921,6 @@ void handle_sigwinch(int signal)
 {
 	/* Let the input routine know that a SIGWINCH has occurred. */
 	the_window_resized = TRUE;
-	resized_for_browser = TRUE;
 }
 
 /* Reinitialize and redraw the screen completely. */
@@ -1130,7 +1012,7 @@ void toggle_this(int flag)
 #endif
 	}
 
-	if (flag == AUTOINDENT || flag == BREAK_LONG_LINES || flag == SOFTWRAP) {
+	if (flag == AUTOINDENT || flag == SOFTWRAP) {
 		if (ISSET(MINIBAR) && !ISSET(ZERO) && ISSET(STATEFLAGS))
 			return;
 		if (ISSET(STATEFLAGS))
@@ -1317,7 +1199,7 @@ void unbound_key(int code)
 		statusline(AHEM, _("Unbindable key: ^["));
 	else if (code < 0x20)
 		statusline(AHEM, _("Unbound key: %s%c"), "^", code + 0x40);
-#if defined(ENABLE_BROWSER) || defined (ENABLE_HELP)
+#ifdef ENABLE_HELP
 	else
 		statusline(AHEM, _("Unbound key: %s%c"), "", code);
 #endif
@@ -1533,11 +1415,6 @@ void inject(char *burst, size_t count)
 	update_undo(ADD);
 #endif
 
-#ifdef ENABLE_WRAPPING
-	if (ISSET(BREAK_LONG_LINES))
-		do_wrap();
-#endif
-
 	openfile->placewewant = xplustabs();
 
 #ifndef NANO_TINY
@@ -1725,10 +1602,6 @@ int main(int argc, char **argv)
 	bool fill_used = FALSE;
 		/* Was the fill option used on the command line? */
 #endif
-#ifdef ENABLE_WRAPPING
-	int hardwrap = -2;
-		/* Becomes 0 when --nowrap and 1 when --breaklonglines is used. */
-#endif
 #ifdef ENABLE_JUSTIFY
 	int quoterc;
 		/* Whether the quoting regex was compiled successfully. */
@@ -1755,15 +1628,12 @@ int main(int argc, char **argv)
 #ifdef ENABLE_COLOR
 		{"syntax", 1, NULL, 'Y'},
 #endif
-#ifdef ENABLE_WRAPPING
-		{"breaklonglines", 0, NULL, 'b'},
-#endif
 		{"constantshow", 0, NULL, 'c'},
 		{"rebinddelete", 0, NULL, 'd'},
 #ifdef ENABLE_NANORC
 		{"rcfile", 1, NULL, 'f'},
 #endif
-#if defined(ENABLE_BROWSER) || defined(ENABLE_HELP)
+#ifdef ENABLE_HELP
 		{"showcursor", 0, NULL, 'g'},
 #endif
 		{"help", 0, NULL, 'h'},
@@ -1772,9 +1642,6 @@ int main(int argc, char **argv)
 #endif
 #ifdef ENABLE_MOUSE
 		{"mouse", 0, NULL, 'm'},
-#endif
-#ifdef ENABLE_OPERATINGDIR
-		{"operatingdir", 1, NULL, 'o'},
 #endif
 		{"preserve", 0, NULL, 'p'},
 #ifdef ENABLED_WRAPORJUSTIFY
@@ -1785,9 +1652,6 @@ int main(int argc, char **argv)
 #endif
 		{"saveonexit", 0, NULL, 't'},
 		{"view", 0, NULL, 'v'},
-#ifdef ENABLE_WRAPPING
-		{"nowrap", 0, NULL, 'w'},
-#endif
 		{"nohelp", 0, NULL, 'x'},
 #ifdef ENABLE_COLOR
 		{"listsyntaxes", 0, NULL, 'z'},
@@ -1826,9 +1690,6 @@ int main(int argc, char **argv)
 		{"zero", 0, NULL, '0'},
 		{"solosidescroll", 0, NULL, '1'},
 #endif
-#ifdef HAVE_LIBMAGIC
-		{"magic", 0, NULL, '!'},
-#endif
 		{NULL, 0, NULL, 0}
 	};
 
@@ -1858,20 +1719,12 @@ int main(int argc, char **argv)
 	setlocale(LC_ALL, "");
 #endif
 
-#ifdef ENABLE_NLS
-	bindtextdomain(PACKAGE, LOCALEDIR);
-	textdomain(PACKAGE);
-#endif
-
-	/* Set a sensible default, different from what Pico does. */
-	SET(NO_WRAP);
-
 	/* If the executable's name starts with 'r', activate restricted mode. */
 	if (*(tail(argv[0])) == 'r')
 		SET(RESTRICTED);
 
 	while ((optchr = getopt_long(argc, argv, "ABC:DEFGHIJ:KLMNOPQ:RST:UVWX:Y:Z"
-				"abcdef:ghijklmno:pqr:s:tuvwxyz!@%_01/", long_options, NULL)) > 0) {
+				"acdef:ghijklmnpqr:s:tuvxyz@%_01/", long_options, NULL)) > 0) {
 		switch (optchr) {
 #ifndef NANO_TINY
 			case 'A':
@@ -1994,11 +1847,6 @@ int main(int argc, char **argv)
 				SET(AT_BLANKS);
 				break;
 #endif
-#ifdef ENABLE_WRAPPING
-			case 'b':
-				hardwrap = 1;
-				break;
-#endif
 			case 'c':
 				SET(CONSTANT_SHOW);
 				break;
@@ -2015,7 +1863,7 @@ int main(int argc, char **argv)
 				custom_nanorc = reuse_with_copy(custom_nanorc, optarg);
 				break;
 #endif
-#if defined(ENABLE_BROWSER) || defined(ENABLE_HELP)
+#ifdef ENABLE_HELP
 			case 'g':
 				SET(SHOW_CURSOR);
 				break;
@@ -2047,11 +1895,6 @@ int main(int argc, char **argv)
 #ifndef NANO_TINY
 			case 'n':
 				SET(NOREAD_MODE);
-				break;
-#endif
-#ifdef ENABLE_OPERATINGDIR
-			case 'o':
-				operating_dir = reuse_with_copy(operating_dir, optarg);
 				break;
 #endif
 			case 'p':
@@ -2090,11 +1933,6 @@ int main(int argc, char **argv)
 			case 'v':
 				SET(VIEW_MODE);
 				break;
-#ifdef ENABLE_WRAPPING
-			case 'w':
-				hardwrap = 0;
-				break;
-#endif
 			case 'x':
 				SET(NO_HELP);
 				break;
@@ -2110,11 +1948,6 @@ int main(int argc, char **argv)
 				if (syntaxes)
 					list_syntax_names();
 				exit(0);
-#endif
-#ifdef HAVE_LIBMAGIC
-			case '!':
-				SET(USE_MAGIC);
-				break;
 #endif
 #ifndef NANO_TINY
 			case 0xCC:
@@ -2186,9 +2019,6 @@ int main(int argc, char **argv)
 		size_t stripeclm_cmdline = stripe_column;
 		ssize_t tabsize_cmdline = tabsize;
 #endif
-#ifdef ENABLE_OPERATINGDIR
-		char *operating_dir_cmdline = operating_dir;
-#endif
 #ifdef ENABLE_JUSTIFY
 		char *quotestr_cmdline = quotestr;
 #endif
@@ -2204,9 +2034,6 @@ int main(int argc, char **argv)
 #ifndef NANO_TINY
 		backup_dir = NULL;
 		word_chars = NULL;
-#endif
-#ifdef ENABLE_OPERATINGDIR
-		operating_dir = NULL;
 #endif
 #ifdef ENABLE_JUSTIFY
 		quotestr = NULL;
@@ -2236,12 +2063,6 @@ int main(int argc, char **argv)
 		if (tabsize_cmdline != -1)
 			tabsize = tabsize_cmdline;
 #endif
-#ifdef ENABLE_OPERATINGDIR
-		if (operating_dir_cmdline || ISSET(RESTRICTED)) {
-			free(operating_dir);
-			operating_dir = operating_dir_cmdline;
-		}
-#endif
 #ifdef ENABLE_JUSTIFY
 		if (quotestr_cmdline) {
 			free(quotestr);
@@ -2256,22 +2077,11 @@ int main(int argc, char **argv)
 		strip_leading_blanks_from(alt_speller);
 #endif
 
-		/* If an rcfile undid the default setting, copy it to the new flag. */
-		if (!ISSET(NO_WRAP))
-			SET(BREAK_LONG_LINES);
-
 		/* Simply OR the boolean flags from rcfile and command line. */
 		for (size_t i = 0; i < sizeof(flags) / sizeof(flags[0]); i++)
 			flags[i] |= flags_cmdline[i];
 	}
 #endif /* ENABLE_NANORC */
-
-#ifdef ENABLE_WRAPPING
-	if (hardwrap == 0)
-		UNSET(BREAK_LONG_LINES);
-	else if (hardwrap == 1)
-		SET(BREAK_LONG_LINES);
-#endif
 
 	/* If the user wants bold instead of reverse video for hilited text... */
 	if (ISSET(BOLD_TEXT))
@@ -2323,13 +2133,6 @@ int main(int argc, char **argv)
 	if (backup_dir && !ISSET(RESTRICTED))
 		init_backup_dir();
 #endif
-#ifdef ENABLE_OPERATINGDIR
-	/* Set up the operating directory.  This entails chdir()ing there,
-	 * so that file reads and writes will be based there. */
-	if (operating_dir)
-		init_operating_dir();
-#endif
-
 #ifdef ENABLE_JUSTIFY
 	/* Set the default value for things that weren't specified. */
 	if (punct == NULL)

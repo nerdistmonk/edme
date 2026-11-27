@@ -107,44 +107,6 @@ void help_init(void)
 				"are available in Write File mode:\n\n");
 		htx[1] = NULL;
 		htx[2] = NULL;
-#ifdef ENABLE_BROWSER
-	} else if (currmenu == MBROWSER) {
-		htx[0] = N_("File Browser Help Text\n\n "
-				"The file browser is used to visually browse the "
-				"directory structure to select a file for reading "
-				"or writing.  You may use the arrow keys or Page Up/"
-				"Down to browse through the files, and S or Enter to "
-				"choose the selected file or enter the selected "
-				"directory.  To move up one level, select the "
-				"directory called \"..\" at the top of the file "
-				"list.\n\n The following function keys are available "
-				"in the file browser:\n\n");
-		htx[1] = NULL;
-		htx[2] = NULL;
-	} else if (currmenu == MWHEREISFILE) {
-		htx[0] = N_("Browser Search Command Help Text\n\n "
-				"Enter the words or characters you would like to "
-				"search for, and then press Enter.  If there is a "
-				"match for the text you entered, the screen will be "
-				"updated to the location of the nearest match for the "
-				"search string.\n\n The previous search string will be "
-				"shown in brackets after the search prompt.  Hitting "
-				"Enter without entering any text will perform the "
-				"previous search.\n\n");
-		htx[1] = N_(" The following function keys "
-				"are available at this prompt:\n\n");
-		htx[2] = NULL;
-	} else if (currmenu == MGOTODIR) {
-		htx[0] = N_("Browser Go To Directory Help Text\n\n "
-				"Enter the name of the directory you would like to "
-				"browse to.\n\n If tab completion has not been "
-				"disabled, you can use the Tab key to (attempt to) "
-				"automatically complete the directory name.\n\n The "
-				"following function keys are available in Browser Go "
-				"To Directory mode:\n\n");
-		htx[1] = NULL;
-		htx[2] = NULL;
-#endif
 #ifndef NANO_TINY
 	} else if (currmenu == MEXECUTE) {
 		htx[0] = N_("Execute Command Help Text\n\n "
@@ -551,15 +513,8 @@ void show_help(void)
 
 	bottombars(oldmenu);
 
-#ifdef ENABLE_BROWSER
-	if (oldmenu & (MBROWSER|MGOTODIR|MWHEREISFILE))
-		browser_refresh();
-	else
-#endif
-	{
-		titlebar(NULL);
-		edit_refresh();
-	}
+	titlebar(NULL);
+	edit_refresh();
 }
 
 #endif /* ENABLE_HELP */
@@ -570,7 +525,7 @@ void do_help(void)
 #ifdef ENABLE_HELP
 	show_help();
 #else
-	if (currmenu & (MMAIN|MBROWSER))
+	if (currmenu & MMAIN)
 		statusbar(_("^F = Ctrl+F    M-F = Alt+F"));
 	else
 		beep();

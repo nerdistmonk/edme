@@ -1,7 +1,6 @@
 ## Syntax highlighting for HTML.
 
 syntax html "\.html?$"
-magic "HTML document"
 comment "<!--|-->"
 
 formatter tidy -m -q

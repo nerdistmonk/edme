@@ -10,22 +10,19 @@ Prerequisites
 
 To successfully compile GNU nano from git, you'll need the following:
 
-    autoconf    (version >= 2.69)
-    automake    (version >= 1.14)
-    autopoint   (version >= 0.21)
+    cmake       (version >= 3.18)
     gcc         (version >= 5.0)
-    gettext     (version >= 0.21)
     git         (version >= 2.7.4)
-    groff       (version >= 1.12)
     make        (any version)
-    pkg-config  (version >= 0.22)
-    texinfo     (version >= 4.0)
+    texinfo     (optional: provides makeinfo, needed for nano.info)
 
 You will also need to have the header files for ncurses installed,
 from libncurses-dev on Debian, ncurses-devel on Fedora, or similar.
 
+Only Linux is supported.
+
 These should all be available in your distro's package manager or
-software center, or otherwise on any GNU mirror.
+software center.
 
 
 Clone the source
@@ -38,27 +35,22 @@ subdirectory called 'nano' containing a copy of all of the files:
     $ git clone git://git.git.savannah.gnu.org/nano.git
 
 
-Generate the configure script
------------------------------
-
-Once you have the sources in the "nano" directory,
-
-    $ cd nano
-    $ ./autogen.sh
-
-This will set up a configure script and a Makefile.in file.
-
-
 Configure your build
 --------------------
 
-To configure your build, run the configure script from the nano source
-directory:
+Once you have the sources in the "nano" directory, configure the build.
+The build files go in a separate 'build' directory, so the source tree
+stays untouched:
 
-    $ ./configure [--add-options-here]
+    $ cd nano
+    $ cmake -S . -B build [-DOPTION=VALUE ...]
 
-Use --sysconfdir=/etc when you want your self-compiled nano to read
-/etc/nanorc instead of /usr/local/etc/nanorc.
+The optional features (ENABLE_EXTRA, ENABLE_HISTORIES, ENABLE_LINTER,
+ENABLE_DEBUG, and ALTRCNAME) are described in doc/nano.texi under
+"Building and its options".
+
+Use -DCMAKE_INSTALL_SYSCONFDIR=/etc when you want your self-compiled nano
+to read /etc/nanorc instead of /usr/local/etc/nanorc.
 
 
 Build and install
@@ -66,18 +58,18 @@ Build and install
 
 From the nano source directory, build the code with:
 
-    $ make
+    $ cmake --build build
 
 Then, once it's done compiling, run:
 
-    $ make install
+    $ sudo cmake --install build
 
 which should copy various files (i.e. the nano executable, the info and
 man pages, and syntax highlighting pattern files) to their appropriate
 directories.
 
 If you're installing into the default install directory (/usr/local),
-you'll need to run that "make install" command with root privileges.
+you'll need to run that install command with root privileges.
 
 
 Problems?

@@ -60,9 +60,6 @@ static const rcoption rcopts[] = {
 #ifdef ENABLE_JUSTIFY
 	{"brackets", 0},
 #endif
-#ifdef ENABLE_WRAPPING
-	{"breaklonglines", BREAK_LONG_LINES},
-#endif
 	{"casesensitive", CASE_SENSITIVE},
 #ifndef NANO_TINY
 	{"colonparsing", COLON_PARSING},
@@ -100,9 +97,6 @@ static const rcoption rcopts[] = {
 #ifndef NANO_TINY
 	{"locking", LOCKING},
 #endif
-#ifdef HAVE_LIBMAGIC
-	{"magic", USE_MAGIC},
-#endif
 #ifndef NANO_TINY
 	{"matchbrackets", 0},
 	{"minibar", MINIBAR},
@@ -123,14 +117,8 @@ static const rcoption rcopts[] = {
 #endif
 	{"nohelp", NO_HELP},
 	{"nonewlines", NO_NEWLINES},
-#ifdef ENABLE_WRAPPING
-	{"nowrap", NO_WRAP},  /* Deprecated; remove in 2027. */
-#endif
 #ifdef ENABLE_COLOR
 	{"numbercolor", LINE_NUMBER + _FENCE_},
-#endif
-#ifdef ENABLE_OPERATINGDIR
-	{"operatingdir", 0},
 #endif
 #ifdef ENABLE_HISTORIES
 	{"positionlog", POSITIONLOG},
@@ -487,17 +475,6 @@ keystruct *strtosc(const char *input)
 	else if (!strcmp(input, "flipnewbuffer"))
 		s->func = flip_newbuffer;
 #endif
-#ifdef ENABLE_BROWSER
-	else if (!strcmp(input, "tofiles") ||
-	         !strcmp(input, "browser"))
-		s->func = to_files;
-	else if (!strcmp(input, "gotodir"))
-		s->func = goto_dir;
-	else if (!strcmp(input, "firstfile"))
-		s->func = to_first_file;
-	else if (!strcmp(input, "lastfile"))
-		s->func = to_last_file;
-#endif
 	else {
 #ifndef NANO_TINY
 		s->func = do_toggle;
@@ -525,10 +502,6 @@ keystruct *strtosc(const char *input)
 			s->toggle = AUTOINDENT;
 		else if (!strcmp(input, "cutfromcursor"))
 			s->toggle = CUT_FROM_CURSOR;
-#ifdef ENABLE_WRAPPING
-		else if (!strcmp(input, "breaklonglines"))
-			s->toggle = BREAK_LONG_LINES;
-#endif
 		else if (!strcmp(input, "tabstospaces"))
 			s->toggle = TABS_TO_SPACES;
 #ifdef ENABLE_MOUSE
@@ -545,17 +518,15 @@ keystruct *strtosc(const char *input)
 	return s;
 }
 
-#define NUMBER_OF_MENUS  16
+#define NUMBER_OF_MENUS  13
 const char *menunames[NUMBER_OF_MENUS] = { "main", "search", "replace", "replacewith",
 											"yesno", "gotoline", "writeout", "insert",
 											"execute", "help", "spell", "linter",
-											"browser", "whereisfile", "gotodir",
 											"all" };
 int menusymbols[NUMBER_OF_MENUS] = { MMAIN, MWHEREIS, MREPLACE, MREPLACEWITH,
 									MYESNO, MGOTOLINE, MWRITEFILE, MINSERTFILE,
 									MEXECUTE, MHELP, MSPELL, MLINTER,
-									MBROWSER, MWHEREISFILE, MGOTODIR,
-									MMOST|MBROWSER|MHELP|MYESNO };
+									MMOST|MHELP|MYESNO };
 
 /* Return the symbol that corresponds to the given menu name. */
 int name_to_menu(const char *name)
@@ -730,7 +701,6 @@ void begin_new_syntax(char *ptr)
 	live_syntax->augmentations = NULL;
 	live_syntax->extensions = NULL;
 	live_syntax->headers = NULL;
-	live_syntax->magics = NULL;
 	live_syntax->linter = NULL;
 	live_syntax->formatter = NULL;
 	live_syntax->tabstring = NULL;
@@ -885,17 +855,17 @@ void parse_binding(char *ptr, bool dobind)
 	/* Limit the given menu to those where the function exists;
 	 * first handle five special cases, then the general case. */
 	if (is_universal(newsc->func))
-		menu &= MMOST|MBROWSER;
+		menu &= MMOST;
 #ifndef NANO_TINY
 	else if (newsc->func == do_toggle && newsc->toggle == NO_HELP)
-		menu &= (MMOST|MBROWSER|MYESNO) & ~MFINDINHELP;
+		menu &= (MMOST|MYESNO) & ~MFINDINHELP;
 	else if (newsc->func == do_toggle)
 		menu &= MMAIN;
 #endif
 	else if (newsc->func == full_refresh)
-		menu &= MMOST|MBROWSER|MHELP|MYESNO;
+		menu &= MMOST|MHELP|MYESNO;
 	else if (newsc->func == (functionptrtype)implant)
-		menu &= MMOST|MBROWSER|MHELP;
+		menu &= MMOST|MHELP;
 	else {
 		/* Tally up the menus where the function exists. */
 		for (funcstruct *f = allfuncs; f != NULL; f = f->next)
@@ -1408,9 +1378,9 @@ bool parse_syntax_commands(char *keyword, char *ptr)
  * a function that we consider 'vital' (such as "Exit"). */
 static void check_vitals_mapped(void)
 {
-#define VITALS  4
-	void (*vitals[VITALS])(void) = { do_exit, do_exit, do_exit, do_cancel };
-	int inmenus[VITALS] = { MMAIN, MBROWSER, MHELP, MYESNO };
+#define VITALS  3
+	void (*vitals[VITALS])(void) = { do_exit, do_exit, do_cancel };
+	int inmenus[VITALS] = { MMAIN, MHELP, MYESNO };
 
 	for (int v = 0; v < VITALS; v++) {
 		for (funcstruct *f = allfuncs; f != NULL; f = f->next) {
@@ -1516,7 +1486,7 @@ void parse_rcfile(FILE *rcstream, bool just_syntax, bool intros_only)
 
 			/* File-matching commands need to be processed immediately;
 			 * other commands are stored for possible later processing. */
-			if (strcmp(keyword, "header") == 0 || strcmp(keyword, "magic") == 0) {
+			if (strcmp(keyword, "header") == 0) {
 				free(argument);
 				live_syntax = sntx;
 				opensyntax = TRUE;
@@ -1551,11 +1521,6 @@ void parse_rcfile(FILE *rcstream, bool just_syntax, bool intros_only)
 		} else if (strcmp(keyword, "header") == 0) {
 			if (intros_only)
 				grab_and_store("header", ptr, &live_syntax->headers);
-		} else if (strcmp(keyword, "magic") == 0) {
-#ifdef HAVE_LIBMAGIC
-			if (intros_only)
-				grab_and_store("magic", ptr, &live_syntax->magics);
-#endif
 		} else if (just_syntax && (strcmp(keyword, "set") == 0 ||
 								strcmp(keyword, "unset") == 0 ||
 								strcmp(keyword, "bind") == 0 ||
@@ -1717,10 +1682,6 @@ void parse_rcfile(FILE *rcstream, bool just_syntax, bool intros_only)
 #ifndef NANO_TINY
 		else if (strcmp(option, "backupdir") == 0)
 			backup_dir = reuse_with_copy(backup_dir, argument);
-#endif
-#ifdef ENABLE_OPERATINGDIR
-		else if (strcmp(option, "operatingdir") == 0)
-			operating_dir = reuse_with_copy(operating_dir, argument);
 #endif
 #ifndef NANO_TINY
 		else if (strcmp(option, "whitespace") == 0) {

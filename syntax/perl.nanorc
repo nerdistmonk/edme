@@ -2,7 +2,6 @@
 
 syntax perl "\.p[lm]$"
 header "^#!.*perl"
-magic "Perl script"
 comment "#"
 
 # Functions.

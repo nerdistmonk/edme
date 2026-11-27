@@ -4,7 +4,6 @@
 ## License:  GPL version 3 or newer
 
 syntax asm "\.(S|s|asm)$"
-magic "assembler source"
 comment "//"
 
 color red "\<[[:alpha:]_]{2,}\>"

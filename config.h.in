@@ -1,0 +1,58 @@
+/* Build configuration for GNU nano. Generated from config.h.in by CMake. */
+
+#ifndef NANO_CONFIG_H
+#define NANO_CONFIG_H
+
+/* Matches AC_USE_SYSTEM_EXTENSIONS from the old Autotools build (needed for wcwidth). */
+#ifndef _GNU_SOURCE
+#define _GNU_SOURCE 1
+#endif
+
+#define VERSION "@PROJECT_VERSION@"
+#define PACKAGE_STRING "GNU nano @PROJECT_VERSION@"
+#define SYSCONFDIR "@NANO_SYSCONFDIR@"
+#define NANO_REG_EXTENDED @NANO_REG_EXTENDED@
+@NANO_RCFILE_DEFINE@
+@NANO_DEBUG_DEFINE@
+
+#define ENABLE_COLOR 1
+#define ENABLE_COMMENT 1
+#define ENABLE_FORMATTER 1
+#define ENABLE_HELP 1
+#define ENABLE_JUSTIFY 1
+#define ENABLE_LINENUMBERS 1
+#define ENABLE_MOUSE 1
+#define ENABLE_MULTIBUFFER 1
+#define ENABLE_NANORC 1
+#define ENABLE_SPELLER 1
+#define ENABLE_TABCOMP 1
+#define ENABLE_WORDCOMPLETION 1
+
+#cmakedefine ENABLE_EXTRA 1
+#cmakedefine ENABLE_HISTORIES 1
+#cmakedefine ENABLE_LINTER 1
+#cmakedefine ENABLE_UTF8 1
+#cmakedefine NEED_XOPEN_SOURCE_EXTENDED 1
+
+#cmakedefine HAVE_DEFINE_KEY 1
+#cmakedefine HAVE_FCHMOD 1
+#cmakedefine HAVE_FCHOWN 1
+#cmakedefine HAVE_FLOCKFILE 1
+#cmakedefine HAVE_FORK 1
+#cmakedefine HAVE_FSYNC 1
+#cmakedefine HAVE_FUNLOCKFILE 1
+#cmakedefine HAVE_GETEUID 1
+#cmakedefine HAVE_KEY_DEFINED 1
+#cmakedefine HAVE_LIMITS_H 1
+#cmakedefine HAVE_NCURSES_H 1
+#cmakedefine HAVE_PIPE 1
+#cmakedefine HAVE_PWD_H 1
+#cmakedefine HAVE_SET_ESCDELAY 1
+#cmakedefine HAVE_SYS_PARAM_H 1
+#cmakedefine HAVE_TERMIOS_H 1
+#cmakedefine HAVE_TERM_H 1
+#cmakedefine HAVE_USE_DEFAULT_COLORS 1
+#cmakedefine HAVE_WAIT 1
+#cmakedefine HAVE_WAITPID 1
+
+#endif

@@ -24,9 +24,6 @@
 #ifdef ENABLE_COLOR
 
 #include <errno.h>
-#ifdef HAVE_MAGIC_H
-#include <magic.h>
-#endif
 #include <string.h>
 
 static bool defaults_allowed = FALSE;
@@ -172,42 +169,6 @@ void find_and_prime_applicable_syntax(void)
 			if (found_in_list(sntx->headers, openfile->filetop->data))
 				break;
 	}
-
-#ifdef HAVE_LIBMAGIC
-	/* If we still don't have an answer, try using magic (when requested). */
-	if (sntx == NULL && !inhelp && ISSET(USE_MAGIC)) {
-		struct stat fileinfo;
-		magic_t cookie = NULL;
-		const char *magicstring = NULL;
-
-		if (stat(openfile->filename, &fileinfo) == 0) {
-			/* Open the magic database and get a diagnosis of the file. */
-			cookie = magic_open(MAGIC_SYMLINK |
-#ifdef DEBUG
-									MAGIC_DEBUG | MAGIC_CHECK |
-#endif
-									MAGIC_ERROR);
-			if (cookie == NULL || magic_load(cookie, NULL) < 0)
-				statusline(ALERT, _("magic_load() failed: %s"), strerror(errno));
-			else {
-				magicstring = magic_file(cookie, openfile->filename);
-				if (magicstring == NULL)
-					statusline(ALERT, _("magic_file(%s) failed: %s"),
-								openfile->filename, magic_error(cookie));
-			}
-		}
-
-		/* Now try and find a syntax that matches the magic string. */
-		if (magicstring) {
-			for (sntx = syntaxes; sntx != NULL; sntx = sntx->next)
-				if (found_in_list(sntx->magics, magicstring))
-					break;
-		}
-
-		if (stat(openfile->filename, &fileinfo) == 0)
-			magic_close(cookie);
-	}
-#endif /* HAVE_LIBMAGIC */
 
 	/* If nothing at all matched, see if there is a default syntax. */
 	if (sntx == NULL && !inhelp) {

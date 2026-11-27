@@ -76,7 +76,8 @@ Since version 8.0, to be newcomer friendly, \fB^F\fR starts a forward search,
 \fB^B\fR starts a backward search, \fBM\-F\fR searches the next occurrence
 forward, and \fBM\-B\fR searches the next occurrence backward.  If you want
 those keystrokes to do what they did before version 8.0, add the following
-four lines at the end of your \fInanorc\fR file:
+four lines at the end of your \fInanorc\fR file (the last one only works in a
+build made with \fI\-DENABLE_LINTER=ON\fR):
 .sp
 .RS 4
 .B bind ^F forward main
@@ -184,8 +185,7 @@ Don't automatically add a newline when a text does not end with one.
 (This can cause you to save non-POSIX text files.)
 .TP
 .BR \-M ", " \-\-trimblanks
-Snip trailing whitespace from the wrapped line when automatic
-hard-wrapping occurs or when text is justified.
+Snip trailing whitespace from the wrapped line when text is justified.
 .TP
 .BR \-N ", " \-\-noconvert
 Disable automatic conversion of files from DOS format.
@@ -220,8 +220,6 @@ use option \fB\-I\fR (\fB\-\-\%ignorercfiles\fR) as well.
 When no \fIfile\fR is specified on the command line, restricted mode
 allows you to save the contents that you type into the new buffer
 under any name, except that existing files may not be overwritten.
-If the places where this new file may be created should be limited,
-then use option \fB\-o\fR (\fB\-\-\%operatingdir\fR) as well.
 .sp
 Restricted mode can also be activated by invoking \fBnano\fR
 with a name beginning with 'r' (for example: \fBrnano\fR).
@@ -267,14 +265,6 @@ Let an unmodified Backspace or Delete erase the marked region
 When doing soft line wrapping, wrap lines at whitespace
 instead of always at the edge of the screen.
 .TP
-.BR \-b ", " \-\-breaklonglines
-Automatically hard-wrap the current line when it becomes overlong,
-that is: when it becomes wider than the value given with \fB\-r\fR
-(\fB\-\-fill\fR).  The default value for \fB\-r\fR is the terminal's
-width minus eight.
-(This option is the opposite of \fB\-w\fR (\fB\-\-\%nowrap\fR) \[em]
-the last one given takes effect.)
-.TP
 .BR \-c ", " \-\-constantshow
 Constantly report the cursor position on the status bar.
 Note that this overrides option \fB\-U\fR (\fB\-\-\%quickblank\fR).
@@ -292,8 +282,7 @@ Read only this \fIfile\fR for setting \fBnano\fR's options, instead of reading
 both the system-wide and the user's \fInanorc\fR files.
 .TP
 .BR \-g ", " \-\-showcursor
-Make the cursor visible in the file browser (putting it on the
-highlighted item) and in the help viewer.  Useful for braille users
+Make the cursor visible in the help viewer.  Useful for braille users
 and people with poor vision.
 .TP
 .BR \-h ", " \-\-help
@@ -301,9 +290,7 @@ Show a summary of the available command-line options and exit.
 .TP
 .BR \-i ", " \-\-autoindent
 Automatically indent a newly created line to the same number of tabs
-and/or spaces as the previous line \[em] or as the next line
-if that previous line starts a paragraph
-(when \fB-b\fR/\fB\-\-breaklonglines\fR is active).
+and/or spaces as the previous line.
 .TP
 .BR \-j ", " \-\-jumpyscrolling
 Scroll the buffer contents per half-screen instead of per line.
@@ -335,10 +322,6 @@ and writes to the pipe when the user saves the \[lq]file\[rq].  This way
 \fBnano\fR can be used as an editor in combination with for instance
 \fBgpg\fR without having to write sensitive data to disk first.
 .TP
-.BI \-o " directory\fR, " \-\-operatingdir= directory
-Change to the given \fI\%directory\fR, and allow reading and writing
-files only in this directory and its subdirectories.
-.TP
 .BR \-p ", " \-\-preserve
 Preserve the XOFF and XON sequences (\fB^S\fR and \fB^Q\fR) so that
 they are caught by the terminal (stopping and resuming the output).
@@ -350,10 +333,10 @@ It shows the position of the viewport in the buffer
 and how much of the buffer is covered by the viewport.
 .TP
 .BI \-r " number\fR, " \-\-fill= number
-Set the target width for justifying and automatic hard-wrapping at this
-\fI\%number\fR of columns.  If the value is 0 or less, wrapping occurs
-at the width of the screen minus \fI\%number\fR columns, allowing the wrap
-point to vary along with the width of the screen if the screen is resized.
+Set the target width for justifying at this \fI\%number\fR of columns.
+If the value is 0 or less, the target width is the screen width minus
+\fI\%number\fR columns, so that it varies along with the screen width
+when the screen is resized.
 The default value is \fB\-8\fR.
 .TP
 .B "\-s ""\fIprogram\fR [\fIargument \fR...]\fB""\fR, \fB\-\-speller=""\fIprogram\fR [\fIargument \fR...]\fB"""
@@ -373,11 +356,6 @@ Just view the file and disallow editing: read-only mode.
 This mode allows the user to open also other files for viewing,
 unless \fB\-\-\%restricted\fR is given too.
 .TP
-.BR \-w ", " \-\-nowrap
-Do not automatically hard-wrap the current line when it becomes overlong.
-This is the default.  (This option is the opposite of \fB\-b\fR
-(\fB\-\-\%breaklonglines\fR) \[em] the last one given takes effect.)
-.TP
 .BR \-x ", " \-\-nohelp
 Don't show the two help lines at the bottom of the screen.
 .TP
@@ -386,10 +364,6 @@ Make Ctrl+Right and Ctrl+Delete stop at word ends instead of beginnings.
 .TP
 .BR \-z ", " \-\-listsyntaxes
 List the names of the available syntaxes and exit.
-.TP
-.BR \-! ", " \-\-magic
-When neither the file's name nor its first line give a clue,
-try using \fI\%libmagic\fR to determine the applicable syntax.
 .TP
 .BR \-@ ", " \-\-colonparsing
 When a filename given on the command line ends in a colon plus digits
@@ -403,9 +377,8 @@ file, use \fB+1\fR or similar before the relevant filename.
 .TP
 .BR \-% ", " \-\-stateflags
 Use the top-right corner of the screen for showing some state flags:
-\fBI\fR when auto-indenting, \fBM\fR when the mark is on, \fBL\fR when
-hard-wrapping (breaking long lines), \fBR\fR when recording a macro,
-and \fBS\fR when soft-wrapping.
+\fBI\fR when auto-indenting, \fBM\fR when the mark is on, \fBR\fR when
+recording a macro, and \fBS\fR when soft-wrapping.
 When the buffer is modified, a star (\fB*\fR) is shown after the
 filename in the center of the title bar.
 .TP
@@ -457,8 +430,7 @@ Note that this overrides option \fB\-p\fR (\fB\-\-\%preserve\fR).
 
 .SH TOGGLES
 Several of the above options can be switched on and off also while
-\fBnano\fR is running.  For example, \fBM\-L\fR toggles the
-hard-wrapping of long lines, \fBM\-S\fR toggles soft-wrapping,
+\fBnano\fR is running.  For example, \fBM\-S\fR toggles soft-wrapping,
 \fBM\-N\fR toggles line numbers, \fBM\-M\fR toggles the mouse,
 \fBM\-I\fR auto-indentation, and \fBM\-X\fR the help lines.
 See at the end of the \fB^G\fR help text for a complete list.

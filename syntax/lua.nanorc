@@ -4,7 +4,6 @@
 ## License:  GPL version 3 or newer
 
 syntax lua "\.lua$"
-magic "Lua script"
 comment "--"
 
 linter luacheck --no-color

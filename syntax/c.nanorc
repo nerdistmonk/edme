@@ -2,7 +2,6 @@
 
 syntax c "\.([ch](pp|xx)?|C|cc|c\+\+|cu|H|hh|ii?)$"
 header "-\*-.*\<C(\+\+)?((;|[[:blank:]]).*)?-\*-"
-magic "^(C|C\+\+) (source|program)"
 comment "//"
 
 linter cc -fsyntax-only

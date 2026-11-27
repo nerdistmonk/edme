@@ -5,7 +5,6 @@
 
 syntax texinfo "\.texi$"
 header "^\\input texinfo"
-magic "Texinfo source"
 comment "@c "
 
 # How the manual gets listed in the directory node.

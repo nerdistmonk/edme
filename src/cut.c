@@ -731,7 +731,7 @@ void copy_text(void)
 /* Copy text from the cutbuffer into the current buffer. */
 void paste_text(void)
 {
-#if defined(ENABLE_WRAPPING) || !defined(NANO_TINY)
+#ifndef NANO_TINY
 	/* Remember where the paste started. */
 	linestruct *was_current = openfile->current;
 #endif
@@ -765,12 +765,6 @@ void paste_text(void)
 	was_current->has_anchor = had_anchor;
 
 	update_undo(PASTE);
-#endif
-
-#ifdef ENABLE_WRAPPING
-	/* When still on the same line and doing hard-wrapping, limit the width. */
-	if (openfile->current == was_current && ISSET(BREAK_LONG_LINES))
-		do_wrap();
 #endif
 
 	/* If we pasted less than a screenful, don't center the cursor. */

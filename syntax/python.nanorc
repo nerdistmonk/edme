@@ -2,7 +2,6 @@
 
 syntax python "\.py$"
 header "^#!.*python"
-magic "Python script"
 comment "#"
 
 # Alternative linter: pylint --exit-zero

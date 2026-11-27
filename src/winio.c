@@ -1979,13 +1979,12 @@ int buffer_number(openfilestruct *buffer)
 #endif
 
 #ifndef NANO_TINY
-/* Show the state of auto-indenting, the mark, hard-wrapping, macro recording,
+/* Show the state of auto-indenting, the mark, macro recording,
  * and soft-wrapping by showing corresponding letters in the given window. */
 void show_states_at(WINDOW *window)
 {
 	waddstr(window, ISSET(AUTOINDENT) ? "I" : " ");
 	waddstr(window, openfile->mark ? "M" : " ");
-	waddstr(window, ISSET(BREAK_LONG_LINES) ? "L" : " ");
 	waddstr(window, recording ? "R" : " ");
 	waddstr(window, ISSET(SOFTWRAP) ? "S" : " ");
 }
@@ -1993,9 +1992,9 @@ void show_states_at(WINDOW *window)
 
 /* If path is NULL, we're in normal editing mode, so display the current
  * version of nano, the current filename, and whether the current file
- * has been modified on the title bar.  If path isn't NULL, we're either
- * in the file browser or the help viewer, so show either the current
- * directory or the title of help text, that is: whatever is in path. */
+ * has been modified on the title bar.  If path isn't NULL, we're in the
+ * help viewer, so show the title of the help text, that is: whatever is
+ * in path. */
 void titlebar(const char *path)
 {
 	size_t verlen, prefixlen, pathlen, statelen;
@@ -2007,7 +2006,7 @@ void titlebar(const char *path)
 	const char *upperleft = "";
 		/* What is shown in the top left corner. */
 	const char *prefix = "";
-		/* What is shown before the path -- "DIR:" or nothing. */
+		/* What is shown before the path -- "Linting --" or nothing. */
 	const char *state = "";
 		/* The state of the current buffer -- "Modified", "View", or "". */
 	char *caption;
@@ -2036,11 +2035,6 @@ void titlebar(const char *path)
 		path = openfile->filename;
 	} else
 #endif
-#ifdef ENABLE_BROWSER
-	if (!inhelp && path)
-		prefix = _("DIR:");
-	else
-#endif
 	if (!inhelp) {
 #ifdef ENABLE_MULTIBUFFER
 		/* If there are/were multiple buffers, show which out of how many. */
@@ -2061,7 +2055,7 @@ void titlebar(const char *path)
 			state = _("View");
 #ifndef NANO_TINY
 		else if (ISSET(STATEFLAGS))
-			state = "+.xxxxx";
+			state = "+.xxxx";
 #endif
 		else if (openfile->modified)
 			state = _("Modified");
@@ -2272,7 +2266,7 @@ void minibar(void)
 
 	/* Display the state of three flags, and the state of macro and mark. */
 	if (ISSET(STATEFLAGS) && !successor && namewidth + tallywidth + 14 + 2 * padding < COLS) {
-		wmove(footwin, 0, COLS - 11 - padding);
+		wmove(footwin, 0, COLS - 10 - padding);
 		show_states_at(footwin);
 	}
 
@@ -3468,20 +3462,14 @@ void full_refresh(void)
  * the contents of the edit window, and the bottom bars. */
 void draw_all_subwindows(void)
 {
-	if (currmenu & ~(MBROWSER|MGOTODIR|MWHEREISFILE))
-		titlebar(title);
+	titlebar(title);
 #ifdef ENABLE_HELP
 	if (inhelp) {
 		close_buffer();
 		wrap_help_text_into_buffer();
 	} else
 #endif
-#ifdef ENABLE_BROWSER
-	if (currmenu & (MBROWSER|MGOTODIR|MWHEREISFILE))
-		browser_refresh();
-	else
-#endif
-		edit_refresh();
+	edit_refresh();
 	bottombars(currmenu);
 }
 

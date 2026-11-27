@@ -3,7 +3,6 @@
 ## Original author:  Dave Geering
 
 syntax m "\.m$"
-magic "Objective-C source"
 comment "//"
 
 # Stuffs.

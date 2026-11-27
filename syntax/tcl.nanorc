@@ -4,7 +4,6 @@
 ## License:  GPL version 3 or newer
 
 syntax tcl "\.(tcl|exp)$"
-magic "Tcl(/Tk)? script"
 comment "#"
 
 # Standard Tcl [info commands]:

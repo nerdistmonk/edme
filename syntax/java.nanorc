@@ -1,7 +1,6 @@
 ## Syntax highlighting for Java.
 
 syntax java "\.java$"
-magic "Java "
 comment "//"
 
 color green "\<(boolean|byte|char|double|float|int|long|new|short|this|transient|void)\>"

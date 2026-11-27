@@ -24,7 +24,6 @@
 
 #ifndef NANO_TINY
 extern volatile sig_atomic_t the_window_resized;
-extern volatile sig_atomic_t resized_for_browser;
 #endif
 
 extern bool on_a_vt;
@@ -140,9 +139,6 @@ extern ssize_t tabsize;
 #ifndef NANO_TINY
 extern char *backup_dir;
 #endif
-#ifdef ENABLE_OPERATINGDIR
-extern char *operating_dir;
-#endif
 
 #ifdef ENABLE_SPELLER
 extern char *alt_speller;
@@ -204,14 +200,6 @@ extern size_t light_from_col;
 extern size_t light_to_col;
 
 typedef void (*functionptrtype)(void);
-
-/* The two needed functions from browser.c. */
-#ifdef ENABLE_BROWSER
-void browser_refresh(void);
-char *browse_in(const char *inpath);
-void to_first_file(void);
-void to_last_file(void);
-#endif
 
 /* Most functions in chars.c. */
 bool is_alpha_char(const char *c);
@@ -306,10 +294,6 @@ void do_execute(void);
 #endif
 char *get_full_path(const char *origpath);
 char *safe_tempfile(FILE **stream);
-#ifdef ENABLE_OPERATINGDIR
-void init_operating_dir(void);
-bool outside_of_confinement(const char *currpath, bool allow_tabcomp);
-#endif
 #ifndef NANO_TINY
 void init_backup_dir(void);
 #endif
@@ -322,7 +306,7 @@ int write_it_out(bool exiting, bool withprompt);
 void do_writeout(void);
 void do_savefile(void);
 char *expand_leading_tilde(const char *path);
-#if defined(ENABLE_TABCOMP) || defined(ENABLE_BROWSER)
+#ifdef ENABLE_TABCOMP
 int diralphasort(const void *va, const void *vb);
 #endif
 #ifdef ENABLE_TABCOMP
@@ -334,7 +318,7 @@ const keystruct *first_sc_for(int menu, void (*function)(void));
 size_t shown_entries_for(int menu);
 const keystruct *get_shortcut(const int keycode);
 functionptrtype func_from_key(const int keycode);
-#if defined(ENABLE_BROWSER) || defined(ENABLE_HELP)
+#ifdef ENABLE_HELP
 functionptrtype interpret(const int keycode);
 #endif
 void make_modern_bindings(bool putathead);
@@ -525,9 +509,6 @@ void add_undo(undo_type action, const char *message);
 void update_multiline_undo(ssize_t lineno, const char *indentation);
 void update_undo(undo_type action);
 #endif /* !NANO_TINY */
-#ifdef ENABLE_WRAPPING
-void do_wrap(void);
-#endif
 #if defined(ENABLE_HELP) || defined(ENABLED_WRAPORJUSTIFY)
 ssize_t break_line(const char *textstart, ssize_t goal, bool snap_at_nl);
 #endif
@@ -567,7 +548,7 @@ bool parse_num(const char *str, ssize_t *result);
 bool parse_line_column(const char *str, ssize_t *line, ssize_t *column);
 void recode_NUL_to_LF(char *string, size_t length);
 size_t recode_LF_to_NUL(char *string);
-#if !defined(NANO_TINY) || defined(ENABLE_TABCOMP) || defined(ENABLE_BROWSER)
+#if !defined(NANO_TINY) || defined(ENABLE_TABCOMP)
 void free_chararray(char **array, size_t len);
 #endif
 #ifdef ENABLE_SPELLER
@@ -675,10 +656,6 @@ void get_newer_item(void);
 #endif
 void flip_replace(void);
 void flip_goto(void);
-#ifdef ENABLE_BROWSER
-void to_files(void);
-void goto_dir(void);
-#endif
 #ifndef NANO_TINY
 void do_nothing(void);
 void do_toggle(void);

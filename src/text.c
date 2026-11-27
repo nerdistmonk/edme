@@ -572,17 +572,6 @@ void do_undo(void)
 		line->data = data;
 		goto_line_posx(u->head_lineno, u->head_x);
 		break;
-#ifdef ENABLE_WRAPPING
-	case SPLIT_BEGIN:
-		undidmsg = _("addition");
-		break;
-	case SPLIT_END:
-		openfile->current_undo = openfile->current_undo->next;
-		while (openfile->current_undo->type != SPLIT_BEGIN)
-			do_undo();
-		u = openfile->current_undo;
-		break;
-#endif
 	case ZAP:
 		undidmsg = _("erasure");
 		undo_cut(u);
@@ -749,19 +738,6 @@ void do_redo(void)
 		line->data = data;
 		goto_line_posx(u->head_lineno, u->head_x);
 		break;
-#ifdef ENABLE_WRAPPING
-	case SPLIT_BEGIN:
-		openfile->current_undo = u;
-		while (openfile->current_undo->type != SPLIT_END)
-			do_redo();
-		u = openfile->current_undo;
-		goto_line_posx(u->head_lineno, u->head_x);
-		ensure_firstcolumn_is_aligned();
-		break;
-	case SPLIT_END:
-		redidmsg = _("addition");
-		break;
-#endif
 	case ZAP:
 		redidmsg = _("erasure");
 		redo_cut(u);
@@ -855,13 +831,6 @@ void do_enter(void)
 	bool allblanks = FALSE;
 
 	if (ISSET(AUTOINDENT)) {
-#ifdef ENABLE_JUSTIFY
-		/* When doing automatic long-line wrapping and the next line is
-		 * in this same paragraph, use its indentation as the model. */
-		if (ISSET(BREAK_LONG_LINES) && sampleline->next &&
-					inpar(sampleline->next) && !begpar(sampleline->next, 0))
-			sampleline = sampleline->next;
-#endif
 		extra = indent_length(sampleline->data);
 
 		/* When breaking in the indentation, limit the automatic one. */
@@ -973,22 +942,9 @@ void add_undo(undo_type action, const char *message)
 	/* Blow away any undone items. */
 	discard_until(openfile->current_undo);
 
-#ifdef ENABLE_WRAPPING
-	/* If some action caused automatic long-line wrapping, insert the
-	 * SPLIT_BEGIN item underneath that action's undo item.  Otherwise,
-	 * just add the new item to the top of the undo stack. */
-	if (u->type == SPLIT_BEGIN) {
-		action = openfile->undotop->type;
-		u->wassize = openfile->undotop->wassize;
-		u->next = openfile->undotop->next;
-		openfile->undotop->next = u;
-	} else
-#endif
-	{
-		u->next = openfile->undotop;
-		openfile->undotop = u;
-		openfile->current_undo = u;
-	}
+	u->next = openfile->undotop;
+	openfile->undotop = u;
+	openfile->current_undo = u;
 
 	/* Record the info needed to be able to undo each possible action. */
 	switch (u->type) {
@@ -1029,11 +985,6 @@ void add_undo(undo_type action, const char *message)
 	case REPLACE:
 		u->strdata = copy_of(thisline->data);
 		break;
-#ifdef ENABLE_WRAPPING
-	case SPLIT_BEGIN:
-	case SPLIT_END:
-		break;
-#endif
 	case CUT_TO_EOF:
 		u->xflags |= (INCLUDED_LAST_LINE | CURSOR_WAS_AT_HEAD);
 		if (openfile->current->has_anchor)
@@ -1179,11 +1130,6 @@ void update_undo(undo_type action)
 		break;
 	case REPLACE:
 		break;
-#ifdef ENABLE_WRAPPING
-	case SPLIT_BEGIN:
-	case SPLIT_END:
-		break;
-#endif
 	case ZAP:
 	case CUT_TO_EOF:
 	case CUT:
@@ -1229,165 +1175,6 @@ void update_undo(undo_type action)
 	}
 }
 #endif /* !NANO_TINY */
-
-#ifdef ENABLE_WRAPPING
-/* When the current line is overlong, hard-wrap it at the furthest possible
- * whitespace character, and prepend the excess part to an "overflow" line
- * (when it already exists, otherwise create one). */
-void do_wrap(void)
-{
-	linestruct *line = openfile->current;
-		/* The line to be wrapped, if needed and possible. */
-	size_t line_len = strlen(line->data);
-		/* The length of this line. */
-#ifdef ENABLE_JUSTIFY
-	size_t quot_len = quote_length(line->data);
-		/* The length of the quoting part of this line. */
-	size_t lead_len = quot_len + indent_length(line->data + quot_len);
-		/* The length of the quoting part plus subsequent whitespace. */
-#else
-	size_t lead_len = indent_length(line->data);
-#endif
-	size_t cursor_x = openfile->current_x;
-		/* The current cursor position, for comparison with the wrap point. */
-	ssize_t wrap_loc;
-		/* The position in the line's text where we wrap. */
-	const char *remainder;
-		/* The text after the wrap point. */
-	size_t rest_length;
-		/* The length of the remainder. */
-
-	/* First find the last blank character where we can break the line. */
-	wrap_loc = break_line(line->data + lead_len, wrap_at - wideness(line->data, lead_len), FALSE);
-
-	/* If no wrapping point was found before end-of-line, we don't wrap. */
-	if (wrap_loc < 0 || lead_len + wrap_loc == line_len)
-		return;
-
-	/* Adjust the wrap location to its position in the full line,
-	 * and step forward to the character just after the blank. */
-	wrap_loc = lead_len + step_right(line->data + lead_len, wrap_loc);
-
-	/* When now at end-of-line, no need to wrap. */
-	if (line->data[wrap_loc] == '\0')
-		return;
-
-#ifndef NANO_TINY
-	add_undo(SPLIT_BEGIN, NULL);
-#endif
-#ifdef ENABLE_JUSTIFY
-	bool autowhite = ISSET(AUTOINDENT);
-
-	if (quot_len > 0)
-		UNSET(AUTOINDENT);
-#endif
-
-	/* The remainder is the text that will be wrapped to the next line. */
-	remainder = line->data + wrap_loc;
-	rest_length = line_len - wrap_loc;
-
-	/* When prepending and the remainder of this line will not make the next
-	 * line too long, then join the two lines, so that, after the line wrap,
-	 * the remainder will effectively have been prefixed to the next line. */
-	if (openfile->spillage_line && openfile->spillage_line == line->next &&
-				rest_length + breadth(line->next->data) <= wrap_at) {
-		/* Go to the end of this line. */
-		openfile->current_x = line_len;
-
-		/* If the remainder doesn't end in a blank, add a space. */
-		if (!is_blank_char(remainder + step_left(remainder, rest_length))) {
-#ifndef NANO_TINY
-			add_undo(ADD, NULL);
-#endif
-			line->data = nrealloc(line->data, line_len + 2);
-			line->data[line_len] = ' ';
-			line->data[line_len + 1] = '\0';
-			rest_length++;
-			openfile->totsize++;
-			openfile->current_x++;
-#ifndef NANO_TINY
-			update_undo(ADD);
-#endif
-		}
-
-		/* Join the next line to this one. */
-		expunge(DEL);
-
-#ifdef ENABLE_JUSTIFY
-		/* If the leading part of the current line equals the leading part of
-		 * what was the next line, then strip this second leading part. */
-		if (strncmp(line->data, line->data + openfile->current_x, lead_len) == 0)
-			for (size_t i = lead_len; i > 0; i--)
-				expunge(DEL);
-#endif
-		/* Remove any extra blanks. */
-		while (is_blank_char(&line->data[openfile->current_x]))
-			expunge(DEL);
-	}
-
-	/* Go to the wrap location. */
-	openfile->current_x = wrap_loc;
-
-	/* When requested, snip trailing blanks off the wrapped line. */
-	if (ISSET(TRIM_BLANKS)) {
-		size_t rear_x = step_left(line->data, wrap_loc);
-		size_t typed_x = step_left(line->data, cursor_x);
-
-		while ((rear_x != typed_x || cursor_x >= wrap_loc) &&
-						is_blank_char(line->data + rear_x)) {
-			openfile->current_x = rear_x;
-			expunge(DEL);
-			rear_x = step_left(line->data, rear_x);
-		}
-	}
-
-	/* Now split the line. */
-	do_enter();
-
-#ifndef NANO_TINY
-	/* When wrapping a partially visible line, adjust start-of-screen. */
-	if (openfile->edittop == line && openfile->firstcolumn > 0 && cursor_x >= wrap_loc)
-		go_forward_chunks(1, &openfile->edittop, &openfile->firstcolumn);
-#endif
-
-#ifdef ENABLE_JUSTIFY
-	/* If the original line has quoting, copy it to the spillage line. */
-	if (quot_len > 0) {
-		line = line->next;
-		line_len = strlen(line->data);
-		line->data = nrealloc(line->data, lead_len + line_len + 1);
-
-		memmove(line->data + lead_len, line->data, line_len + 1);
-		strncpy(line->data, line->prev->data, lead_len);
-
-		openfile->current_x += lead_len;
-		openfile->totsize += lead_len;
-#ifndef NANO_TINY
-		free(openfile->undotop->strdata);
-		update_undo(ENTER);
-#endif
-		if (autowhite)
-			SET(AUTOINDENT);
-	}
-#endif
-
-	openfile->spillage_line = openfile->current;
-
-	if (cursor_x < wrap_loc) {
-		openfile->current = openfile->current->prev;
-		openfile->current_x = cursor_x;
-	} else
-		openfile->current_x += (cursor_x - wrap_loc);
-
-	openfile->placewewant = xplustabs();
-
-#ifndef NANO_TINY
-	add_undo(SPLIT_END, NULL);
-#endif
-
-	refresh_needed = TRUE;
-}
-#endif /* ENABLE_WRAPPING */
 
 #if defined(ENABLE_HELP) || defined(ENABLED_WRAPORJUSTIFY)
 /* Find the last blank in the given piece of text such that the display width
@@ -3128,9 +2915,6 @@ void complete_a_word(void)
 		/* A linked list of the completions that have been attempted. */
 	static int pletion_x = 0;
 		/* The x position in `pletion_line` of the last found completion. */
-#ifdef ENABLE_WRAPPING
-	bool was_set_wrapping = ISSET(BREAK_LONG_LINES);
-#endif
 	size_t start_of_shard;
 	size_t shard_length = 0;
 	char *shard;
@@ -3242,20 +3026,9 @@ void complete_a_word(void)
 			some_word->next = list_of_completions;
 			list_of_completions = some_word;
 
-#ifdef ENABLE_WRAPPING
-			/* Temporarily disable wrapping so only one undo item is added. */
-			UNSET(BREAK_LONG_LINES);
-#endif
 			/* Inject the completion into the buffer. */
 			inject(&completion[shard_length], strlen(completion) - shard_length);
 
-#ifdef ENABLE_WRAPPING
-			/* If needed, reenable wrapping and wrap the current line. */
-			if (was_set_wrapping) {
-				SET(BREAK_LONG_LINES);
-				do_wrap();
-			}
-#endif
 			/* Set the position for a possible next search attempt. */
 			pletion_x = ++i;
 

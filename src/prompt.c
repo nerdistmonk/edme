@@ -496,7 +496,7 @@ functionptrtype acquire_an_answer(int *actual, bool *listed,
 			} else
 #endif
 			/* Allow tab completion of filenames, but not in restricted mode. */
-			if ((currmenu & (MINSERTFILE|MWRITEFILE|MGOTODIR)) && !ISSET(RESTRICTED))
+			if ((currmenu & (MINSERTFILE|MWRITEFILE)) && !ISSET(RESTRICTED))
 				answer = input_tab(answer, &typing_x, refresh_func, listed);
 		} else
 #endif
@@ -627,9 +627,6 @@ int do_prompt(int menu, const char *provided, linestruct **history_list,
 	/* Restore a possible previous prompt and maybe the typing position. */
 	prompt = saved_prompt;
 	if (function == do_cancel || function == do_enter ||
-#ifdef ENABLE_BROWSER
-				function == to_first_file || function == to_last_file ||
-#endif
 				function == to_first_line || function == to_last_line)
 		typing_x = was_typing_x;
 
@@ -669,10 +666,6 @@ int ask_user(bool withall, const char *question)
 	functionptrtype function;
 
 	while (choice == UNDECIDED) {
-#ifdef ENABLE_NLS
-		char letter[MAXCHARLEN + 1];
-		int index = 0;
-#endif
 		int kbinput;
 
 		if (!ISSET(NO_HELP)) {
@@ -730,29 +723,6 @@ int ask_user(bool withall, const char *question)
 		}
 #endif
 
-#ifdef ENABLE_NLS
-		letter[index++] = (unsigned char)kbinput;
-#ifdef ENABLE_UTF8
-		/* If the received code is a UTF-8 starter byte, get also the
-		 * continuation bytes and assemble them into one letter. */
-		if (0xC0 <= kbinput && kbinput <= 0xF7 && using_utf8) {
-			int extras = (kbinput / 16) % 4 + ((kbinput <= 0xCF) ? 1 : 0);
-
-			while (extras <= waiting_keycodes() && extras-- > 0)
-				letter[index++] = (unsigned char)get_kbinput(footwin, !withall);
-		}
-#endif
-		letter[index] = '\0';
-
-		/* See if the typed letter is in the Yes, No, or All strings. */
-		if (strstr(yesstr, letter))
-			choice = YES;
-		else if (strstr(nostr, letter))
-			choice = NO;
-		else if (withall && strstr(allstr, letter))
-			choice = ALL;
-		else
-#endif /* ENABLE_NLS */
 		if (strchr("Yy", kbinput))
 			choice = YES;
 		else if (strchr("Nn", kbinput))

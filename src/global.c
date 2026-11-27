@@ -32,8 +32,6 @@
 #ifndef NANO_TINY
 volatile sig_atomic_t the_window_resized = FALSE;
 		/* Set to TRUE by the handler whenever a SIGWINCH occurs. */
-volatile sig_atomic_t resized_for_browser = FALSE;
-		/* Same as above, but used by the file browser. */
 #endif
 
 bool on_a_vt = FALSE;
@@ -105,7 +103,7 @@ int didfind = 0;
 		/* Whether the last search found something. */
 
 char *present_path = NULL;
-		/* The current browser directory when trying to do tab completion. */
+		/* The current directory when completing file names. */
 
 unsigned flags[4] = {0, 0, 0, 0};
 		/* Our flags array, containing the states of all global options. */
@@ -204,10 +202,6 @@ ssize_t tabsize = -1;
 #ifndef NANO_TINY
 char *backup_dir = NULL;
 		/* The directory where we store backup files. */
-#endif
-#ifdef ENABLE_OPERATINGDIR
-char *operating_dir = NULL;
-		/* The path to our confining "operating" directory, when given. */
 #endif
 
 #ifdef ENABLE_SPELLER
@@ -327,10 +321,6 @@ void get_newer_item(void)  {;}
 #endif
 void flip_replace(void)  {;}
 void flip_goto(void)  {;}
-#ifdef ENABLE_BROWSER
-void to_files(void)  {;}
-void goto_dir(void)  {;}
-#endif
 #ifndef NANO_TINY
 void do_nothing(void)  {;}
 void do_toggle(void)  {;}
@@ -466,7 +456,7 @@ void add_to_sclist(int menus, const char *scstring, const int keycode,
 }
 
 #ifndef NANO_TINY
-#define ALMOST_ALL  ((MMOST|MBROWSER|MYESNO) & ~MFINDINHELP)
+#define ALMOST_ALL  ((MMOST|MYESNO) & ~MFINDINHELP)
 
 /* Add a toggling key combo to the linked list of shortcuts. */
 void add_toggle(const char *scstring, int flag)
@@ -539,9 +529,9 @@ functionptrtype func_from_key(const int keycode)
 	return (sc) ? sc->func : NULL;
 }
 
-#if defined(ENABLE_BROWSER) || defined(ENABLE_HELP)
-/* Return the function that is bound to the given key in the file browser or
- * the help viewer.  Accept also certain plain characters, for compatibility
+#ifdef ENABLE_HELP
+/* Return the function that is bound to the given key in the help viewer.
+ * Accept also certain plain characters, for compatibility
  * with Pico or to mimic 'less' and similar text viewers. */
 functionptrtype interpret(const int keycode)
 {
@@ -560,10 +550,6 @@ functionptrtype interpret(const int keycode)
 			case 'w':
 			case '/':
 				return do_search_forward;
-#ifdef ENABLE_BROWSER
-			case 'g':
-				return goto_dir;
-#endif
 			case '?':
 				return do_help;
 			case 's':
@@ -577,7 +563,7 @@ functionptrtype interpret(const int keycode)
 
 	return func_from_key(keycode);
 }
-#endif /* ENABLE_BROWSER || ENABLE_HELP */
+#endif /* ENABLE_HELP */
 
 #if defined(NANO_TINY) && defined(ENABLE_LINENUMBERS)
 /* Allow toggling line numbers also in the tiny version. */
@@ -587,29 +573,29 @@ void toggle_numbers(void)
 }
 #endif
 
-#define MENUS_WITH_OLDER_NEWER  MWHEREIS|MREPLACE|MREPLACEWITH|MWHEREISFILE|MFINDINHELP|MEXECUTE
+#define MENUS_WITH_OLDER_NEWER  MWHEREIS|MREPLACE|MREPLACEWITH|MFINDINHELP|MEXECUTE
 
 /* Make the bindings that are different from the modern ones. */
 void make_classic_bindings(void)
 {
-	add_to_sclist((MMOST|MBROWSER) & ~MFINDINHELP, "^G", 0, do_help);
+	add_to_sclist(MMOST & ~MFINDINHELP, "^G", 0, do_help);
 	first_old_binding = tailsc;
-	add_to_sclist(MMAIN|MBROWSER|MHELP, "^X", 0, do_exit);
+	add_to_sclist(MMAIN|MHELP, "^X", 0, do_exit);
 	if (!ISSET(PRESERVE))
 		add_to_sclist(MMAIN, "^S", 0, do_savefile);
 	add_to_sclist(MMAIN, "^O", 0, do_writeout);
 	add_to_sclist(MMAIN, "^R", 0, do_insertfile);
-	add_to_sclist(MMAIN|MBROWSER|MHELP, "^B", 0, do_search_backward);
-	add_to_sclist(MMAIN|MBROWSER|MHELP, "^F", 0, do_search_forward);
+	add_to_sclist(MMAIN|MHELP, "^B", 0, do_search_backward);
+	add_to_sclist(MMAIN|MHELP, "^F", 0, do_search_forward);
 	if (!ISSET(PRESERVE))
-		add_to_sclist(MMAIN|MBROWSER|MHELP, "^Q", 0, do_search_backward);
-	add_to_sclist(MMAIN|MBROWSER|MHELP, "^W", 0, do_search_forward);
+		add_to_sclist(MMAIN|MHELP, "^Q", 0, do_search_backward);
+	add_to_sclist(MMAIN|MHELP, "^W", 0, do_search_forward);
 	add_to_sclist(MMOST, "^A", 0, do_home);
 	add_to_sclist(MMOST, "^E", 0, do_end);
-	add_to_sclist(MMAIN|MBROWSER|MHELP, "^P", 0, do_up);
-	add_to_sclist(MMAIN|MBROWSER|MHELP, "^N", 0, do_down);
-	add_to_sclist(MMAIN|MBROWSER|MHELP|MLINTER, "^Y", 0, do_page_up);
-	add_to_sclist(MMAIN|MBROWSER|MHELP|MLINTER, "^V", 0, do_page_down);
+	add_to_sclist(MMAIN|MHELP, "^P", 0, do_up);
+	add_to_sclist(MMAIN|MHELP, "^N", 0, do_down);
+	add_to_sclist(MMAIN|MHELP|MLINTER, "^Y", 0, do_page_up);
+	add_to_sclist(MMAIN|MHELP|MLINTER, "^V", 0, do_page_down);
 	add_to_sclist(MMAIN, "^C", 0, report_cursor_position);
 	add_to_sclist(MMOST, "^H", '\b', do_backspace);
 	add_to_sclist(MMOST, "^D", 0, do_delete);
@@ -638,17 +624,17 @@ void make_modern_bindings(bool putathead)
 #endif
 	keystruct *was_tail = tailsc;
 
-	add_to_sclist((MMOST|MBROWSER) & ~MFINDINHELP, hokay ? "^H" : "^N", 0, do_help);
+	add_to_sclist(MMOST & ~MFINDINHELP, hokay ? "^H" : "^N", 0, do_help);
 	first_new_binding = tailsc;
 	add_to_sclist(MHELP, hokay ? "^H" : "^N", 0, do_exit);
-	add_to_sclist(MMAIN|MBROWSER|MHELP, "^Q", 0, do_exit);
+	add_to_sclist(MMAIN|MHELP, "^Q", 0, do_exit);
 	add_to_sclist(MMAIN, "^S", 0, do_savefile);
 	add_to_sclist(MMAIN, "^W", 0, do_writeout);
 	add_to_sclist(MMAIN, "^O", 0, do_insertfile);
-	add_to_sclist(MMAIN|MBROWSER|MHELP, "^B", 0, do_search_backward);
-	add_to_sclist(MMAIN|MBROWSER|MHELP, "^F", 0, do_search_forward);
-	add_to_sclist(MMAIN|MBROWSER|MHELP, "^D", 0, do_findprevious);
-	add_to_sclist(MMAIN|MBROWSER|MHELP, "^G", 0, do_findnext);
+	add_to_sclist(MMAIN|MHELP, "^B", 0, do_search_backward);
+	add_to_sclist(MMAIN|MHELP, "^F", 0, do_search_forward);
+	add_to_sclist(MMAIN|MHELP, "^D", 0, do_findprevious);
+	add_to_sclist(MMAIN|MHELP, "^G", 0, do_findnext);
 	add_to_sclist(MMAIN, "^R", 0, do_replace);
 	add_to_sclist(MMAIN, "^T", 0, do_gotolinecolumn);
 	add_to_sclist(MMAIN, "^P", 0, report_cursor_position);
@@ -826,24 +812,6 @@ void shortcut_init(void)
 	const char *newbuffer_gist = N_("Toggle the use of a new buffer");
 #endif
 	const char *discardbuffer_gist = N_("Close buffer without saving it");
-#ifdef ENABLE_BROWSER
-	const char *tofiles_gist = N_("Go to file browser");
-	const char *exitbrowser_gist = N_("Exit from the file browser");
-	const char *firstfile_gist = N_("Go to the first file in the list");
-	const char *lastfile_gist = N_("Go to the last file in the list");
-	const char *backfile_gist = N_("Go to the previous file in the list");
-	const char *forwardfile_gist = N_("Go to the next file in the list");
-#ifndef NANO_TINY
-	const char *browserlefthand_gist = N_("Go to lefthand column");
-	const char *browserrighthand_gist = N_("Go to righthand column");
-	const char *browsertoprow_gist = N_("Go to first row in this column");
-	const char *browserbottomrow_gist = N_("Go to last row in this column");
-#endif
-	const char *browserwhereis_gist = N_("Search forward for a string");
-	const char *browserwherewas_gist = N_("Search backward for a string");
-	const char *browserrefresh_gist = N_("Refresh the file list");
-	const char *gotodir_gist = N_("Go to directory");
-#endif
 #ifdef ENABLE_LINTER
 	const char *lint_gist = N_("Invoke the linter, if available");
 	const char *prevlint_gist = N_("Go to previous linter msg");
@@ -863,7 +831,7 @@ void shortcut_init(void)
 
 	/* Start populating the different menus with functions. */
 #ifdef ENABLE_HELP
-	add_to_funcs(do_help, (MMOST | MBROWSER) & ~MFINDINHELP,
+	add_to_funcs(do_help, MMOST & ~MFINDINHELP,
 			/* TRANSLATORS: Try to keep the next thirteen strings at most 10 characters. */
 			N_("Help"), WHENHELP(help_gist), TOGETHER);
 #endif
@@ -876,10 +844,6 @@ void shortcut_init(void)
 	/* Remember the entry for Exit, to be able to replace it with Close. */
 	exitfunc = tailfunc;
 
-#ifdef ENABLE_BROWSER
-	add_to_funcs(do_exit, MBROWSER,
-			close_tag, WHENHELP(exitbrowser_gist), TOGETHER);
-#endif
 
 #ifndef ENABLE_HELP
 	add_to_funcs(full_refresh, MMAIN|MREPLACE, "Refresh", "x", 0);
@@ -982,10 +946,10 @@ void shortcut_init(void)
 			N_("No Replace"), WHENHELP(whereis_gist), BLANKAFTER);
 
 #ifdef ENABLE_HISTORIES
-	add_to_funcs(get_older_item, MWHEREIS|MREPLACE|MREPLACEWITH|MWHEREISFILE,
+	add_to_funcs(get_older_item, MWHEREIS|MREPLACE|MREPLACEWITH,
 			/* TRANSLATORS: Try to keep the next two strings at most 10 characters. */
 			N_("Older"), WHENHELP(older_gist), TOGETHER);
-	add_to_funcs(get_newer_item, MWHEREIS|MREPLACE|MREPLACEWITH|MWHEREISFILE,
+	add_to_funcs(get_newer_item, MWHEREIS|MREPLACE|MREPLACEWITH,
 			N_("Newer"), WHENHELP(newer_gist), BLANKAFTER);
 #ifndef NANO_TINY
 	add_to_funcs(get_older_item, MEXECUTE,
@@ -993,25 +957,6 @@ void shortcut_init(void)
 	add_to_funcs(get_newer_item, MEXECUTE,
 			N_("Newer"), WHENHELP(newer_command_gist), BLANKAFTER);
 #endif
-#endif
-
-#ifdef ENABLE_BROWSER
-	add_to_funcs(goto_dir, MBROWSER,
-			/* TRANSLATORS: Try to keep the next four strings at most 10 characters. */
-			N_("Go To Dir"), WHENHELP(gotodir_gist), TOGETHER);
-#ifdef ENABLE_HELP
-	add_to_funcs(full_refresh, MBROWSER,
-			N_("Refresh"), WHENHELP(browserrefresh_gist), BLANKAFTER);
-#endif
-	add_to_funcs(do_search_forward, MBROWSER,
-			N_("Where Is"), WHENHELP(browserwhereis_gist), TOGETHER);
-	add_to_funcs(do_search_backward, MBROWSER,
-			N_("Where Was"), WHENHELP(browserwherewas_gist), TOGETHER);
-
-	add_to_funcs(do_findprevious, MBROWSER,
-			N_("Previous"), WHENHELP(findprev_gist), TOGETHER);
-	add_to_funcs(do_findnext, MBROWSER,
-			N_("Next"), WHENHELP(findnext_gist), BLANKAFTER);
 #endif
 
 #ifdef NANO_TINY
@@ -1039,12 +984,6 @@ void shortcut_init(void)
 			N_("Back"), WHENHELP(back_gist), TOGETHER);
 	add_to_funcs(do_right, MMAIN,
 			N_("Forward"), WHENHELP(forward_gist), TOGETHER);
-#ifdef ENABLE_BROWSER
-	add_to_funcs(do_left, MBROWSER,
-			N_("Back"), WHENHELP(backfile_gist), TOGETHER);
-	add_to_funcs(do_right, MBROWSER,
-			N_("Forward"), WHENHELP(forwardfile_gist), TOGETHER);
-#endif
 
 #ifndef NANO_TINY
 	add_to_funcs(to_prev_word, MMAIN,
@@ -1066,10 +1005,10 @@ void shortcut_init(void)
 			N_("Scroll Right"), WHENHELP(scrollright_gist), BLANKAFTER);
 #endif
 
-	add_to_funcs(do_up, MMAIN|MBROWSER|MHELP,
+	add_to_funcs(do_up, MMAIN|MHELP,
 			/* TRANSLATORS: Try to keep the next two strings at most 10 characters. */
 			N_("Prev Line"), WHENHELP(prevline_gist), TOGETHER);
-	add_to_funcs(do_down, MMAIN|MBROWSER|MHELP,
+	add_to_funcs(do_down, MMAIN|MHELP,
 			N_("Next Line"), WHENHELP(nextline_gist), TOGETHER);
 #if !defined(NANO_TINY) || defined(ENABLE_HELP)
 	add_to_funcs(do_scroll_up, MMAIN,
@@ -1295,35 +1234,6 @@ void shortcut_init(void)
 	add_to_funcs(discard_buffer, MWRITEFILE,
 			N_("Discard buffer"), WHENHELP(discardbuffer_gist), BLANKAFTER);
 
-#ifdef ENABLE_BROWSER
-	/* The file browser is only available when not in restricted mode. */
-	if (!ISSET(RESTRICTED))
-		add_to_funcs(to_files, MWRITEFILE|MINSERTFILE,
-				/* TRANSLATORS: This invokes the file browser. */
-				N_("Browse"), WHENHELP(tofiles_gist), BLANKAFTER);
-
-	add_to_funcs(do_page_up, MBROWSER,
-			N_("Prev Page"), WHENHELP(prevpage_gist), TOGETHER);
-	add_to_funcs(do_page_down, MBROWSER,
-			N_("Next Page"), WHENHELP(nextpage_gist), TOGETHER);
-
-	add_to_funcs(to_first_file, MBROWSER|MWHEREISFILE,
-			N_("First File"), WHENHELP(firstfile_gist), TOGETHER);
-	add_to_funcs(to_last_file, MBROWSER|MWHEREISFILE,
-			N_("Last File"), WHENHELP(lastfile_gist), BLANKAFTER);
-
-#ifndef NANO_TINY
-	add_to_funcs(to_prev_word, MBROWSER,
-			N_("Left Column"), WHENHELP(browserlefthand_gist), TOGETHER);
-	add_to_funcs(to_next_word, MBROWSER,
-			N_("Right Column"), WHENHELP(browserrighthand_gist), TOGETHER);
-	add_to_funcs(to_prev_block, MBROWSER,
-			N_("Top Row"), WHENHELP(browsertoprow_gist), TOGETHER);
-	add_to_funcs(to_next_block, MBROWSER,
-			N_("Bottom Row"), WHENHELP(browserbottomrow_gist), BLANKAFTER);
-#endif
-#endif /* ENABLE_BROWSER */
-
 #ifdef ENABLE_LINTER
 	add_to_funcs(do_page_up, MLINTER,
 			/* TRANSLATORS: The next two strings may be up to 37 characters each. */
@@ -1343,8 +1253,8 @@ void shortcut_init(void)
 		make_modern_bindings(FALSE);
 	else
 		make_classic_bindings();
-	add_to_sclist(MMOST|MBROWSER, "^M", '\r', do_enter);
-	add_to_sclist(MMOST|MBROWSER, "Enter", KEY_ENTER, do_enter);
+	add_to_sclist(MMOST, "^M", '\r', do_enter);
+	add_to_sclist(MMOST, "Enter", KEY_ENTER, do_enter);
 	add_to_sclist(MMOST, "^I", '\t', do_tab);
 	add_to_sclist(MMOST, "Tab", '\t', do_tab);
 	add_to_sclist(MMOST, "Bsp", KEY_BACKSPACE, do_backspace);
@@ -1380,19 +1290,19 @@ void shortcut_init(void)
 	add_to_sclist(MMAIN, SLASH_OR_DASH, 0, do_gotolinecolumn);
 	add_to_sclist(MMAIN, "M-G", 0, do_gotolinecolumn);
 	add_to_sclist(MMAIN, "^_", 0, do_gotolinecolumn);
-	add_to_sclist(MMAIN|MBROWSER|MHELP|MLINTER, "PgUp", KEY_PPAGE, do_page_up);
-	add_to_sclist(MMAIN|MBROWSER|MHELP|MLINTER, "PgDn", KEY_NPAGE, do_page_down);
-	add_to_sclist(MBROWSER|MHELP, "Bsp", KEY_BACKSPACE, do_page_up);
-	add_to_sclist(MBROWSER|MHELP, "Sh-Del", SHIFT_DELETE, do_page_up);
-	add_to_sclist(MBROWSER|MHELP, "Space", 0x20, do_page_down);
+	add_to_sclist(MMAIN|MHELP|MLINTER, "PgUp", KEY_PPAGE, do_page_up);
+	add_to_sclist(MMAIN|MHELP|MLINTER, "PgDn", KEY_NPAGE, do_page_down);
+	add_to_sclist(MHELP, "Bsp", KEY_BACKSPACE, do_page_up);
+	add_to_sclist(MHELP, "Sh-Del", SHIFT_DELETE, do_page_up);
+	add_to_sclist(MHELP, "Space", 0x20, do_page_down);
 	add_to_sclist(MMAIN|MHELP, "M-\\", 0, to_first_line);
 	add_to_sclist(MMAIN|MHELP, "^Home", CONTROL_HOME, to_first_line);
 	add_to_sclist(MMAIN|MHELP, "M-/", 0, to_last_line);
 	add_to_sclist(MMAIN|MHELP, "^End", CONTROL_END, to_last_line);
-	add_to_sclist(MMAIN|MBROWSER|MHELP, "M-B", 0, do_findprevious);
-	add_to_sclist(MMAIN|MBROWSER|MHELP, "M-F", 0, do_findnext);
-	add_to_sclist(MMAIN|MBROWSER|MHELP, "M-W", 0, do_findnext);
-	add_to_sclist(MMAIN|MBROWSER|MHELP, "M-Q", 0, do_findprevious);
+	add_to_sclist(MMAIN|MHELP, "M-B", 0, do_findprevious);
+	add_to_sclist(MMAIN|MHELP, "M-F", 0, do_findnext);
+	add_to_sclist(MMAIN|MHELP, "M-W", 0, do_findnext);
+	add_to_sclist(MMAIN|MHELP, "M-Q", 0, do_findprevious);
 #ifdef NANO_TINY
 #ifdef ENABLE_LINENUMBERS
 	add_to_sclist(MMAIN, "M-N", 0, toggle_numbers);
@@ -1434,8 +1344,8 @@ void shortcut_init(void)
 	add_to_sclist(MMOST & ~MMAIN, "^F", 0, do_right);
 #ifdef ENABLE_UTF8
 	if (using_utf8) {
-		add_to_sclist(MMOST|MBROWSER|MHELP, "\xE2\x97\x82", KEY_LEFT, do_left);
-		add_to_sclist(MMOST|MBROWSER|MHELP, "\xE2\x96\xb8", KEY_RIGHT, do_right);
+		add_to_sclist(MMOST|MHELP, "\xE2\x97\x82", KEY_LEFT, do_left);
+		add_to_sclist(MMOST|MHELP, "\xE2\x96\xb8", KEY_RIGHT, do_right);
 		add_to_sclist(MSOME, "^\xE2\x97\x82", CONTROL_LEFT, to_prev_word);
 		add_to_sclist(MSOME, "^\xE2\x96\xb8", CONTROL_RIGHT, to_next_word);
 #if defined(ENABLE_MULTIBUFFER) && !defined(NANO_TINY)
@@ -1447,8 +1357,8 @@ void shortcut_init(void)
 	} else
 #endif
 	{
-		add_to_sclist(MMOST|MBROWSER|MHELP, "Left", KEY_LEFT, do_left);
-		add_to_sclist(MMOST|MBROWSER|MHELP, "Right", KEY_RIGHT, do_right);
+		add_to_sclist(MMOST|MHELP, "Left", KEY_LEFT, do_left);
+		add_to_sclist(MMOST|MHELP, "Right", KEY_RIGHT, do_right);
 		add_to_sclist(MSOME, "^Left", CONTROL_LEFT, to_prev_word);
 		add_to_sclist(MSOME, "^Right", CONTROL_RIGHT, to_next_word);
 #if defined(ENABLE_MULTIBUFFER) && !defined(NANO_TINY)
@@ -1464,17 +1374,17 @@ void shortcut_init(void)
 	add_to_sclist(MMOST, "End", KEY_END, do_end);
 #ifdef ENABLE_UTF8
 	if (using_utf8) {
-		add_to_sclist(MMAIN|MBROWSER|MHELP, "\xE2\x96\xb4", KEY_UP, do_up);
-		add_to_sclist(MMAIN|MBROWSER|MHELP, "\xE2\x96\xbe", KEY_DOWN, do_down);
-		add_to_sclist(MMAIN|MBROWSER|MLINTER, "^\xE2\x96\xb4", CONTROL_UP, to_prev_block);
-		add_to_sclist(MMAIN|MBROWSER|MLINTER, "^\xE2\x96\xbe", CONTROL_DOWN, to_next_block);
+		add_to_sclist(MMAIN|MHELP, "\xE2\x96\xb4", KEY_UP, do_up);
+		add_to_sclist(MMAIN|MHELP, "\xE2\x96\xbe", KEY_DOWN, do_down);
+		add_to_sclist(MMAIN|MLINTER, "^\xE2\x96\xb4", CONTROL_UP, to_prev_block);
+		add_to_sclist(MMAIN|MLINTER, "^\xE2\x96\xbe", CONTROL_DOWN, to_next_block);
 	} else
 #endif
 	{
-		add_to_sclist(MMAIN|MBROWSER|MHELP, "Up", KEY_UP, do_up);
-		add_to_sclist(MMAIN|MBROWSER|MHELP, "Down", KEY_DOWN, do_down);
-		add_to_sclist(MMAIN|MBROWSER|MLINTER, "^Up", CONTROL_UP, to_prev_block);
-		add_to_sclist(MMAIN|MBROWSER|MLINTER, "^Down", CONTROL_DOWN, to_next_block);
+		add_to_sclist(MMAIN|MHELP, "Up", KEY_UP, do_up);
+		add_to_sclist(MMAIN|MHELP, "Down", KEY_DOWN, do_down);
+		add_to_sclist(MMAIN|MLINTER, "^Up", CONTROL_UP, to_prev_block);
+		add_to_sclist(MMAIN|MLINTER, "^Down", CONTROL_DOWN, to_next_block);
 	}
 	add_to_sclist(MMAIN, "M-7", 0, to_prev_block);
 	add_to_sclist(MMAIN, "M-8", 0, to_next_block);
@@ -1525,9 +1435,9 @@ void shortcut_init(void)
 	add_to_sclist(MMAIN, "M->", 0, do_scroll_right);
 	add_to_sclist(MMAIN, "^L", 0, do_center);
 	add_to_sclist(MMAIN, "M-%", 0, do_cycle);
-	add_to_sclist((MMOST|MBROWSER|MHELP|MYESNO)&~MMAIN, "^L", 0, full_refresh);
+	add_to_sclist((MMOST|MHELP|MYESNO)&~MMAIN, "^L", 0, full_refresh);
 #else
-	add_to_sclist(MMOST|MBROWSER|MHELP|MYESNO, "^L", 0, full_refresh);
+	add_to_sclist(MMOST|MHELP|MYESNO, "^L", 0, full_refresh);
 #endif
 
 #ifndef NANO_TINY
@@ -1546,10 +1456,6 @@ void shortcut_init(void)
 #endif
 	add_toggle("M-S", SOFTWRAP);
 	add_toggle("M-$", SOFTWRAP);  /* Legacy keystroke. */
-#ifdef ENABLE_WRAPPING
-	/* Grouplet of three "Behavior" toggles. */
-	add_toggle("M-L", BREAK_LONG_LINES);
-#endif
 	add_toggle("M-O", TABS_TO_SPACES);
 	add_toggle("M-I", AUTOINDENT);
 	/* Grouplet of three "Effect" toggles. */
@@ -1587,19 +1493,6 @@ void shortcut_init(void)
 	/* Some people are used to having these keystrokes in the Search menu. */
 	add_to_sclist(MGOTOLINE|MWHEREIS|MFINDINHELP, "^Y", 0, to_first_line);
 	add_to_sclist(MGOTOLINE|MWHEREIS|MFINDINHELP, "^V", 0, to_last_line);
-#ifdef ENABLE_BROWSER
-	add_to_sclist(MWHEREISFILE, "^Y", 0, to_first_file);
-	add_to_sclist(MWHEREISFILE, "^V", 0, to_last_file);
-	add_to_sclist(MBROWSER|MWHEREISFILE, "M-\\", 0, to_first_file);
-	add_to_sclist(MBROWSER|MWHEREISFILE, "M-/", 0, to_last_file);
-	add_to_sclist(MBROWSER, "Home", KEY_HOME, to_first_file);
-	add_to_sclist(MBROWSER, "End", KEY_END, to_last_file);
-	add_to_sclist(MBROWSER, "^Home", CONTROL_HOME, to_first_file);
-	add_to_sclist(MBROWSER, "^End", CONTROL_END, to_last_file);
-	add_to_sclist(MBROWSER, SLASH_OR_DASH, 0, goto_dir);
-	add_to_sclist(MBROWSER, "M-G", 0, goto_dir);
-	add_to_sclist(MBROWSER, "^_", 0, goto_dir);
-#endif
 	if (!ISSET(PRESERVE))
 		add_to_sclist(MWRITEFILE, "^Q", 0, discard_buffer);
 #ifndef NANO_TINY
@@ -1622,14 +1515,7 @@ void shortcut_init(void)
 #endif
 	}
 #endif
-	add_to_sclist(MBROWSER|MHELP, "^C", 0, do_exit);
-#ifdef ENABLE_BROWSER
-	/* Only when not in restricted mode, allow entering the file browser. */
-	if (!ISSET(RESTRICTED))
-		add_to_sclist(MWRITEFILE|MINSERTFILE, "^T", 0, to_files);
-	/* Allow exiting the file browser with the same key as used for entry. */
-	add_to_sclist(MBROWSER, "^T", 0, do_exit);
-#endif
+	add_to_sclist(MHELP, "^C", 0, do_exit);
 #ifdef ENABLE_HELP
 	/* Allow exiting the help viewer with the same keys as used for entry. */
 	add_to_sclist(MHELP, "^G", 0, do_exit);
@@ -1641,15 +1527,15 @@ void shortcut_init(void)
 	add_to_sclist(MLINTER, "^X", 0, do_cancel);
 #endif
 	add_to_sclist(MMOST & ~MFINDINHELP, "F1", KEY_F(1), do_help);
-	add_to_sclist(MMAIN|MBROWSER|MHELP, "F2", KEY_F(2), do_exit);
+	add_to_sclist(MMAIN|MHELP, "F2", KEY_F(2), do_exit);
 	add_to_sclist(MMAIN, "F3", KEY_F(3), do_writeout);
 #ifdef ENABLE_JUSTIFY
 	add_to_sclist(MMAIN, "F4", KEY_F(4), do_justify);
 #endif
 	add_to_sclist(MMAIN, "F5", KEY_F(5), do_insertfile);
-	add_to_sclist(MMAIN|MBROWSER|MHELP, "F6", KEY_F(6), do_search_forward);
-	add_to_sclist(MMAIN|MBROWSER|MHELP|MLINTER, "F7", KEY_F(7), do_page_up);
-	add_to_sclist(MMAIN|MBROWSER|MHELP|MLINTER, "F8", KEY_F(8), do_page_down);
+	add_to_sclist(MMAIN|MHELP, "F6", KEY_F(6), do_search_forward);
+	add_to_sclist(MMAIN|MHELP|MLINTER, "F7", KEY_F(7), do_page_up);
+	add_to_sclist(MMAIN|MHELP|MLINTER, "F8", KEY_F(8), do_page_down);
 	add_to_sclist(MMOST, "F9", KEY_F(9), cut_text);
 	add_to_sclist(MMOST, "F10", KEY_F(10), paste_text);
 	add_to_sclist(MMAIN, "F11", KEY_F(11), report_cursor_position);
@@ -1667,7 +1553,7 @@ void shortcut_init(void)
 	add_to_sclist(MMOST, "", START_OF_PASTE, do_nothing);
 	add_to_sclist(MMOST, "", END_OF_PASTE, do_nothing);
 #else
-	add_to_sclist(MMOST|MBROWSER|MHELP|MYESNO, "", KEY_FRESH, full_refresh);
+	add_to_sclist(MMOST|MHELP|MYESNO, "", KEY_FRESH, full_refresh);
 #endif
 }
 
@@ -1677,7 +1563,7 @@ const char *epithet_of_flag(int flag)
 {
 	switch (flag) {
 		case ZERO:
-			/* TRANSLATORS: The next thirteen strings are toggle descriptions;
+			/* TRANSLATORS: The next twelve strings are toggle descriptions;
 			 * they are best kept shorter than 40 characters, but may be longer. */
 			return N_("Hidden interface");
 		case NO_HELP:
@@ -1692,8 +1578,6 @@ const char *epithet_of_flag(int flag)
 			return N_("Color syntax highlighting");
 		case SOFTWRAP:
 			return N_("Soft wrapping of overlong lines");
-		case BREAK_LONG_LINES:
-			return N_("Hard wrapping of overlong lines");
 		case TABS_TO_SPACES:
 			return N_("Conversion of typed tabs to spaces");
 		case AUTOINDENT:

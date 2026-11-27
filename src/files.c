@@ -83,9 +83,6 @@ void make_new_buffer(void)
 
 	openfile->totsize = 0;
 	openfile->modified = FALSE;
-#ifdef ENABLE_WRAPPING
-	openfile->spillage_line = NULL;
-#endif
 #ifndef NANO_TINY
 	openfile->mark = NULL;
 	openfile->softmark = FALSE;
@@ -392,13 +389,6 @@ bool open_buffer(const char *filename, bool new_one)
 
 	/* Display newlines in filenames as ^J. */
 	as_an_at = FALSE;
-
-#ifdef ENABLE_OPERATINGDIR
-	if (operating_dir && outside_of_confinement(filename, FALSE)) {
-		statusline(ALERT, _("Can't read file from outside of %s"), operating_dir);
-		return FALSE;
-	}
-#endif
 
 	/* Don't try to open directories, character files, or block files. */
 	if (*filename && stat(filename, &fileinfo) == 0) {
@@ -1180,11 +1170,7 @@ void insert_a_file_or(bool execute)
 
 		response = do_prompt(execute ? MEXECUTE : MINSERTFILE, given,
 							execute ? &execute_history : NULL,
-							edit_refresh, msg,
-#ifdef ENABLE_OPERATINGDIR
-							operating_dir ? operating_dir :
-#endif
-							"./");
+							edit_refresh, msg, "./");
 
 		/* If we're in multibuffer mode and the filename or command is
 		 * blank, open a new buffer instead of canceling. */
@@ -1194,7 +1180,7 @@ void insert_a_file_or(bool execute)
 		} else {
 			ssize_t was_lineno = openfile->current->lineno;
 			size_t was_x = openfile->current_x;
-#if !defined(NANO_TINY) || defined(ENABLE_BROWSER) || defined(ENABLE_MULTIBUFFER)
+#if !defined(NANO_TINY) || defined(ENABLE_MULTIBUFFER)
 			functionptrtype function = func_from_key(response);
 #endif
 			given = reuse_with_copy(given, answer);
@@ -1225,19 +1211,6 @@ void insert_a_file_or(bool execute)
 				add_or_remove_pipe_symbol_from_answer();
 				given = reuse_with_copy(given, answer);
 				continue;
-			}
-#endif
-#ifdef ENABLE_BROWSER
-			if (function == to_files) {
-				char *chosen = browse_in(answer);
-
-				/* If no file was chosen, go back to the prompt. */
-				if (chosen == NULL)
-					continue;
-
-				free(answer);
-				answer = chosen;
-				response = 0;
 			}
 #endif
 			/* If we don't have a file yet, go back to the prompt. */
@@ -1440,47 +1413,6 @@ char *safe_tempfile(FILE **stream)
 
 	return tempfile_name;
 }
-
-#ifdef ENABLE_OPERATINGDIR
-/* Change to the specified operating directory, when it's valid. */
-void init_operating_dir(void)
-{
-	char *target = get_full_path(operating_dir);
-
-	/* If the operating directory is inaccessible, fail. */
-	if (target == NULL || chdir(target) < 0)
-		die(_("Invalid operating directory: %s\n"), operating_dir);
-
-	free(operating_dir);
-	operating_dir = nrealloc(target, strlen(target) + 1);
-}
-
-/* Check whether the given path is outside of the operating directory.
- * Return TRUE if it is, and FALSE otherwise.  If tabbing is TRUE,
- * incomplete names that can grow into matches for the operating directory
- * are considered to be inside, so that tab completion will work. */
-bool outside_of_confinement(const char *somepath, bool tabbing)
-{
-	char *fullpath = get_full_path(somepath);
-	bool is_inside, begins_to_be;
-
-	/* When we can't get an absolute path, it means some directory in the path
-	 * doesn't exist or is unreadable.  When not doing tab completion, somepath
-	 * is what the user typed somewhere.  We don't want to report a non-existent
-	 * directory as being outside the operating directory, so we return FALSE.
-	 * When the user is doing tab completion, then somepath exists but is not
-	 * executable.  So we say it is outside the operating directory. */
-	if (fullpath == NULL)
-		return tabbing;
-
-	is_inside = (strstr(fullpath, operating_dir) == fullpath);
-	begins_to_be = (tabbing && strstr(operating_dir, fullpath) == operating_dir);
-
-	free(fullpath);
-
-	return (!is_inside && !begins_to_be);
-}
-#endif
 
 #ifndef NANO_TINY
 /* Transform the specified backup directory to an absolute path,
@@ -1715,14 +1647,6 @@ bool write_file(const char *filename, FILE *thefile, writing_type method, bool a
 	bool normal = (method != SPECIAL);
 		/* TRUE when it's not a temporary file nor an emergency file. */
 
-#ifdef ENABLE_OPERATINGDIR
-	/* If we're writing a temporary file, we're probably going outside
-	 * the operating directory, so skip the operating directory test. */
-	if (normal && operating_dir && outside_of_confinement(filename, FALSE)) {
-		statusline(ALERT, _("Can't write outside of %s"), operating_dir);
-		goto cleanup_and_exit;
-	}
-#endif
 #ifndef NANO_TINY
 	/* Check whether the file (at the end of the symlink) exists. */
 	is_existing_file = normal && stat(filename, &fileinfo) == 0;
@@ -2094,17 +2018,6 @@ int write_it_out(bool exiting, bool withprompt)
 
 		given = reuse_with_copy(given, answer);
 
-#ifdef ENABLE_BROWSER
-		if (function == to_files && !ISSET(RESTRICTED)) {
-			char *chosen = browse_in(answer);
-
-			if (chosen == NULL)
-				continue;
-
-			free(answer);
-			answer = chosen;
-		} else
-#endif
 #ifndef NANO_TINY
 		if (function == dos_format) {
 			openfile->fmt = (openfile->fmt == DOS_FILE) ? NIX_FILE : DOS_FILE;
@@ -2304,7 +2217,7 @@ char *expand_leading_tilde(const char *path)
 	return detilded;
 }
 
-#if defined(ENABLE_TABCOMP) || defined(ENABLE_BROWSER)
+#ifdef ENABLE_TABCOMP
 /* Our sort routine for file listings.  Sort alphabetically and
  * case-insensitively, and sort directories before filenames. */
 int diralphasort(const void *va, const void *vb)
@@ -2356,11 +2269,6 @@ char **username_completion(const char *morsel, size_t length, size_t *num_matche
 	 * add each fitting username to the list of matches. */
 	while ((userdata = getpwent()) != NULL) {
 		if (strncmp(userdata->pw_name, morsel + 1, length - 1) == 0) {
-#ifdef ENABLE_OPERATINGDIR
-			/* Skip directories that are outside of the allowed area. */
-			if (operating_dir && outside_of_confinement(userdata->pw_dir, TRUE))
-				continue;
-#endif
 			matches = nrealloc(matches, (*num_matches + 1) * sizeof(char *));
 			matches[*num_matches] = nmalloc(strlen(userdata->pw_name) + 2);
 			sprintf(matches[*num_matches], "~%s", userdata->pw_name);
@@ -2438,13 +2346,6 @@ char **filename_completion(const char *morsel, size_t *num_matches)
 									strcmp(entry->d_name, "..") != 0) {
 			fullname = nrealloc(fullname, strlen(dirname) + strlen(entry->d_name) + 1);
 			sprintf(fullname, "%s%s", dirname, entry->d_name);
-
-#ifdef ENABLE_OPERATINGDIR
-			if (operating_dir && outside_of_confinement(fullname, TRUE))
-				continue;
-#endif
-			if (currmenu == MGOTODIR && !is_dir(fullname))
-				continue;
 
 			matches = nrealloc(matches, (*num_matches + 1) * sizeof(char *));
 			matches[*num_matches] = copy_of(entry->d_name);

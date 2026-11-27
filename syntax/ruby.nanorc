@@ -4,7 +4,6 @@
 
 syntax ruby "\.rb$"
 header "^#!.*ruby"
-magic "Ruby script"
 comment "#"
 
 linter ruby -w -c

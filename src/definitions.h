@@ -56,17 +56,8 @@
 #include <curses.h>
 #endif
 
-/* Native language support. */
-#ifdef ENABLE_NLS
-#ifdef HAVE_LIBINTL_H
-#include <libintl.h>
-#endif
-#define _(string)  gettext(string)
-#define P_(singular, plural, number)  ngettext(singular, plural, number)
-#else
 #define _(string)  (string)
 #define P_(singular, plural, number)  (number == 1 ? singular : plural)
-#endif
 /* For marking a string on which gettext() will be called later. */
 #define gettext_noop(string)  (string)
 #define N_(string)  gettext_noop(string)
@@ -77,7 +68,7 @@
 #undef ENABLE_MOUSE
 #endif
 
-#if defined(ENABLE_WRAPPING) || defined(ENABLE_JUSTIFY)
+#ifdef ENABLE_JUSTIFY
 #define ENABLED_WRAPORJUSTIFY  1
 #endif
 
@@ -246,19 +237,16 @@
 #define MEXECUTE       (1<<7)
 #define MHELP          (1<<8)
 #define MSPELL         (1<<9)
-#define MBROWSER      (1<<10)
-#define MWHEREISFILE  (1<<11)
-#define MGOTODIR      (1<<12)
-#define MYESNO        (1<<13)
-#define MLINTER       (1<<14)
-#define MFINDINHELP   (1<<15)
-/* This is an abbreviation for all menus except Help and Browser and YesNo. */
+#define MYESNO        (1<<10)
+#define MLINTER       (1<<11)
+#define MFINDINHELP   (1<<12)
+/* This is an abbreviation for all menus except Help and YesNo. */
 #define MMOST  (MMAIN|MWHEREIS|MREPLACE|MREPLACEWITH|MGOTOLINE|MWRITEFILE|MINSERTFILE|\
-                MEXECUTE|MWHEREISFILE|MGOTODIR|MFINDINHELP|MSPELL|MLINTER)
+                MEXECUTE|MFINDINHELP|MSPELL|MLINTER)
 #ifndef NANO_TINY
-#define MSOME  MMOST|MBROWSER
+#define MSOME  MMOST
 #else
-#define MSOME  MMAIN|MBROWSER
+#define MSOME  MMAIN
 #endif
 
 /* Enumeration types. */
@@ -281,9 +269,6 @@ typedef enum {
 /* The kinds of undo actions.  ADD...REPLACE must come first. */
 typedef enum {
 	ADD, ENTER, BACK, DEL, JOIN, REPLACE,
-#ifdef ENABLE_WRAPPING
-	SPLIT_BEGIN, SPLIT_END,
-#endif
 	INDENT, UNINDENT,
 #ifdef ENABLE_COMMENT
 	COMMENT, UNCOMMENT, PREFLIGHT,
@@ -313,14 +298,13 @@ enum {
 /* Enumeration used in the flags array.  See the definition of FLAGMASK. */
 enum {
 	DONTUSE = 0,
-	ZERO,			/* The thirteen togglable flags should come first... */
+	ZERO,			/* The twelve togglable flags should come first... */
 	NO_HELP,
 	CONSTANT_SHOW,
 	LINE_NUMBERS,
 	WHITESPACE_DISPLAY,
 	NO_SYNTAX,
 	SOFTWRAP,
-	BREAK_LONG_LINES,
 	TABS_TO_SPACES,
 	AUTOINDENT,
 	SMART_HOME,
@@ -334,7 +318,6 @@ enum {
 	LOCKING,
 	RESTRICTED,
 	VIEW_MODE,
-	USE_MAGIC,
 	NEW_BUFFER,
 	NO_CONVERT,
 	NO_NEWLINES,
@@ -354,7 +337,6 @@ enum {
 	AT_BLANKS,
 	TRIM_BLANKS,
 	BOOKSTYLE,
-	NO_WRAP,
 	JUMPY_SCROLLING,
 	SOLO_SIDESCROLL,
 	QUICK_BLANK,
@@ -419,8 +401,6 @@ typedef struct syntaxtype {
 		/* The list of extensions that this syntax applies to. */
 	regexlisttype *headers;
 		/* The list of headerlines that this syntax applies to. */
-	regexlisttype *magics;
-		/* The list of libmagic results that this syntax applies to. */
 	char *linter;
 		/* The command with which to lint this type of file. */
 	char *formatter;
@@ -558,10 +538,6 @@ typedef struct openfilestruct {
 		/* The row in the edit window that the cursor is on. */
 	size_t totsize;
 		/* The file's total number of characters. */
-#ifdef ENABLE_WRAPPING
-	linestruct *spillage_line;
-		/* The line for prepending stuff to during automatic hard-wrapping. */
-#endif
 #ifndef NANO_TINY
 	linestruct *mark;
 		/* The line in the file where the mark is set; NULL if not set. */

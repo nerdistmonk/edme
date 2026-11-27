@@ -86,7 +86,6 @@ This manual documents GNU @command{nano}, version 9.3.
 * Invoking::
 * Editor basics::
 * The help viewer::
-* The file browser::
 * Command-line options::
 * Feature toggles::
 * Nanorc files::
@@ -113,20 +112,17 @@ as is reasonable while offering a superset of Pico's functionality.
 Pico differ.
 
 @blankline
-Since version 4.0, @command{nano} no longer hard-wraps overlong
-lines by default.  It also by default uses linewise scrolling, and by
-default includes the line below the title bar in the editing area.
-In case you want the old, Pico behavior back, you can use the
-following options: @option{--breaklonglines},
-@option{--jumpyscrolling}, and @option{--emptyline}
-(or @option{-bje}).
+Since version 4.0, @command{nano} uses linewise scrolling by default, and
+includes the line below the title bar in the editing area.  In case you
+want the old, Pico behavior back, you can use the following options:
+@option{--jumpyscrolling} and @option{--emptyline} (or @option{-je}).
 
 @blankline
 Since version 8.0, @kbd{^F} starts a forward search, @kbd{^B} starts
 a backward search, @kbd{M-F} searches the next occurrence forward,
 and @kbd{M-B} searches the next occurrence backward.  If you want
-those keystrokes to do what they did before version 8.0, see the
-rebindings in the sample nanorc file.
+those keystrokes to do what they did before version 8.0, see
+@ref{Rebinding keys}.
 
 @blankline
 Since version 9.0, all lines are scrolled horizontally together
@@ -139,7 +135,7 @@ command line or @code{set solosidescroll} in your nanorc.
 Also since version 9.0, keystrokes @kbd{M-<} and @kbd{M->} have been
 reassigned to the @code{scrollleft} and @code{scrollright} functions.
 If you want those keystrokes to do what they did before version 9.0,
-see the rebindings in the sample nanorc file.
+see @ref{Rebinding keys}.
 
 @blankline
 Please report bugs via @url{https://savannah.gnu.org/bugs/?group=nano}.
@@ -420,25 +416,6 @@ editor and the available keystrokes.  Navigation is via the @kbd{^Y} (Page Up)
 and @kbd{^V} (Page Down) keys.  @kbd{^X} exits from the help viewer.
 
 
-@node The file browser
-@chapter The file browser
-
-When in the Read-File (@kbd{^R}) or Write-Out menu (@kbd{^O}),
-pressing @kbd{^T} invokes the file browser.
-Here, you can navigate directories in a graphical manner in order to
-find the desired file.
-
-Basic movement in the file browser is accomplished with the arrow and
-other cursor-movement keys.  More targeted movement is accomplished by
-searching, via @kbd{^W} or @kbd{w}, or by changing directory, via
-@kbd{^_} or @kbd{g}.  The behavior of the @kbd{Enter} key (or @kbd{s})
-varies by what is currently selected.
-If the currently selected object is a directory, the file browser
-enters and displays the contents of the directory.  If the object is a
-file, this filename and path are copied to the status bar, and the file
-browser exits.
-
-
 @node Command-line options
 @chapter Command-line options
 
@@ -519,8 +496,7 @@ Don't automatically add a newline when a text does not end with one.
 
 @item -M
 @itemx --trimblanks
-Snip trailing whitespace from the wrapped line when automatic
-hard-wrapping occurs or when text is justified.
+Snip trailing whitespace from the wrapped line when text is justified.
 
 @item -N
 @itemx --noconvert
@@ -560,8 +536,6 @@ use option @option{-I} (@option{--ignorercfiles}) as well.
 When no file is specified on the command line, restricted mode
 allows you to save the contents that you type into the new buffer
 under any name, except that existing files may not be overwritten.
-If the places where this new file may be created should be limited,
-then use option @option{-o} (@option{--operatingdir}) as well.
 
 Restricted mode can also be activated by invoking @command{nano} with
 a name beginning with @code{r} (for example: @command{rnano}).
@@ -615,15 +589,6 @@ Let an unmodified @kbd{Backspace} or @kbd{Delete} erase the marked region
 When doing soft line wrapping, wrap lines at whitespace
 instead of always at the edge of the screen.
 
-@item -b
-@itemx --breaklonglines
-Automatically hard-wrap the current line when it becomes overlong,
-that is: when the line becomes wider than the value given with @option{-r}
-(@option{--fill}).  The default value for @option{-r} is the terminal's
-width minus eight.
-(This option is the opposite of @option{-w} (@option{--nowrap}) ---
-the last one given takes effect.)
-
 @item -c
 @itemx --constantshow
 Constantly report the cursor position (line number, column number,
@@ -647,8 +612,7 @@ both the system-wide and the user's nanorc files.
 
 @item -g
 @itemx --showcursor
-Make the cursor visible in the file browser (putting it on the
-highlighted item) and in the help viewer.  Useful for braille users
+Make the cursor visible in the help viewer.  Useful for braille users
 and people with poor vision.
 
 @item -h
@@ -658,9 +622,7 @@ Show a summary of command-line options and exit.
 @item -i
 @itemx --autoindent
 Automatically indent a newly created line to the same number of tabs
-and/or spaces as the previous line --- or as the next line
-if that previous line starts a paragraph
-(when @option{-b}/@option{--breaklonglines}) is active).
+and/or spaces as the previous line.
 
 @item -j
 @itemx --jumpyscrolling
@@ -695,11 +657,6 @@ and writes to the pipe when the user saves the “file”.  This way
 @command{nano} can be used as an editor in combination with for instance
 @command{gpg} without having to write sensitive data to disk first.
 
-@item -o @var{directory}
-@itemx --operatingdir=@var{directory}
-Change to the given @var{directory}, and allow reading and writing
-files only in this directory and its subdirectories.
-
 @item -p
 @itemx --preserve
 Preserve the @kbd{^S} (XOFF) and @kbd{^Q} (XON) sequences so that
@@ -714,7 +671,7 @@ and how much of the buffer is covered by the viewport.
 
 @item -r @var{number}
 @itemx --fill=@var{number}
-Set the target width for justifying and automatic hard-wrapping at this
+Set the target width for justifying at this
 @var{number} of columns.  If the value is 0 or less, wrapping occurs
 at the width of the screen minus @var{number} columns, allowing the wrap
 point to vary along with the width of the screen if the screen is resized.
@@ -750,13 +707,6 @@ unless @option{--restricted} is given too.
 (Note that this option should NOT be used in place of correct
 file permissions to implement a read-only file.)
 
-@item -w
-@itemx --nowrap
-Do not automatically hard-wrap the current line when it becomes overlong.
-This is the default.  (This option is the opposite of @option{-b}
-(@option{--breaklonglines}) --- the last one given takes effect.)
-
-
 @item -x
 @itemx --nohelp
 Expert mode: don't show the two help lines at the bottom of the screen.
@@ -775,11 +725,6 @@ instead of beginnings.
 @itemx --listsyntaxes
 List the names of the available syntaxes and exit.
 
-@item -!
-@itemx --magic
-When neither the file's name nor its first line give a clue,
-try using libmagic to determine the applicable syntax.
-
 @item -@@
 @itemx --colonparsing
 When a filename given on the command line ends in a colon plus digits
@@ -794,9 +739,8 @@ file, use @code{+1} or similar before the relevant filename.
 @item -%
 @itemx --stateflags
 Use the top-right corner of the screen for showing some state flags:
-@code{I} when auto-indenting, @code{M} when the mark is on, @code{L} when
-hard-wrapping (breaking long lines), @code{R} when recording a macro,
-and @code{S} when soft-wrapping.
+@code{I} when auto-indenting, @code{M} when the mark is on,
+@code{R} when recording a macro, and @code{S} when soft-wrapping.
 When the buffer is modified, a star (@code{*}) is shown after the
 filename in the center of the title bar.
 
@@ -881,9 +825,6 @@ for more details).  The following global toggles are available:
 
 @item Cut From Cursor To End-of-Line
 @kbd{M-K} toggles the @option{-k} (@option{--cutfromcursor}) command-line option.
-
-@item Long-Line Wrapping
-@kbd{M-L} toggles the @option{-b} (@option{--breaklonglines}) command-line option.
 
 @item Mouse Support
 @kbd{M-M} toggles the @option{-m} (@option{--mouse}) command-line option.
@@ -977,8 +918,7 @@ When soft line wrapping is enabled, make it wrap lines at blank characters
 
 @item set autoindent
 Automatically indent a newly created line to the same number of tabs
-and/or spaces as the previous line --- or as the next line if that
-previous line starts a paragraph (when @option{breaklonglines} is active).
+and/or spaces as the previous line.
 
 @item set backup
 When saving a file, back up the previous version of it, using the current
@@ -1007,11 +947,6 @@ paragraphs.  This may not include blank characters.  Only closing
 punctuation (see @code{set punct}), optionally followed by the specified
 closing brackets, can end sentences.  The default value is
 "@t{"')>]@}}".
-
-@item set breaklonglines
-Automatically hard-wrap the current line when it becomes overlong --- that
-is: when the line becomes wider than the value given with @code{set fill}
-(which defaults to the width of the terminal minus eight).
 
 @item set casesensitive
 Do case-sensitive searches by default.
@@ -1042,7 +977,7 @@ The default value is @t{bold,white,red}.
 @xref{@code{set keycolor}} for valid color names.
 
 @item set fill @var{number}
-Set the target width for justifying and automatic hard-wrapping at this
+Set the target width for justifying at this
 @var{number} of columns.  If the value is 0 or less, wrapping occurs
 at the width of the screen minus @var{number} columns, allowing the wrap
 point to vary along with the width of the screen if the screen is resized.
@@ -1111,12 +1046,6 @@ Display line numbers to the left of the text area.
 @item set locking
 Use vim-style lock-files when editing files.
 
-@item set magic
-When neither the file's name nor its first line give a clue,
-try using libmagic to determine the applicable syntax.
-(Calling libmagic can be relatively time consuming.
-It is therefore not done by default.)
-
 @anchor{@code{set matchbrackets}}
 @item set matchbrackets "@var{characters}"
 Specify the opening and closing brackets that can be found by bracket
@@ -1179,17 +1108,9 @@ Don't display the help lists at the bottom of the screen.
 Don't automatically add a newline when a text does not end with one.
 (This can cause you to save non-POSIX text files.)
 
-@item set nowrap
-Deprecated option since it has become the default setting.
-When needed, use @code{unset breaklonglines} instead.
-
 @item set numbercolor [bold,][italic,]@var{fgcolor},@var{bgcolor}
 Use this color combination for line numbers.
 @xref{@code{set keycolor}} for valid color names.
-
-@item set operatingdir "@var{directory}"
-At startup, make @command{nano} change to the given @var{directory}, and
-allow reading and writing files only in this directory and its subdirectories.
 
 @item set positionlog
 Save the positions of cursor and anchors between editing sessions.
@@ -1254,8 +1175,7 @@ Use this color combination for selected text.
 @xref{@code{set keycolor}} for valid color names.
 
 @item set showcursor
-Put the cursor on the highlighted item in the file browser, and show
-the cursor in the help viewer, to aid braille users and people with
+Show the cursor in the help viewer, to aid braille users and people with
 poor vision.
 
 @item set smarthome
@@ -1288,9 +1208,8 @@ The default value is @t{black,lightyellow}.
 
 @item set stateflags
 Use the top-right corner of the screen for showing some state flags:
-@code{I} when auto-indenting, @code{M} when the mark is on, @code{L} when
-hard-wrapping (breaking long lines), @code{R} when recording a macro,
-and @code{S} when soft-wrapping.
+@code{I} when auto-indenting, @code{M} when the mark is on,
+@code{R} when recording a macro, and @code{S} when soft-wrapping.
 When the buffer is modified, a star (@code{*}) is shown after the
 filename in the center of the title bar.
 
@@ -1316,8 +1235,7 @@ Use this color combination for the title bar.
 @xref{@code{set keycolor}} for valid color names.
 
 @item set trimblanks
-Remove trailing whitespace from wrapped lines when automatic
-hard-wrapping occurs or when text is justified.
+Remove trailing whitespace from wrapped lines when text is justified.
 
 @item set unix
 Save a file by default in Unix format.  This overrides nano's
@@ -1416,14 +1334,6 @@ If from all defined syntaxes no @var{fileregex} matched, then compare
 this @var{regex} (or regexes) against the first line of the current file,
 to determine whether this syntax should be used for it.
 
-@item magic "@var{regex}" @dots{}
-If no @var{fileregex} matched and no @code{header} regex matched
-either, then compare this @var{regex} (or regexes) against the
-result of querying the @code{magic} database about the current
-file, to determine whether this syntax should be used for it.
-(This querying is done only when @code{libmagic} is actually installed
-on the system and @option{--magic} or @code{set magic} was given.)
-
 @item formatter @var{program} [@var{argument} @dots{}]
 Run the given @var{program} on the full contents of the current buffer.
 
@@ -1504,7 +1414,7 @@ to @code{icolor}.
 @item extendsyntax @var{name} @var{command} @var{argument} @dots{}
 Extend the syntax previously defined as "@var{name}" with another @var{command}.
 This allows you to add a new @code{color}, @code{icolor}, @code{header},
-@code{magic}, @code{formatter}, @code{linter}, @code{comment},
+@code{formatter}, @code{linter}, @code{comment},
 or @code{tabgives} command to an already
 defined syntax --- useful when you want to slightly improve a syntax defined
 in one of the system-installed files (which normally are not writable).
@@ -1602,7 +1512,7 @@ Invokes the help viewer.
 Cancels the current command.
 
 @item exit
-Exits from the program (or from the help viewer or file browser).
+Exits from the program (or from the help viewer).
 
 @item writeout
 Writes the current buffer to disk, asking for a name.
@@ -1615,12 +1525,10 @@ Inserts a file into the current buffer (at the current cursor position),
 or into a new buffer when option @code{newbuffer} is set.
 
 @item whereis
-Starts a forward search for text in the current buffer --- or for filenames
-matching a string in the current list in the file browser.
+Starts a forward search for text in the current buffer.
 
 @item wherewas
-Starts a backward search for text in the current buffer --- or for filenames
-matching a string in the current list in the file browser.
+Starts a backward search for text in the current buffer.
 
 @item findprevious
 Searches the next occurrence in the backward direction.
@@ -1721,16 +1629,16 @@ Completes (when possible) the fragment before the cursor
 to a full word found elsewhere in the current buffer.
 
 @item left
-Goes left one position (in the editor or browser).
+Goes left one position.
 
 @item right
-Goes right one position (in the editor or browser).
+Goes right one position.
 
 @item up
-Goes one line up (in the editor or browser).
+Goes one line up.
 
 @item down
-Goes one line down (in the editor or browser).
+Goes one line down.
 
 @item scrollleft
 Scrolls the viewport a tabsize to the left, when possible.
@@ -1916,20 +1824,6 @@ When writing a file, creates a backup of the current file.
 Discards the current buffer without saving (when in the Write Out menu).
 When it was the last buffer, then @command{nano} exits with error status 2.
 
-@item browser
-Starts the file browser (in the Read File and Write Out menus),
-allowing to select a file from a list.
-
-@item gotodir
-Goes to a directory to be specified, allowing to browse anywhere
-in the filesystem.
-
-@item firstfile
-Goes to the first file in the list when using the file browser.
-
-@item lastfile
-Goes to the last file in the list when using the file browser.
-
 @item nohelp
 Toggles the presence of the two-line list of key bindings at the bottom of the screen.
 (This toggle is special: it is available in all menus except the help viewer
@@ -1959,15 +1853,11 @@ Toggles the smartness of the Home key.
 
 @item autoindent
 Toggles whether a newly created line will contain the same amount of leading
-whitespace as the preceding line --- or as the next line if that preceding
-line starts a paragraph (when @option{breaklonglines} is active).
+whitespace as the preceding line.
 
 @item cutfromcursor
 Toggles whether cutting text cuts the whole line or just from the current cursor
 position to the end of the line.
-
-@item breaklonglines
-Toggles whether the overlong part of a line is hard-wrapped to the next line.
 
 @item tabstospaces
 Toggles whether typed tabs are converted to spaces.
@@ -2009,16 +1899,6 @@ The 'write file' menu.
 @item insert
 The 'insert file' menu.
 
-@item browser
-The 'file browser' menu, for selecting a file to be opened or
-inserted or written to.
-
-@item whereisfile
-The 'search for a file' menu in the file browser.
-
-@item gotodir
-The 'go to directory' menu in the file browser.
-
 @item execute
 The menu for inserting the output from an external command,
 or for filtering the buffer (or the marked region) through
@@ -2045,14 +1925,6 @@ it means all menus where the specified @code{key} exists.
 are some differences between the two editors:
 
 @table @code
-
-@item Hard-Wrapping
-Unlike Pico, @command{nano} does not automatically hard-wrap the current
-line when it becomes overlong during typing.  This hard-wrapping can be
-switched on with the @option{--breaklonglines} option.  With that option,
-@command{nano} by default breaks lines at screen width minus eight columns,
-whereas Pico does it at screen width minus six columns. You can make
-@command{nano} do as Pico by using @option{--fill=-6}.
 
 @item Scrolling
 By default, @command{nano} scrolls just one line (instead of half
@@ -2116,11 +1988,6 @@ using @kbd{^R}), but it writes files to the current working directory
 from and writing to the current working directory --- the directory
 that @command{nano} was started in.
 
-@item File Browser
-In the file browser, @command{nano} does not implement the Add, Copy,
-Rename, and Delete commands that Pico provides.  In @command{nano} the
-browser is just a file browser, not a file manager.
-
 @item Toggles
 Many options which alter the functionality of the program can be
 "toggled" on or off using Meta key sequences, meaning the program does
@@ -2134,135 +2001,63 @@ Or see the list at the end of the main internal help text (@kbd{^G}) instead.
 @node Building and its options
 @chapter Building and its options
 
-Building @command{nano} from source is straightforward if you are
-familiar with compiling programs with autoconf support:
+Building @command{nano} from source needs CMake (version 3.18 or newer),
+GCC, and the development files for the ncurses library (for example
+@code{libncurses-dev} on Debian/Ubuntu or @code{ncurses-devel} on Fedora).
+Only Linux is supported.
 
 @blankline
 @example
-  tar -xf nano-x.y.tar.gz
-  cd nano-x.y
-  ./configure
-  make
-  make install
+  cd nano
+  cmake -S . -B build
+  cmake --build build
+  sudo cmake --install build
 @end example
 @blankline
 
-The possible options to @code{./configure} are:
+The default install location is @file{/usr/local}.  To install somewhere
+else, add @code{-DCMAKE_INSTALL_PREFIX=@var{path}} to the first command.
+The manual (@file{nano.info}) is also built if @command{makeinfo} is installed.
+
+Optional features are switched on with @code{-D} options on the first
+command, for example @code{cmake -S . -B build -DENABLE_EXTRA=ON}.
+The possible options are:
 
 @table @code
 
-@item --disable-browser
-Exclude the file browser that can be called with @kbd{^T} when
-wanting to read or write a file.
+@item -DENABLE_EXTRA=ON
+Include the Easter egg: a crawl of major contributors.  Off by default.
 
-@item --disable-color
-Exclude support for syntax coloring.  This also eliminates the @option{-Y}
-command-line option, which allows choosing a specific syntax.
+@item -DENABLE_HISTORIES=ON
+Save the search and replace strings that were used, the commands that
+were executed, and the cursor position at which each file was closed,
+so that they are remembered between sessions.  This also enables the
+@option{-H} and @option{-P} command-line options, which switch on the
+storing of search/replace strings, executed commands, and cursor
+positions.  Off by default.
 
-@item --disable-comment
-Exclude the single-keystroke comment/uncomment function (@w{@kbd{M-3}}).
+@item -DENABLE_LINTER=ON
+Include the code for calling an external linting tool.  Off by default.
 
-@item --disable-extra
-Exclude the Easter egg: a crawl of major contributors.
-
-@item --disable-formatter
-Exclude the code for calling a formatting tool.
-
-@item --disable-help
-Exclude the help texts (@kbd{^G}).  This makes the binary much smaller,
-but also makes it difficult for new users to learn more than very basic
-things about using the editor.
-
-@item --disable-histories
-Exclude the code for handling the history files: the search and
-replace strings that were used, the commands that were executed,
-and the cursor position at which each file was closed.
-This also eliminates the @option{-H} and @option{-P} command-line
-options, which switch on the storing of search/replace strings,
-executed commands, and cursor positions.
-
-@item --disable-justify
-Exclude the text-justification functions (@kbd{^J} and @kbd{M-J}).
-
-@item --disable-libmagic
-Exclude the code for using the library of magic-number tests (for
-determining the file type and thus which syntax to use for coloring ---
-in most cases the regexes for filename and header line will be enough).
-
-@item --disable-linenumbers
-Exclude the ability to show line numbers.  This also eliminates
-the @option{-l} command-line option, which turns line numbering on.
-
-@item --disable-linter
-Exclude the code for calling a linting tool.
-
-@item --disable-mouse
-Exclude all mouse functionality.  This also eliminates the @option{-m}
-command-line option, which enables the mouse functionality.
-
-@item --disable-multibuffer
-Exclude support for opening multiple files at a time and switching
-between them.  This also eliminates the @option{-F} command-line option,
-which causes a file to be read into a separate buffer by default.
-
-@item --disable-nanorc
-Exclude support for reading the nanorc files at startup.  With such
-support, you can store custom settings in a system-wide and a per-user
-nanorc file rather than having to pass command-line options to get
-the desired behavior.  @xref{Nanorc files} for more info.
-Disabling this also eliminates the @option{-I} command-line option,
-which inhibits the reading of nanorc files.
-
-@item --disable-operatingdir
-Exclude the code for setting an operating directory.  This also eliminates
-the @option{-o} command-line option, which sets the operating directory.
-
-@item --disable-speller
-Exclude the code for spell checking.  This also eliminates the @option{-s}
-command-line option, which allows specifying an alternate spell checker.
-
-@item --disable-tabcomp
-Exclude tab completion (when nano asks for a filename or search string
-or replace string or command to execute).
-
-@item --disable-wordcomp
-Exclude word completion (@kbd{^]}).
-
-@item --disable-wrapping
-Exclude all hard-wrapping of overlong lines.  This also eliminates the
-@option{-b} and @option{-w} command-line options, which switch automatic
-long-line wrapping on and off, respectively.
-
-@item --enable-tiny
-This option implies all of the above.  It also disables some other
-internals of the editor, like the function toggles, the marking of text,
-the undo/redo code, line anchors, the recording and playback of a macro,
-softwrapping, and the cut-to-end-of-line code.  These things stay disabled
-also when using the enabling counterpart of the above options together with
-@option{--enable-tiny} to switch specific features back on.
-
-@item --enable-debug
+@item -DENABLE_DEBUG=ON
 Include some code for runtime debugging output.  This can get messy, so
-chances are you only want this feature when you're working on the nano source.
+chances are you only want this feature when you're working on the nano
+source.  Off by default.
 
-@item --disable-nls
-Exclude Native Language support.  This disables the use of any
-available GNU @command{nano} translations.
-
-@item --enable-utf8
-Include support for handling and displaying Unicode files.
-This requires a "wide" version of the curses library.
-
-@item --disable-utf8
-Exclude support for handling and displaying Unicode files.  Normally the
-configure script auto-detects whether to enable UTF-8 support or not.
-You can use this or the previous option to override that detection.
-
-@item --enable-altrcname=@var{name}
+@item -DALTRCNAME=@var{name}
 Use the file with the given @var{name} (in the user's home directory)
 as nano's settings file, instead of the default @code{.nanorc}.
+Empty by default.
 
 @end table
+
+The following features are always included: syntax coloring, comment and
+uncomment, the formatter, help, justify, line numbers, mouse support,
+multiple buffers, nanorc files, spell checking, tab completion, and word
+completion.
+
+UTF-8 support is switched on automatically when the curses library provides
+wide-character functions (@code{ncursesw}).
 
 @html
 <hr>
