@@ -40,35 +40,25 @@
 
 /* Array of option names, ordered alphabetically for binary search. */
 static const rcoption rcopts[] = {
-#ifndef NANO_TINY
 	{"afterends", AFTER_ENDS},
 	{"allow_insecure_backup", INSECURE_BACKUP},
-#endif
 #ifdef ENABLE_COLOR
 	{"arrowcolor", SIDE_ARROW + _FENCE_},
 #endif
-#ifndef NANO_TINY
 	{"atblanks", AT_BLANKS},
 	{"autoindent", AUTOINDENT},
 	{"backup", MAKE_BACKUP},
 	{"backupdir", 0},
-#endif
 	{"boldtext", BOLD_TEXT},
-#ifndef NANO_TINY
 	{"bookstyle", BOOKSTYLE},
-#endif
 #ifdef ENABLE_JUSTIFY
 	{"brackets", 0},
 #endif
 	{"casesensitive", CASE_SENSITIVE},
-#ifndef NANO_TINY
 	{"colonparsing", COLON_PARSING},
-#endif
 	{"constantshow", CONSTANT_SHOW},
-#ifndef NANO_TINY
 	{"cutfromcursor", CUT_FROM_CURSOR},
 	{"emptyline", EMPTY_LINE},
-#endif
 #ifdef ENABLE_COLOR
 	{"errorcolor", ERROR_MESSAGE + _FENCE_},
 #endif
@@ -78,29 +68,21 @@ static const rcoption rcopts[] = {
 #ifdef ENABLE_COLOR
 	{"functioncolor", FUNCTION_TAG + _FENCE_},
 #endif
-#ifndef NANO_TINY
 	{"guidestripe", 0},
-#endif
 #ifdef ENABLE_HISTORIES
 	{"historylog", HISTORYLOG},
 #endif
-#ifndef NANO_TINY
 	{"indicator", INDICATOR},
 	{"jumpyscrolling", JUMPY_SCROLLING},
-#endif
 #ifdef ENABLE_COLOR
 	{"keycolor", KEY_COMBO + _FENCE_},
 #endif
 #ifdef ENABLE_LINENUMBERS
 	{"linenumbers", LINE_NUMBERS},
 #endif
-#ifndef NANO_TINY
 	{"locking", LOCKING},
-#endif
-#ifndef NANO_TINY
 	{"matchbrackets", 0},
 	{"minibar", MINIBAR},
-#endif
 #ifdef ENABLE_COLOR
 	{"minicolor", MINI_INFOBAR + _FENCE_},
 #endif
@@ -112,9 +94,7 @@ static const rcoption rcopts[] = {
 	{"multibuffer", NEW_BUFFER},  /* Deprecated; remove in 2031. */
 	{"newbuffer", NEW_BUFFER},
 #endif
-#ifndef NANO_TINY
 	{"noconvert", NO_CONVERT},
-#endif
 	{"nohelp", NO_HELP},
 	{"nonewlines", NO_NEWLINES},
 #ifdef ENABLE_COLOR
@@ -142,33 +122,26 @@ static const rcoption rcopts[] = {
 	{"scrollercolor", SCROLL_BAR + _FENCE_},
 	{"selectedcolor", SELECTED_TEXT + _FENCE_},
 #endif
-#ifndef NANO_TINY
 	{"showcursor", SHOW_CURSOR},
 	{"smarthome", SMART_HOME},
 	{"softwrap", SOFTWRAP},
 	{"solosidescroll", SOLO_SIDESCROLL},
-#endif
 #ifdef ENABLE_SPELLER
 	{"speller", 0},
 #endif
 #ifdef ENABLE_COLOR
 	{"spotlightcolor", SPOTLIGHTED + _FENCE_},
 #endif
-#ifndef NANO_TINY
 	{"stateflags", STATEFLAGS},
-#endif
 #ifdef ENABLE_COLOR
 	{"statuscolor", STATUS_BAR + _FENCE_},
 	{"stripecolor", GUIDE_STRIPE + _FENCE_},
 #endif
-#ifndef NANO_TINY
 	{"tabsize", 0},
 	{"tabstospaces", TABS_TO_SPACES},
-#endif
 #ifdef ENABLE_COLOR
 	{"titlecolor", TITLE_BAR + _FENCE_},
 #endif
-#ifndef NANO_TINY
 	{"trimblanks", TRIM_BLANKS},
 	{"unix", MAKE_IT_UNIX},
 	{"whitespace", 0},
@@ -177,7 +150,6 @@ static const rcoption rcopts[] = {
 	{"wordchars", 0},
 	{"zap", LET_THEM_ZAP},
 	{"zero", ZERO},
-#endif
 };
 
 static size_t lineno = 0;
@@ -256,9 +228,7 @@ keystruct *strtosc(const char *input)
 {
 	keystruct *s = nmalloc(sizeof(keystruct));
 
-#ifndef NANO_TINY
 	s->toggle = 0;
-#endif
 
 	if (!strcmp(input, "cancel"))
 		s->func = do_cancel;
@@ -292,7 +262,6 @@ keystruct *strtosc(const char *input)
 		s->func = copy_text;
 	else if (!strcmp(input, "paste"))
 		s->func = paste_text;
-#ifndef NANO_TINY
 	else if (!strcmp(input, "execute"))
 		s->func = do_execute;
 	else if (!strcmp(input, "cutrestoffile"))
@@ -301,7 +270,6 @@ keystruct *strtosc(const char *input)
 		s->func = zap_text;
 	else if (!strcmp(input, "mark"))
 		s->func = do_mark;
-#endif
 #ifdef ENABLE_SPELLER
 	else if (!strcmp(input, "tospell") ||
 	         !strcmp(input, "speller"))
@@ -337,7 +305,6 @@ keystruct *strtosc(const char *input)
 	else if (!strcmp(input, "complete"))
 		s->func = complete_a_word;
 #endif
-#ifndef NANO_TINY
 	else if (!strcmp(input, "indent"))
 		s->func = do_indent;
 	else if (!strcmp(input, "unindent"))
@@ -366,7 +333,6 @@ keystruct *strtosc(const char *input)
 		s->func = do_redo;
 	else if (!strcmp(input, "suspend"))
 		s->func = do_suspend;
-#endif
 	else if (!strcmp(input, "left") ||
 	         !strcmp(input, "back"))
 		s->func = do_left;
@@ -379,18 +345,14 @@ keystruct *strtosc(const char *input)
 	else if (!strcmp(input, "down") ||
 	         !strcmp(input, "nextline"))
 		s->func = do_down;
-#ifndef NANO_TINY
 	else if (!strcmp(input, "scrollleft"))
 		s->func = do_scroll_left;
 	else if (!strcmp(input, "scrollright"))
 		s->func = do_scroll_right;
-#endif
-#if !defined(NANO_TINY) || defined(ENABLE_HELP)
 	else if (!strcmp(input, "scrollup"))
 		s->func = do_scroll_up;
 	else if (!strcmp(input, "scrolldown"))
 		s->func = do_scroll_down;
-#endif
 	else if (!strcmp(input, "prevword"))
 		s->func = to_prev_word;
 	else if (!strcmp(input, "nextword"))
@@ -403,7 +365,6 @@ keystruct *strtosc(const char *input)
 		s->func = to_prev_block;
 	else if (!strcmp(input, "nextblock"))
 		s->func = to_next_block;
-#ifndef NANO_TINY
 	else if (!strcmp(input, "toprow"))
 		s->func = to_top_row;
 	else if (!strcmp(input, "bottomrow"))
@@ -412,7 +373,6 @@ keystruct *strtosc(const char *input)
 		s->func = do_center;
 	else if (!strcmp(input, "cycle"))
 		s->func = do_cycle;
-#endif
 	else if (!strcmp(input, "pageup") ||
 	         !strcmp(input, "prevpage"))
 		s->func = do_page_up;
@@ -455,7 +415,6 @@ keystruct *strtosc(const char *input)
 	else if (!strcmp(input, "newer"))
 		s->func = get_newer_item;
 #endif
-#ifndef NANO_TINY
 	else if (!strcmp(input, "dosformat"))
 		s->func = dos_format;
 	else if (!strcmp(input, "append"))
@@ -470,13 +429,11 @@ keystruct *strtosc(const char *input)
 		s->func = flip_pipe;
 	else if (!strcmp(input, "flipconvert"))
 		s->func = flip_convert;
-#endif
 #ifdef ENABLE_MULTIBUFFER
 	else if (!strcmp(input, "flipnewbuffer"))
 		s->func = flip_newbuffer;
 #endif
 	else {
-#ifndef NANO_TINY
 		s->func = do_toggle;
 		if (!strcmp(input, "nohelp"))
 			s->toggle = NO_HELP;
@@ -509,7 +466,6 @@ keystruct *strtosc(const char *input)
 			s->toggle = USE_MOUSE;
 #endif
 		else
-#endif /* !NANO_TINY */
 		{
 			free(s);
 			return NULL;
@@ -750,9 +706,7 @@ bool is_universal(void (*func)(void))
 {
 	return (func == do_left || func == do_right ||
 		func == do_home || func == do_end ||
-#ifndef NANO_TINY
 		func == to_prev_word || func == to_next_word ||
-#endif
 		func == do_delete || func == do_backspace ||
 		func == cut_text || func == paste_text ||
 		func == do_tab || func == do_enter || func == do_verbatim_input);
@@ -831,9 +785,7 @@ void parse_binding(char *ptr, bool dobind)
 			newsc = nmalloc(sizeof(keystruct));
 			newsc->func = (functionptrtype)implant;
 			newsc->expansion = copy_of(funcptr + 1);
-#ifndef NANO_TINY
 			newsc->toggle = 0;
-#endif
 		} else
 			newsc = strtosc(funcptr);
 
@@ -856,12 +808,10 @@ void parse_binding(char *ptr, bool dobind)
 	 * first handle five special cases, then the general case. */
 	if (is_universal(newsc->func))
 		menu &= MMOST;
-#ifndef NANO_TINY
 	else if (newsc->func == do_toggle && newsc->toggle == NO_HELP)
 		menu &= (MMOST|MYESNO) & ~MFINDINHELP;
 	else if (newsc->func == do_toggle)
 		menu &= MMAIN;
-#endif
 	else if (newsc->func == full_refresh)
 		menu &= MMOST|MHELP|MYESNO;
 	else if (newsc->func == (functionptrtype)implant)
@@ -1644,7 +1594,6 @@ void parse_rcfile(FILE *rcstream, bool just_syntax, bool intros_only)
 		else if (strcmp(option, "speller") == 0)
 			alt_speller = reuse_with_copy(alt_speller, argument);
 #endif
-#ifndef NANO_TINY
 		else if (strcmp(option, "guidestripe") == 0) {
 			if (!parse_num(argument, &stripe_column) || stripe_column <= 0) {
 				jot_error(N_("Guide column \"%s\" is invalid"), argument);
@@ -1664,7 +1613,6 @@ void parse_rcfile(FILE *rcstream, bool just_syntax, bool intros_only)
 				matchbrackets = reuse_with_copy(matchbrackets, argument);
 		} else if (strcmp(option, "wordchars") == 0)
 			word_chars = reuse_with_copy(word_chars, argument);
-#endif
 #ifdef ENABLE_JUSTIFY
 		else if (strcmp(option, "brackets") == 0) {
 			if (has_blank_char(argument))
@@ -1679,11 +1627,8 @@ void parse_rcfile(FILE *rcstream, bool just_syntax, bool intros_only)
 		} else if (strcmp(option, "quotestr") == 0)
 			quotestr = reuse_with_copy(quotestr, argument);
 #endif
-#ifndef NANO_TINY
 		else if (strcmp(option, "backupdir") == 0)
 			backup_dir = reuse_with_copy(backup_dir, argument);
-#endif
-#ifndef NANO_TINY
 		else if (strcmp(option, "whitespace") == 0) {
 			if (mbstrlen(argument) != 2 || breadth(argument) != 2)
 				jot_error(N_("Two single-column characters required"));
@@ -1693,7 +1638,6 @@ void parse_rcfile(FILE *rcstream, bool just_syntax, bool intros_only)
 				whitelen[1] = char_length(whitespace + whitelen[0]);
 			}
 		}
-#endif
 	}
 
 	if (intros_only)

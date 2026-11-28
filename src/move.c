@@ -53,14 +53,12 @@ void to_last_line(void)
 /* Determine the actual current chunk and the target column. */
 void get_edge_and_target(size_t *leftedge, size_t *target_column)
 {
-#ifndef NANO_TINY
 	if (ISSET(SOFTWRAP)) {
 		size_t shim = editwincols * (1 + (tabsize / editwincols));
 
 		*leftedge = leftedge_for(xplustabs(), openfile->current);
 		*target_column = (openfile->placewewant + shim - *leftedge) % editwincols;
 	} else
-#endif
 	{
 		*leftedge = 0;
 		*target_column = openfile->placewewant;
@@ -76,7 +74,6 @@ size_t proper_x(linestruct *line, size_t *leftedge, bool forward,
 {
 	size_t index = actual_x(line->data, column);
 
-#ifndef NANO_TINY
 	if (ISSET(SOFTWRAP) && line->data[index] == '\t' &&
 				((forward && wideness(line->data, index) < *leftedge) ||
 				(!forward && column / tabsize == (*leftedge - 1) / tabsize &&
@@ -89,7 +86,6 @@ size_t proper_x(linestruct *line, size_t *leftedge, bool forward,
 
 	if (ISSET(SOFTWRAP))
 		*leftedge = leftedge_for(wideness(line->data, index), line);
-#endif
 
 	return index;
 }
@@ -118,7 +114,6 @@ void do_page_up(void)
 	int mustmove = (editwinrows < 3) ? 1 : editwinrows - 2;
 	size_t leftedge, target_column;
 
-#ifndef NANO_TINY
 	/* If we're not in smooth scrolling mode, put the cursor at the
 	 * beginning of the top line of the edit window, as Pico does. */
 	if (ISSET(JUMPY_SCROLLING)) {
@@ -127,7 +122,6 @@ void do_page_up(void)
 		openfile->cursor_row = 0;
 		target_column = 0;
 	} else
-#endif
 		get_edge_and_target(&leftedge, &target_column);
 
 	/* Move up the required number of lines or chunks.  If we can't, we're
@@ -150,7 +144,6 @@ void do_page_down(void)
 	int mustmove = (editwinrows < 3) ? 1 : editwinrows - 2;
 	size_t leftedge, target_column;
 
-#ifndef NANO_TINY
 	/* If we're not in smooth scrolling mode, put the cursor at the
 	 * beginning of the top line of the edit window, as Pico does. */
 	if (ISSET(JUMPY_SCROLLING)) {
@@ -159,7 +152,6 @@ void do_page_down(void)
 		openfile->cursor_row = 0;
 		target_column = 0;
 	} else
-#endif
 		get_edge_and_target(&leftedge, &target_column);
 
 	/* Move down the required number of lines or chunks.  If we can't, we're
@@ -176,7 +168,6 @@ void do_page_down(void)
 	refresh_needed = TRUE;
 }
 
-#ifndef NANO_TINY
 /* Place the cursor on the first row in the viewport. */
 void to_top_row(void)
 {
@@ -231,7 +222,6 @@ void do_center(void)
 	draw_all_subwindows();
 	full_refresh();
 }
-#endif /* !NANO_TINY */
 
 #ifdef ENABLE_JUSTIFY
 /* Move to the first beginning of a paragraph before the current line. */
@@ -378,9 +368,7 @@ bool do_next_word(bool after_ends)
 	bool started_on_word = is_word_char(openfile->current->data +
 								openfile->current_x, punctuation_as_letters);
 	bool seen_space = !started_on_word;
-#ifndef NANO_TINY
 	bool seen_word = started_on_word;
-#endif
 
 	/* Move forward until we reach the start of a word. */
 	while (TRUE) {
@@ -397,7 +385,6 @@ bool do_next_word(bool after_ends)
 			openfile->current_x = step_right(openfile->current->data, openfile->current_x);
 		}
 
-#ifndef NANO_TINY
 		if (after_ends) {
 			/* If this is a word character, continue; else it's a separator,
 			 * and if we've already seen a word, then it's a word end. */
@@ -411,7 +398,6 @@ bool do_next_word(bool after_ends)
 			else if (seen_word)
 				break;
 		} else
-#endif
 		{
 #ifdef ENABLE_UTF8
 			if (is_zerowidth(openfile->current->data + openfile->current_x))
@@ -460,7 +446,6 @@ void do_home(void)
 	linestruct *was_current = openfile->current;
 	size_t was_column = xplustabs();
 	bool moved_off_chunk = TRUE;
-#ifndef NANO_TINY
 	bool moved = FALSE;
 	size_t leftedge = 0;
 	size_t left_x = 0;
@@ -498,7 +483,6 @@ void do_home(void)
 			moved_off_chunk = FALSE;
 		}
 	} else if (!moved)
-#endif
 		openfile->current_x = 0;
 
 	if (moved_off_chunk)
@@ -522,7 +506,6 @@ void do_end(void)
 	size_t line_len = strlen(openfile->current->data);
 	bool moved_off_chunk = TRUE;
 
-#ifndef NANO_TINY
 	if (ISSET(SOFTWRAP)) {
 		bool kickoff = TRUE;
 		bool last_chunk = FALSE;
@@ -550,7 +533,6 @@ void do_end(void)
 			moved_off_chunk = FALSE;
 		}
 	} else
-#endif
 		openfile->current_x = line_len;
 
 	if (moved_off_chunk)
@@ -612,7 +594,6 @@ void do_down(void)
 	openfile->placewewant = leftedge + target_column;
 }
 
-#if !defined(NANO_TINY) || defined(ENABLE_HELP)
 /* Scroll up one line or chunk without moving the cursor textwise. */
 void do_scroll_up(void)
 {
@@ -634,14 +615,11 @@ void do_scroll_down(void)
 		do_down();
 
 	if (editwinrows > 1 && (openfile->edittop->next
-#ifndef NANO_TINY
 				|| (ISSET(SOFTWRAP) && (extra_chunks_in(openfile->edittop) >
 					chunk_for(openfile->firstcolumn, openfile->edittop)))
-#endif
 										))
 		edit_scroll(FORWARD);
 }
-#endif /* !NANO_TINY || ENABLE_HELP */
 
 /* Move left one character. */
 void do_left(void)
@@ -683,7 +661,6 @@ void do_right(void)
 	edit_redraw(was_current, FLOWING);
 }
 
-#ifndef NANO_TINY
 /* Scroll the viewport horizontally to the left. */
 void do_scroll_left(void)
 {
@@ -739,4 +716,3 @@ void do_scroll_right(void)
 
 	refresh_needed = TRUE;
 }
-#endif /* !NANO_TINY */

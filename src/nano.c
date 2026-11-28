@@ -75,9 +75,7 @@ linestruct *make_new_node(linestruct *prevnode)
 	newnode->multidata = NULL;
 #endif
 	newnode->lineno = (prevnode) ? prevnode->lineno + 1 : 1;
-#ifndef NANO_TINY
 	newnode->has_anchor = FALSE;
-#endif
 
 	return newnode;
 }
@@ -148,9 +146,7 @@ linestruct *copy_node(const linestruct *src)
 	dst->multidata = NULL;
 #endif
 	dst->lineno = src->lineno;
-#ifndef NANO_TINY
 	dst->has_anchor = src->has_anchor;
-#endif
 
 	return dst;
 }
@@ -207,7 +203,6 @@ bool in_restricted_mode(void)
 		return FALSE;
 }
 
-#ifndef NANO_TINY
 /* Say how the user can achieve suspension (when they typed ^Z). */
 void suggest_ctrlT_ctrlZ(void)
 {
@@ -217,7 +212,6 @@ void suggest_ctrlT_ctrlZ(void)
 #endif
 		statusline(AHEM, _("To suspend, type ^T^Z"));
 }
-#endif
 
 /* Make sure the cursor is visible, then exit from curses mode, disable
  * bracketed-paste mode, and restore the original terminal settings. */
@@ -225,10 +219,8 @@ void restore_terminal(void)
 {
 	curs_set(1);
 	endwin();
-#ifndef NANO_TINY
 	printf("\x1B[?2004l");
 	fflush(stdout);
-#endif
 	tcsetattr(STDIN_FILENO, TCSANOW, &original_state);
 }
 
@@ -240,13 +232,11 @@ void finish(void)
 	blank_bottombars();
 	wrefresh(footwin);
 
-#ifndef NANO_TINY
 	/* Deallocate the two or three subwindows. */
 	if (topwin)
 		delwin(topwin);
 	delwin(midwin);
 	delwin(footwin);
-#endif
 	/* Switch the cursor on, exit from curses, and restore terminal settings. */
 	restore_terminal();
 
@@ -261,10 +251,8 @@ void finish(void)
 /* Close the current buffer, and terminate nano if it is the only buffer. */
 void close_and_go(void)
 {
-#ifndef NANO_TINY
 	if (openfile->lockfilename)
 		delete_lockfile(openfile->lockfilename);
-#endif
 #ifdef ENABLE_HISTORIES
 	if (ISSET(POSITIONLOG) && openfile->filename[0])
 		update_positions_register();
@@ -363,11 +351,9 @@ void die(const char *msg, ...)
 	va_end(ap);
 
 	while (openfile) {
-#ifndef NANO_TINY
 		/* If the current buffer has a lock file, remove it. */
 		if (openfile->lockfilename)
 			delete_lockfile(openfile->lockfilename);
-#endif
 		/* When modified, save the current buffer.  But not when in restricted
 		 * mode, as it would write a file not mentioned on the command line. */
 		if (openfile->modified && !ISSET(RESTRICTED))
@@ -485,7 +471,6 @@ void print_opt(const char *shortflag, const char *longflag, const char *descript
 void usage(void)
 {
 	printf(_("Usage: nano [OPTIONS] [[+LINE[,COLUMN]] FILE]...\n\n"));
-#ifndef NANO_TINY
 	/* TRANSLATORS: The next two strings are part of the --help output.
 	 * It's best to keep its lines within 80 characters. */
 	printf(_("To place the cursor on a specific line of a file, put the line number with\n"
@@ -501,18 +486,13 @@ void usage(void)
 		print_opt(_("-C <dir>"), _("--backupdir=<dir>"),
 					N_("Directory for saving unique backup files"));
 	}
-#endif
 	print_opt("-D", "--boldtext", N_("Use bold instead of reverse video text"));
-#ifndef NANO_TINY
 	print_opt("-E", "--tabstospaces", N_("Convert typed tabs to spaces"));
-#endif
 #ifdef ENABLE_MULTIBUFFER
 	if (!ISSET(RESTRICTED))
 		print_opt("-F", "--newbuffer", N_("Read a file into a new buffer by default"));
 #endif
-#ifndef NANO_TINY
 	print_opt("-G", "--locking", N_("Use (vim-style) lock files"));
-#endif
 #ifdef ENABLE_HISTORIES
 	if (!ISSET(RESTRICTED))
 		print_opt("-H", "--historylog", N_("Save & reload old search/replace strings"));
@@ -520,21 +500,15 @@ void usage(void)
 #ifdef ENABLE_NANORC
 	print_opt("-I", "--ignorercfiles", N_("Don't look at nanorc files"));
 #endif
-#ifndef NANO_TINY
 	print_opt(_("-J <number>"), _("--guidestripe=<number>"),
 					N_("Show a guiding bar at this column"));
-#endif
 	print_opt("-K", "--rawsequences", N_("Fix numeric keypad key confusion problem"));
-#ifndef NANO_TINY
 	print_opt("-L", "--nonewlines", N_("Don't add an automatic newline"));
-#endif
 #ifdef ENABLED_WRAPORJUSTIFY
 	print_opt("-M", "--trimblanks", N_("Trim tail spaces when justifying"));
 #endif
-#ifndef NANO_TINY
 	print_opt("-N", "--noconvert", N_("Don't convert files from DOS format"));
 	print_opt("-O", "--bookstyle", N_("Leading whitespace means new paragraph"));
-#endif
 #ifdef ENABLE_HISTORIES
 	if (!ISSET(RESTRICTED))
 		print_opt("-P", "--positionlog", N_("Save & restore position of the cursor"));
@@ -547,31 +521,23 @@ void usage(void)
 #endif
 	if (!ISSET(RESTRICTED))
 		print_opt("-R", "--restricted", N_("Restrict access to the filesystem"));
-#ifndef NANO_TINY
 	print_opt("-S", "--softwrap", N_("Display overlong lines on multiple rows"));
 	print_opt(_("-T <number>"), _("--tabsize=<number>"),
 					N_("Make a tab this number of columns wide"));
-#endif
 	print_opt("-U", "--quickblank", N_("Wipe status bar upon next keystroke"));
 	print_opt("-V", "--version", N_("Print version information and exit"));
-#ifndef NANO_TINY
 	print_opt("-W", "--wordbounds", N_("Detect word boundaries more accurately"));
 	print_opt(_("-X <string>"), _("--wordchars=<string>"),
 					N_("Which other characters are word parts"));
-#endif
 #ifdef ENABLE_COLOR
 	print_opt(_("-Y <name>"), _("--syntax=<name>"),
 					N_("Syntax definition to use for coloring"));
 #endif
-#ifndef NANO_TINY
 	print_opt("-Z", "--zap", N_("Let Bsp and Del erase a marked region"));
 	print_opt("-a", "--atblanks", N_("When soft-wrapping, do it at whitespace"));
-#endif
 	print_opt("-c", "--constantshow", N_("Constantly show cursor position"));
 	print_opt("-d", "--rebinddelete", N_("Fix Backspace/Delete confusion problem"));
-#ifndef NANO_TINY
 	print_opt("-e", "--emptyline", N_("Keep the line below the title bar empty"));
-#endif
 #ifdef ENABLE_NANORC
 	print_opt(_("-f <file>"), _("--rcfile=<file>"),
 					N_("Use only this file for configuring nano"));
@@ -580,24 +546,18 @@ void usage(void)
 	print_opt("-g", "--showcursor", N_("Show cursor in help text"));
 #endif
 	print_opt("-h", "--help", N_("Show this help text and exit"));
-#ifndef NANO_TINY
 	print_opt("-i", "--autoindent", N_("Automatically indent new lines"));
 	print_opt("-j", "--jumpyscrolling", N_("Scroll per half-screen, not per line"));
 	print_opt("-k", "--cutfromcursor", N_("Cut from cursor to end of line"));
-#endif
 #ifdef ENABLE_LINENUMBERS
 	print_opt("-l", "--linenumbers", N_("Show line numbers in front of the text"));
 #endif
 #ifdef ENABLE_MOUSE
 	print_opt("-m", "--mouse", N_("Enable the use of the mouse"));
 #endif
-#ifndef NANO_TINY
 	print_opt("-n", "--noread", N_("Do not read the file (only write it)"));
-#endif
 	print_opt("-p", "--preserve", N_("Preserve XON (^Q) and XOFF (^S) keys"));
-#ifndef NANO_TINY
 	print_opt("-q", "--indicator", N_("Show a position+portion indicator"));
-#endif
 #ifdef ENABLED_WRAPORJUSTIFY
 	print_opt(_("-r <number>"), _("--fill=<number>"),
 					N_("Set width for justify"));
@@ -608,24 +568,18 @@ void usage(void)
 					N_("Use this alternative spell checker"));
 #endif
 	print_opt("-t", "--saveonexit", N_("Save changes on exit, don't prompt"));
-#ifndef NANO_TINY
 	print_opt("-u", "--unix", N_("Save a file by default in Unix format"));
-#endif
 	print_opt("-v", "--view", N_("View mode (read-only)"));
 	print_opt("-x", "--nohelp", N_("Don't show the two help lines"));
-#ifndef NANO_TINY
 	print_opt("-y", "--afterends", N_("Make Ctrl+Right stop at word ends"));
-#endif
 #ifdef ENABLE_COLOR
 	print_opt("-z", "--listsyntaxes", N_("List the names of available syntaxes"));
 #endif
-#ifndef NANO_TINY
 	print_opt("-@", "--colonparsing", N_("Accept 'filename:linenumber' notation"));
 	print_opt("-%", "--stateflags", N_("Show some states on the title bar"));
 	print_opt("-_", "--minibar", N_("Show a feedback bar at the bottom"));
 	print_opt("-0", "--zero", N_("Hide all bars, use whole terminal"));
 	print_opt("-1", "--solosidescroll", N_("Scroll only the current line sideways"));
-#endif
 	print_opt("-/", "--modernbindings", N_("Use better-known key bindings"));
 }
 
@@ -638,10 +592,8 @@ void version(void)
 #else
 	printf(_(" GNU nano, version %s\n"), VERSION);
 #endif
-#ifndef NANO_TINY
 	/* TRANSLATORS: The %s is the year of the latest release. */
 	printf(_(" (C) %s the Free Software Foundation and various contributors\n"), "2026");
-#endif
 	printf(_(" Compiled options:"));
 
 #ifdef ENABLE_EXTRA
@@ -718,7 +670,6 @@ void restore_handler_for_Ctrl_C(void)
 	disable_kb_interrupt();
 }
 
-#ifndef NANO_TINY
 /* Reconnect standard input to the tty, and store its state. */
 void reconnect_and_store_state(void)
 {
@@ -785,7 +736,6 @@ void set_up_sigwinch_handler(void)
 	sigaction(SIGWINCH, &deed, NULL);
 #endif
 }
-#endif /* !NANO_TINY */
 
 /* Register five more signal handlers. */
 void set_up_signal_handlers(void)
@@ -806,7 +756,7 @@ void set_up_signal_handlers(void)
 #endif
 	sigaction(SIGTERM, &deed, NULL);
 
-#if defined(SIGTSTP) && !defined(NANO_TINY)
+#if defined(SIGTSTP)
 	/* Prevent the suspend handler from getting interrupted. */
 	sigfillset(&deed.sa_mask);
 	deed.sa_handler = suspend_nano;
@@ -818,7 +768,7 @@ void set_up_signal_handlers(void)
 	sigaction(SIGCONT, &deed, NULL);
 #endif
 
-#if !defined(NANO_TINY) && !defined(DEBUG)
+#if !defined(DEBUG)
 	if (getenv("NANO_NOCATCH") == NULL) {
 		/* Trap SIGSEGV and SIGABRT to save any changed buffers and reset
 		 * the terminal to a usable state.  Reset these handlers to their
@@ -837,7 +787,7 @@ void handle_hupterm(int signal)
 	die(_("Received SIGHUP or SIGTERM\n"));
 }
 
-#if !defined(NANO_TINY) && !defined(DEBUG)
+#if !defined(DEBUG)
 /* Handler for SIGSEGV (segfault) and SIGABRT (abort). */
 void handle_crash(int signal)
 {
@@ -845,7 +795,6 @@ void handle_crash(int signal)
 }
 #endif
 
-#ifndef NANO_TINY
 /* Handler for SIGTSTP (suspend). */
 void suspend_nano(int signal)
 {
@@ -879,7 +828,6 @@ void do_suspend(void)
 
 	ran_a_tool = TRUE;
 }
-#endif /* !NANO_TINY */
 
 /* Handler for SIGCONT (continue after suspend). */
 void continue_nano(int signal)
@@ -889,19 +837,13 @@ void continue_nano(int signal)
 		enable_mouse_support();
 #endif
 
-#ifndef NANO_TINY
 	/* Perhaps the user resized the window while we slept. */
 	the_window_resized = TRUE;
-#else
-	/* Put the terminal in the desired state again. */
-	terminal_init();
-#endif
 
 	/* Insert a fake keystroke, to neutralize a key-eating issue. */
 	ungetch(KEY_FRESH);
 }
 
-#if !defined(NANO_TINY) || defined(ENABLE_SPELLER) || defined(ENABLE_COLOR)
 /* Block or unblock the SIGWINCH signal, depending on the blockit parameter. */
 void block_sigwinch(bool blockit)
 {
@@ -913,9 +855,7 @@ void block_sigwinch(bool blockit)
 	sigprocmask(blockit ? SIG_BLOCK : SIG_UNBLOCK, &winch, NULL);
 #endif
 }
-#endif
 
-#ifndef NANO_TINY
 /* Handler for SIGWINCH (window size change). */
 void handle_sigwinch(int signal)
 {
@@ -1028,7 +968,6 @@ void toggle_this(int flag)
 
 	statusline(REMARK, "%s %s", _(epithet_of_flag(flag)), enabled ? _("enabled") : _("disabled"));
 }
-#endif /* !NANO_TINY */
 
 /* Disable extended input and output processing in our terminal settings. */
 void disable_extended_io(void)
@@ -1112,11 +1051,9 @@ void terminal_init(void)
 
 	disable_kb_interrupt();
 
-#ifndef NANO_TINY
 	/* Tell the terminal to enable bracketed pastes. */
 	printf("\x1B[?2004h");
 	fflush(stdout);
-#endif
 }
 
 /* Ask ncurses for a keycode, or assign a default one. */
@@ -1151,10 +1088,8 @@ void confirm_margin(void)
 		margin = needed_margin;
 		editwincols = COLS - margin - sidebar;
 
-#ifndef NANO_TINY
 		/* Ensure a proper starting column for the first screen row. */
 		ensure_firstcolumn_is_aligned();
-#endif
 		focusing = keep_focus;
 
 		/* The margin has changed -- schedule a full refresh. */
@@ -1176,19 +1111,15 @@ void unbound_key(int code)
 	else if (code == MISSING_BRACE)
 		statusline(AHEM, _("Missing }"));
 #endif
-#ifndef NANO_TINY
 	else if (code > KEY_F0 && code < KEY_F0 + 25)
 		/* TRANSLATORS: This refers to an unbound function key. */
 		statusline(AHEM, _("Unbound key: F%i"), code - KEY_F0);
-#endif
 	else if (code > 0x7F)
 		statusline(AHEM, _("Unbound key"));
 	else if (meta_key) {
-#ifndef NANO_TINY
 		if (code < 0x20)
 			statusline(AHEM, _("Unbindable key: M-^%c"), code + 0x40);
 		else
-#endif
 #ifdef ENABLE_NANORC
 		if (shifted_metas && 'A' <= code && code <= 'Z')
 			statusline(AHEM, _("Unbound key: %s%c"), "Sh-M-", code);
@@ -1222,13 +1153,11 @@ int process_click(void)
 		linestruct *was_current = openfile->current;
 		ssize_t row_count = click_row - openfile->cursor_row;
 		size_t leftedge;
-#ifndef NANO_TINY
 		size_t was_x = openfile->current_x;
 
 		if (ISSET(SOFTWRAP))
 			leftedge = leftedge_for(xplustabs(), openfile->current);
 		else
-#endif
 			leftedge = get_page_start(xplustabs());
 
 		/* Move current up or down to the row that was clicked on. */
@@ -1240,14 +1169,12 @@ int process_click(void)
 		openfile->current_x = actual_x(openfile->current->data,
 								actual_last_column(leftedge, click_col));
 
-#ifndef NANO_TINY
 		/* Clicking there where the cursor is toggles the mark. */
 		if (row_count == 0 && openfile->current_x == was_x) {
 			do_mark();
 			if (ISSET(STATEFLAGS))
 				titlebar(NULL);
 		} else
-#endif
 			/* The cursor moved; clean the cutbuffer on the next cut. */
 			keep_cutbuffer = FALSE;
 
@@ -1279,11 +1206,9 @@ bool changes_something(functionptrtype f)
 {
 	return (f == do_savefile || f == do_writeout || f == do_enter || f == do_tab ||
 			f == do_delete || f == do_backspace || f == cut_text || f == paste_text ||
-#ifndef NANO_TINY
 			f == chop_previous_word || f == chop_next_word ||
 			f == zap_text || f == cut_till_eof || f == do_execute ||
 			f == do_indent || f == do_unindent ||
-#endif
 #ifdef ENABLE_JUSTIFY
 			f == do_justify || f == do_full_justify ||
 #endif
@@ -1302,7 +1227,6 @@ bool changes_something(functionptrtype f)
 			f == do_replace || f == do_verbatim_input);
 }
 
-#ifndef NANO_TINY
 /* Read in all waiting input bytes and paste them into the buffer in one go. */
 void suck_up_input_and_paste_it(void)
 {
@@ -1341,14 +1265,12 @@ void suck_up_input_and_paste_it(void)
 	free_lines(cutbuffer);
 	cutbuffer = was_cutbuffer;
 }
-#endif
 
 /* Insert the given short burst of bytes into the edit buffer. */
 void inject(char *burst, size_t count)
 {
 	linestruct *thisline = openfile->current;
 	size_t datalen = strlen(thisline->data);
-#ifndef NANO_TINY
 	size_t original_row = 0;
 	size_t old_amount = 0;
 
@@ -1357,21 +1279,18 @@ void inject(char *burst, size_t count)
 			original_row = chunk_for(xplustabs(), thisline);
 		old_amount = extra_chunks_in(thisline);
 	}
-#endif
 
 	/* Encode an embedded NUL byte as 0x0A. */
 	for (size_t index = 0; index < count; index++)
 		if (burst[index] == '\0')
 			burst[index] = '\n';
 
-#ifndef NANO_TINY
 	/* Only add a new undo item when the current item is not an ADD or when
 	 * the current typing is not contiguous with the previous typing. */
 	if (openfile->last_action != ADD ||
 				openfile->current_undo->tail_lineno != thisline->lineno ||
 				openfile->current_undo->tail_x != openfile->current_x)
 		add_undo(ADD, NULL);
-#endif
 
 	/* Make room for the new bytes and copy them into the line. */
 	thisline->data = nrealloc(thisline->data, datalen + count + 1);
@@ -1380,7 +1299,6 @@ void inject(char *burst, size_t count)
 						datalen - openfile->current_x + 1);
 	strncpy(thisline->data + openfile->current_x, burst, count);
 
-#ifndef NANO_TINY
 	/* When the cursor is on the top row and not on the first chunk
 	 * of a line, adding text there might change the preceding chunk
 	 * and thus require an adjustment of firstcolumn. */
@@ -1392,7 +1310,6 @@ void inject(char *burst, size_t count)
 	/* When the mark is to the right of the cursor, compensate its position. */
 	if (thisline == openfile->mark && openfile->current_x < openfile->mark_x)
 		openfile->mark_x += count;
-#endif
 
 	openfile->current_x += count;
 
@@ -1411,13 +1328,10 @@ void inject(char *burst, size_t count)
 				update_line(thisline->next, 0);
 	}
 
-#ifndef NANO_TINY
 	update_undo(ADD);
-#endif
 
 	openfile->placewewant = xplustabs();
 
-#ifndef NANO_TINY
 	/* When panning, and we have come near the edge of the viewport... */
 	if (united_sidescroll && openfile->placewewant > openfile->brink + editwincols - CUSHION - 1)
 		refresh_needed = TRUE;
@@ -1431,7 +1345,6 @@ void inject(char *burst, size_t count)
 		refresh_needed = TRUE;
 		focusing = FALSE;
 	}
-#endif
 
 #ifdef ENABLE_COLOR
 	if (!refresh_needed)
@@ -1452,9 +1365,7 @@ void process_a_keystroke(void)
 		/* The size of the input buffer; gets doubled whenever needed. */
 	static size_t depth = 0;
 		/* The length of the input buffer. */
-#ifndef NANO_TINY
 	linestruct *was_mark = openfile->mark;
-#endif
 	const keystruct *shortcut;
 	functionptrtype function;
 
@@ -1463,10 +1374,8 @@ void process_a_keystroke(void)
 
 	lastmessage = VACUUM;
 
-#ifndef NANO_TINY
 	if (input == THE_WINDOW_RESIZED)
 		return;
-#endif
 #ifdef ENABLE_MOUSE
 	if (input == KEY_MOUSE) {
 		/* If the user clicked on a shortcut, read in the key code that it was
@@ -1489,12 +1398,10 @@ void process_a_keystroke(void)
 		else if (ISSET(VIEW_MODE))
 			print_view_warning();
 		else {
-#ifndef NANO_TINY
 			if (openfile->mark && openfile->softmark) {
 				openfile->mark = NULL;
 				refresh_needed = TRUE;
 			}
-#endif
 			/* When the input buffer (plus room for terminating NUL) is full,
 			 * extend it; otherwise, if it does not exist yet, create it. */
 			if (depth + 1 == capacity) {
@@ -1515,10 +1422,8 @@ void process_a_keystroke(void)
 		depth = 0;
 	}
 
-#ifndef NANO_TINY
 	if (function != do_cycle)
 		cycling_aim = 0;
-#endif
 
 	if (!function) {
 		pletion_line = NULL;
@@ -1537,20 +1442,16 @@ void process_a_keystroke(void)
 		return;
 	}
 #endif
-#ifndef NANO_TINY
 	if (function == do_toggle) {
 		toggle_this(shortcut->toggle);
 		if (shortcut->toggle == CUT_FROM_CURSOR)
 			keep_cutbuffer = FALSE;
 		return;
 	}
-#endif
 
 	/* When not cutting or copying text, drop the cutbuffer the next time. */
 	if (function != cut_text && function != copy_text) {
-#ifndef NANO_TINY
 		if (function != zap_text && function != record_macro && function != run_macro)
-#endif
 			keep_cutbuffer = FALSE;
 	}
 
@@ -1558,7 +1459,6 @@ void process_a_keystroke(void)
 	if (function != complete_a_word)
 		pletion_line = NULL;
 #endif
-#ifndef NANO_TINY
 	linestruct *was_current = openfile->current;
 	size_t was_x = openfile->current_x;
 
@@ -1568,12 +1468,10 @@ void process_a_keystroke(void)
 		openfile->mark_x = openfile->current_x;
 		openfile->softmark = TRUE;
 	}
-#endif
 
 	/* Execute the function of the shortcut. */
 	function();
 
-#ifndef NANO_TINY
 	/* When the marked region changes without Shift being held,
 	 * discard a soft mark.  And when the set of lines changes,
 	 * reset the "last line too" flag. */
@@ -1588,7 +1486,6 @@ void process_a_keystroke(void)
 
 	if (ISSET(STATEFLAGS) && openfile->mark != was_mark)
 		titlebar(NULL);
-#endif
 }
 
 int main(int argc, char **argv)
@@ -1657,7 +1554,6 @@ int main(int argc, char **argv)
 		{"listsyntaxes", 0, NULL, 'z'},
 #endif
 		{"modernbindings", 0, NULL, '/'},
-#ifndef NANO_TINY
 		{"smarthome", 0, NULL, 'A'},
 		{"backup", 0, NULL, 'B'},
 		{"backupdir", 1, NULL, 'C'},
@@ -1689,7 +1585,6 @@ int main(int argc, char **argv)
 		{"minibar", 0, NULL, '_'},
 		{"zero", 0, NULL, '0'},
 		{"solosidescroll", 0, NULL, '1'},
-#endif
 		{NULL, 0, NULL, 0}
 	};
 
@@ -1726,7 +1621,6 @@ int main(int argc, char **argv)
 	while ((optchr = getopt_long(argc, argv, "ABC:DEFGHIJ:KLMNOPQ:RST:UVWX:Y:Z"
 				"acdef:ghijklmnpqr:s:tuvxyz@%_01/", long_options, NULL)) > 0) {
 		switch (optchr) {
-#ifndef NANO_TINY
 			case 'A':
 				SET(SMART_HOME);
 				break;
@@ -1736,25 +1630,20 @@ int main(int argc, char **argv)
 			case 'C':
 				backup_dir = reuse_with_copy(backup_dir, optarg);
 				break;
-#endif
 			case 'D':
 				SET(BOLD_TEXT);
 				break;
-#ifndef NANO_TINY
 			case 'E':
 				SET(TABS_TO_SPACES);
 				break;
-#endif
 #ifdef ENABLE_MULTIBUFFER
 			case 'F':
 				SET(NEW_BUFFER);
 				break;
 #endif
-#ifndef NANO_TINY
 			case 'G':
 				SET(LOCKING);
 				break;
-#endif
 #ifdef ENABLE_HISTORIES
 			case 'H':
 				SET(HISTORYLOG);
@@ -1765,7 +1654,6 @@ int main(int argc, char **argv)
 				ignore_rcfiles = TRUE;
 				break;
 #endif
-#ifndef NANO_TINY
 			case 'J':
 				if (!parse_num(optarg, &stripe_column) || stripe_column <= 0) {
 					fprintf(stderr, _("Guide column \"%s\" is invalid"), optarg);
@@ -1773,28 +1661,23 @@ int main(int argc, char **argv)
 					exit(1);
 				}
 				break;
-#endif
 			case 'K':
 				SET(RAW_SEQUENCES);
 				break;
-#ifndef NANO_TINY
 			case 'L':
 				SET(NO_NEWLINES);
 				break;
-#endif
 #ifdef ENABLED_WRAPORJUSTIFY
 			case 'M':
 				SET(TRIM_BLANKS);
 				break;
 #endif
-#ifndef NANO_TINY
 			case 'N':
 				SET(NO_CONVERT);
 				break;
 			case 'O':
 				SET(BOOKSTYLE);
 				break;
-#endif
 #ifdef ENABLE_HISTORIES
 			case 'P':
 				SET(POSITIONLOG);
@@ -1808,7 +1691,6 @@ int main(int argc, char **argv)
 			case 'R':
 				SET(RESTRICTED);
 				break;
-#ifndef NANO_TINY
 			case 'S':
 				SET(SOFTWRAP);
 				break;
@@ -1819,45 +1701,38 @@ int main(int argc, char **argv)
 					exit(1);
 				}
 				break;
-#endif
 			case 'U':
 				SET(QUICK_BLANK);
 				break;
 			case 'V':
 				version();
 				exit(0);
-#ifndef NANO_TINY
 			case 'W':
 				SET(WORD_BOUNDS);
 				break;
 			case 'X':
 				word_chars = reuse_with_copy(word_chars, optarg);
 				break;
-#endif
 #ifdef ENABLE_COLOR
 			case 'Y':
 				syntaxstr = reuse_with_copy(syntaxstr, optarg);
 				break;
 #endif
-#ifndef NANO_TINY
 			case 'Z':
 				SET(LET_THEM_ZAP);
 				break;
 			case 'a':
 				SET(AT_BLANKS);
 				break;
-#endif
 			case 'c':
 				SET(CONSTANT_SHOW);
 				break;
 			case 'd':
 				SET(REBIND_DELETE);
 				break;
-#ifndef NANO_TINY
 			case 'e':
 				SET(EMPTY_LINE);
 				break;
-#endif
 #ifdef ENABLE_NANORC
 			case 'f':
 				custom_nanorc = reuse_with_copy(custom_nanorc, optarg);
@@ -1871,7 +1746,6 @@ int main(int argc, char **argv)
 			case 'h':
 				usage();
 				exit(0);
-#ifndef NANO_TINY
 			case 'i':
 				SET(AUTOINDENT);
 				break;
@@ -1881,7 +1755,6 @@ int main(int argc, char **argv)
 			case 'k':
 				SET(CUT_FROM_CURSOR);
 				break;
-#endif
 #ifdef ENABLE_LINENUMBERS
 			case 'l':
 				SET(LINE_NUMBERS);
@@ -1892,19 +1765,15 @@ int main(int argc, char **argv)
 				SET(USE_MOUSE);
 				break;
 #endif
-#ifndef NANO_TINY
 			case 'n':
 				SET(NOREAD_MODE);
 				break;
-#endif
 			case 'p':
 				SET(PRESERVE);
 				break;
-#ifndef NANO_TINY
 			case 'q':
 				SET(INDICATOR);
 				break;
-#endif
 #ifdef ENABLED_WRAPORJUSTIFY
 			case 'r':
 				if (!parse_num(optarg, &fill)) {
@@ -1925,22 +1794,18 @@ int main(int argc, char **argv)
 			case 't':
 				SET(SAVE_ON_EXIT);
 				break;
-#ifndef NANO_TINY
 			case 'u':
 				SET(MAKE_IT_UNIX);
 				break;
-#endif
 			case 'v':
 				SET(VIEW_MODE);
 				break;
 			case 'x':
 				SET(NO_HELP);
 				break;
-#ifndef NANO_TINY
 			case 'y':
 				SET(AFTER_ENDS);
 				break;
-#endif
 #ifdef ENABLE_COLOR
 			case 'z':
 				if (!ignore_rcfiles)
@@ -1949,7 +1814,6 @@ int main(int argc, char **argv)
 					list_syntax_names();
 				exit(0);
 #endif
-#ifndef NANO_TINY
 			case 0xCC:
 				SET(WHITESPACE_DISPLAY);
 				break;
@@ -1965,7 +1829,6 @@ int main(int argc, char **argv)
 			case '0':
 				SET(ZERO);
 				break;
-#endif
 			case '/':
 				SET(MODERN_BINDINGS);
 				break;
@@ -1978,9 +1841,7 @@ int main(int argc, char **argv)
 		}
 	}
 
-#ifndef NANO_TINY
 	set_up_sigwinch_handler();
-#endif
 
 	/* Nano is a visual editor -- it needs a screen. */
 	if (!isatty(STDOUT_FILENO))
@@ -2013,12 +1874,10 @@ int main(int argc, char **argv)
 #ifdef ENABLED_WRAPORJUSTIFY
 		ssize_t fill_cmdline = fill;
 #endif
-#ifndef NANO_TINY
 		char *backup_dir_cmdline = backup_dir;
 		char *word_chars_cmdline = word_chars;
 		size_t stripeclm_cmdline = stripe_column;
 		ssize_t tabsize_cmdline = tabsize;
-#endif
 #ifdef ENABLE_JUSTIFY
 		char *quotestr_cmdline = quotestr;
 #endif
@@ -2031,10 +1890,8 @@ int main(int argc, char **argv)
 		memcpy(flags_cmdline, flags, sizeof(flags_cmdline));
 
 		/* Clear the string options, to not overwrite the specified ones. */
-#ifndef NANO_TINY
 		backup_dir = NULL;
 		word_chars = NULL;
-#endif
 #ifdef ENABLE_JUSTIFY
 		quotestr = NULL;
 #endif
@@ -2049,7 +1906,6 @@ int main(int argc, char **argv)
 		if (fill_used)
 			fill = fill_cmdline;
 #endif
-#ifndef NANO_TINY
 		if (backup_dir_cmdline) {
 			free(backup_dir);
 			backup_dir = backup_dir_cmdline;
@@ -2062,7 +1918,6 @@ int main(int argc, char **argv)
 			stripe_column = stripeclm_cmdline;
 		if (tabsize_cmdline != -1)
 			tabsize = tabsize_cmdline;
-#endif
 #ifdef ENABLE_JUSTIFY
 		if (quotestr_cmdline) {
 			free(quotestr);
@@ -2127,12 +1982,10 @@ int main(int argc, char **argv)
 		load_positions_register();
 #endif
 
-#ifndef NANO_TINY
 	/* If a backup directory was specified and we're not in restricted mode,
 	 * verify it is an existing folder, so backup files can be saved there. */
 	if (backup_dir && !ISSET(RESTRICTED))
 		init_backup_dir();
-#endif
 #ifdef ENABLE_JUSTIFY
 	/* Set the default value for things that weren't specified. */
 	if (punct == NULL)
@@ -2168,7 +2021,6 @@ int main(int argc, char **argv)
 	}
 #endif
 
-#ifndef NANO_TINY
 	/* If matchbrackets wasn't specified, set its default value. */
 	if (matchbrackets == NULL)
 		matchbrackets = copy_of("(<[{)>]}");
@@ -2193,7 +2045,6 @@ int main(int argc, char **argv)
 
 	/* Initialize a special stash for something typed at the Execute prompt. */
 	foretext = copy_of("");
-#endif /* !NANO_TINY */
 
 	/* Initialize the search string. */
 	last_search = copy_of("");
@@ -2231,10 +2082,8 @@ int main(int argc, char **argv)
 	window_init();
 	curs_set(0);
 
-#ifndef NANO_TINY
 	sidebar = (ISSET(INDICATOR) && LINES > 5 && COLS > 9) ? 1 : 0;
 	bardata = nrealloc(bardata, LINES * sizeof(int));
-#endif
 	editwincols = COLS - sidebar;
 
 	set_up_signal_handlers();
@@ -2252,7 +2101,6 @@ int main(int argc, char **argv)
 
 	controlhome = get_keycode("kHOM5", CONTROL_HOME);
 	controlend = get_keycode("kEND5", CONTROL_END);
-#ifndef NANO_TINY
 	controldelete = get_keycode("kDC5", CONTROL_DELETE);
 	controlshiftdelete = get_keycode("kDC6", CONTROL_SHIFT_DELETE);
 
@@ -2289,7 +2137,6 @@ int main(int argc, char **argv)
 	define_key("\e[200~", START_OF_PASTE);
 	define_key("\e[201~", END_OF_PASTE);
 #endif
-#endif /* NANO_TINY */
 
 #if (NCURSES_VERSION_PATCH > 20230506) && (NCURSES_VERSION_PATCH < 20231028)
 	mousefocusin = get_keycode("kxIN", ERR);
@@ -2311,12 +2158,9 @@ int main(int argc, char **argv)
 	/* Read the files mentioned on the command line into new buffers. */
 	while (optind < argc && (!openfile || read_them_all)) {
 		ssize_t givenline = 0, givencol = 0;
-#ifndef NANO_TINY
 		char *searchstring = NULL;
-#endif
 		/* If there's a +LINE[,COLUMN] argument here, eat it up. */
 		if (optind < argc - 1 && argv[optind][0] == '+') {
-#ifndef NANO_TINY
 			int n = 1;
 
 			while (isalpha((unsigned char)argv[optind][n])) {
@@ -2340,7 +2184,6 @@ int main(int argc, char **argv)
 					statusline(ALERT, _("Empty search string"));
 				optind++;
 			} else
-#endif
 			/* When there is nothing after the "+", understand it as go-to-EOF,
 			 * otherwise parse and store the given number(s).*/
 			if (argv[optind++][1] == '\0')
@@ -2349,7 +2192,6 @@ int main(int argc, char **argv)
 				statusline(ALERT, _("Invalid line or column number"));
 		}
 
-#ifndef NANO_TINY
 		/* If the filename is a dash, read from standard input; otherwise,
 		 * open the file; skip positioning the cursor if either failed. */
 		if (strcmp(argv[optind], "-") == 0) {
@@ -2357,11 +2199,9 @@ int main(int argc, char **argv)
 			if (!scoop_stdin())
 				continue;
 		} else
-#endif
 		{
 			char *filename = expand_leading_tilde(argv[optind++]);
 			bool opened;
-#ifndef NANO_TINY
 			struct stat fileinfo;
 
 			/* If the filename contains a colon and this file does not exist,
@@ -2386,7 +2226,6 @@ int main(int argc, char **argv)
 						die(_("Invalid number\n"));
 				}
 			}
-#endif
 			opened = open_buffer(filename, TRUE);
 			free(filename);
 
@@ -2405,7 +2244,6 @@ int main(int argc, char **argv)
 			openfile->placewewant = 0;
 			goto_line_and_column(givenline, givencol, TRUE);
 		}
-#ifndef NANO_TINY
 		else if (searchstring) {
 			openfile->current = openfile->filetop;
 			openfile->current_x = 0;
@@ -2424,7 +2262,6 @@ int main(int argc, char **argv)
 			last_search = searchstring;
 			searchstring = NULL;
 		}
-#endif
 	}
 
 	/* After handling the files on the command line, allow inserting files. */
@@ -2490,7 +2327,6 @@ int main(int argc, char **argv)
 		if (currmenu != MMAIN)
 			bottombars(MMAIN);
 
-#ifndef NANO_TINY
 		/* Do sideways scrolling only when the user didn't switch it off,
 		 * when not softwrapping, and the window is wide enough. */
 		if (united_sidescroll != (!ISSET(SOLO_SIDESCROLL) && !ISSET(SOFTWRAP) &&
@@ -2502,7 +2338,6 @@ int main(int argc, char **argv)
 		if (ISSET(MINIBAR) && !ISSET(ZERO) && LINES > 1 && lastmessage < REMARK)
 			minibar();
 		else
-#endif
 		/* Update the displayed current cursor position only when there
 		 * is no message and no keys are waiting in the input buffer. */
 		if (ISSET(CONSTANT_SHOW) && lastmessage == VACUUM && LINES > 1 &&
@@ -2511,7 +2346,7 @@ int main(int argc, char **argv)
 
 		as_an_at = TRUE;
 
-#if defined(ENABLE_UTF8) && !defined(NANO_TINY)
+#if defined(ENABLE_UTF8)
 #define byte(n)  (unsigned char)openfile->current->data[n]
 		/* Tell the user when the cursor sits on a BOM. */
 		if (openfile->current_x == 0 && byte(0) == 0xEF && byte(1) == 0xBB &&
@@ -2526,7 +2361,6 @@ int main(int argc, char **argv)
 		else
 			place_the_cursor();
 
-#ifndef NANO_TINY
 		/* In barless mode, either redraw a relevant status message,
 		 * or overwrite a minor, redundant one. */
 		if (ISSET(ZERO) && lastmessage > HUSH) {
@@ -2539,7 +2373,6 @@ int main(int argc, char **argv)
 			place_the_cursor();
 		} else if (ISSET(ZERO) && lastmessage > VACUUM)
 			wredrawln(midwin, editwinrows - 1, 1);
-#endif
 
 		final_status = 0;
 		errno = 0;

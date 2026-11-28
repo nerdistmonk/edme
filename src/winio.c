@@ -65,7 +65,6 @@ static bool has_more = FALSE;
 		/* Whether the current line has more text after the displayed part. */
 static bool is_shorter = TRUE;
 		/* Whether a row's text is narrower than the screen's width. */
-#ifndef NANO_TINY
 static size_t sequel_column = 0;
 		/* The starting column of the next chunk when softwrapping. */
 static bool recording = FALSE;
@@ -135,7 +134,6 @@ void run_macro(void)
 
 	mute_modifiers = TRUE;
 }
-#endif /* !NANO_TINY */
 
 /* Allocate the requested space for the keystroke buffer. */
 void reserve_space_for(size_t newsize)
@@ -191,9 +189,7 @@ void read_keys_from(WINDOW *frame)
 {
 	int input = ERR;
 	size_t errcount = 0;
-#ifndef NANO_TINY
 	bool timed = FALSE;
-#endif
 
 	/* Before reading the first keycode, display any pending screen updates. */
 	doupdate();
@@ -202,7 +198,6 @@ void read_keys_from(WINDOW *frame)
 						(LINES > 1 || lastmessage <= HUSH))
 		curs_set(1);
 
-#ifndef NANO_TINY
 	if (currmenu == MMAIN && (((ISSET(MINIBAR) || ISSET(ZERO) || LINES == 1) &&
 						lastmessage > HUSH && lastmessage < ALERT &&
 						lastmessage != INFO) || spotlighted)) {
@@ -211,13 +206,9 @@ void read_keys_from(WINDOW *frame)
 		/* Counteract a side effect of half-delay mode. */
 		disable_kb_interrupt();
 	}
-#endif
 
 	/* Read in the first keycode, waiting for it to arrive. */
 	while (input == ERR) {
-#ifdef NANO_TINY
-		input = wgetch(frame);
-#else
 		if (!the_window_resized)
 			input = wgetch(frame);
 		if (the_window_resized) {
@@ -248,7 +239,6 @@ void read_keys_from(WINDOW *frame)
 				continue;
 			}
 		}
-#endif
 		/* When we've failed to get a keycode millions of times in a row,
 		 * assume our input source is gone and die gracefully.  We could
 		 * check if errno is set to EIO ("Input/output error") and die in
@@ -268,7 +258,6 @@ void read_keys_from(WINDOW *frame)
 	nextcodes = key_buffer;
 	waiting_codes = 1;
 
-#ifndef NANO_TINY
 	/* Cancel the highlighting of a search match, if there still is one. */
 	if (currmenu == MMAIN) {
 		refresh_needed |= spotlighted;
@@ -281,7 +270,6 @@ void read_keys_from(WINDOW *frame)
 
 	/* Remember where the recording of this keystroke (or burst of them) started. */
 	milestone = macro_length;
-#endif
 
 	/* Read in any remaining key codes using non-blocking input. */
 	nodelay(frame, TRUE);
@@ -292,10 +280,8 @@ void read_keys_from(WINDOW *frame)
 		napms(20);
 
 	while (TRUE) {
-#ifndef NANO_TINY
 		if (recording)
 			add_to_macrobuffer(input);
-#endif
 		input = wgetch(frame);
 
 		/* If there aren't any more characters, stop reading. */
@@ -446,7 +432,6 @@ int convert_SS3_sequence(const int *seq, size_t length, int *consumed)
 		case '1':
 			if (length > 3  && seq[1] == ';') {
 				*consumed = 4;
-#ifndef NANO_TINY
 				switch (seq[2]) {
 					case '2':
 						if ('A' <= seq[3] && seq[3] <= 'D') {
@@ -471,7 +456,6 @@ int convert_SS3_sequence(const int *seq, size_t length, int *consumed)
 						}
 						break;
 				}
-#endif
 			}
 			break;
 		case '2':  /* Shift */
@@ -486,7 +470,6 @@ int convert_SS3_sequence(const int *seq, size_t length, int *consumed)
 				/* Do not accept multiple modifiers. */
 				if (seq[0] == '4' || seq[0] > '5')
 					return FOREIGN_SEQUENCE;
-#ifndef NANO_TINY
 				switch (seq[1]) {
 					case 'A': /* Esc O 5 A == Ctrl-Up on Haiku. */
 						return CONTROL_UP;
@@ -497,7 +480,6 @@ int convert_SS3_sequence(const int *seq, size_t length, int *consumed)
 					case 'D': /* Esc O 5 D == Ctrl-Left on Haiku. */
 						return CONTROL_LEFT;
 				}
-#endif
 				/* Translate Shift+digit on the keypad to the digit
 				 * (Esc O 2 p == Shift-0, ...), modifier+operator to
 				 * the operator, and modifier+Enter to CR. */
@@ -509,7 +491,6 @@ int convert_SS3_sequence(const int *seq, size_t length, int *consumed)
 		case 'C': /* Esc O C == Right on VT100/VT320. */
 		case 'D': /* Esc O D == Left on VT100/VT320. */
 			return arrow_from_ABCD(seq[0]);
-#ifndef NANO_TINY
 		case 'F': /* Esc O F == End on old xterm. */
 			return KEY_END;
 		case 'H': /* Esc O H == Home on old xterm. */
@@ -517,13 +498,11 @@ int convert_SS3_sequence(const int *seq, size_t length, int *consumed)
 		case 'M': /* Esc O M == Enter on numeric keypad
 				   * with NumLock off on VT100/VT220/VT320. */
 			return KEY_ENTER;
-#endif
 		case 'P': /* Esc O P == F1 on VT100/VT220/VT320/xterm/Mach console. */
 		case 'Q': /* Esc O Q == F2 on VT100/VT220/VT320/xterm/Mach console. */
 		case 'R': /* Esc O R == F3 on VT100/VT220/VT320/xterm/Mach console. */
 		case 'S': /* Esc O S == F4 on VT100/VT220/VT320/xterm/Mach console. */
 			return KEY_F(seq[0] - 'O');
-#ifndef NANO_TINY
 		case 'T': /* Esc O T == F5 on Mach console. */
 		case 'U': /* Esc O U == F6 on Mach console. */
 		case 'V': /* Esc O V == F7 on Mach console. */
@@ -574,7 +553,6 @@ int convert_SS3_sequence(const int *seq, size_t length, int *consumed)
 			return KEY_UP;
 		case 'y': /* Esc O y == PageUp (9) on the same. */
 			return KEY_PPAGE;
-#endif
 	}
 
 	return FOREIGN_SEQUENCE;
@@ -594,12 +572,10 @@ int convert_CSI_sequence(const int *seq, size_t length, int *consumed)
 			else if (length > 2 && seq[2] == '~') {
 				*consumed = 3;
 				switch (seq[1]) {
-#ifndef NANO_TINY
 					case '1': /* Esc [ 1 1 ~ == F1 on rxvt/Eterm. */
 					case '2': /* Esc [ 1 2 ~ == F2 on rxvt/Eterm. */
 					case '3': /* Esc [ 1 3 ~ == F3 on rxvt/Eterm. */
 					case '4': /* Esc [ 1 4 ~ == F4 on rxvt/Eterm. */
-#endif
 					case '5': /* Esc [ 1 5 ~ == F5 on xterm/rxvt/Eterm. */
 						return KEY_F(seq[1] - '0');
 					case '7': /* Esc [ 1 7 ~ == F6 on VT220/VT320/
@@ -610,7 +586,6 @@ int convert_CSI_sequence(const int *seq, size_t length, int *consumed)
 				}
 			} else if (length > 3 && seq[1] == ';') {
 				*consumed = 4;
-#ifndef NANO_TINY
 				switch (seq[2]) {
 					case '2':
 						switch (seq[3]) {
@@ -692,7 +667,6 @@ int convert_CSI_sequence(const int *seq, size_t length, int *consumed)
 						}
 						break;
 				}
-#endif /* !NANO-TINY */
 			} else if (length > 4 && seq[2] == ';' && seq[4] == '~')
 				/* Esc [ 1 n ; 2 ~ == F17...F20 on some terminals. */
 				*consumed = 5;
@@ -728,14 +702,11 @@ int convert_CSI_sequence(const int *seq, size_t length, int *consumed)
 			else if (length > 3 && seq[1] == ';' && seq[3] == '~') {
 				/* Esc [ 2 ; x ~ == modified Insert on xterm. */
 				*consumed = 4;
-#ifndef NANO_TINY
 				if (seq[2] == '3')
 					return ALT_INSERT;
-#endif
 			} else if (length > 4 && seq[2] == ';' && seq[4] == '~')
 				/* Esc [ 2 n ; 2 ~ == F21...F24 on some terminals. */
 				*consumed = 5;
-#ifndef NANO_TINY
 			else if (length > 3 && seq[1] == '0' && seq[3] == '~') {
 				/* Esc [ 2 0 0 ~ == start of a bracketed paste,
 				 * Esc [ 2 0 1 ~ == end of a bracketed paste. */
@@ -745,7 +716,6 @@ int convert_CSI_sequence(const int *seq, size_t length, int *consumed)
 				*consumed = length;
 				return FOREIGN_SEQUENCE;
 			}
-#endif
 			break;
 		case '3': /* Esc [ 3 ~ == Delete on VT220/VT320/
 				   * Linux console/xterm/Terminal. */
@@ -753,7 +723,6 @@ int convert_CSI_sequence(const int *seq, size_t length, int *consumed)
 				return KEY_DC;
 			if (length > 3 && seq[1] == ';' && seq[3] == '~') {
 				*consumed = 4;
-#ifndef NANO_TINY
 				if (seq[2] == '2')
 					/* Esc [ 3 ; 2 ~ == Shift-Delete on xterm/Terminal. */
 					return SHIFT_DELETE;
@@ -766,9 +735,7 @@ int convert_CSI_sequence(const int *seq, size_t length, int *consumed)
 				if (seq[2] == '6')
 					/* Esc [ 3 ; 6 ~ == Ctrl-Shift-Delete on xterm. */
 					return controlshiftdelete;
-#endif
 			}
-#ifndef NANO_TINY
 			if (length > 1 && seq[1] == '$')
 				/* Esc [ 3 $ == Shift-Delete on urxvt. */
 				return SHIFT_DELETE;
@@ -781,7 +748,6 @@ int convert_CSI_sequence(const int *seq, size_t length, int *consumed)
 			if (length > 2 && seq[2] == '~')
 				/* Esc [ 3 n ~ == F17...F20 on some terminals. */
 				*consumed = 3;
-#endif
 			break;
 		case '4': /* Esc [ 4 ~ == End on VT220/VT320/
 				   * Linux console/xterm. */
@@ -794,12 +760,10 @@ int convert_CSI_sequence(const int *seq, size_t length, int *consumed)
 				return KEY_PPAGE;
 			else if (length > 3 && seq[1] == ';' && seq[3] == '~') {
 				*consumed = 4;
-#ifndef NANO_TINY
 				if (seq[2] == '2')
 					return shiftaltup;
 				if (seq[2] == '3')
 					return ALT_PAGEUP;
-#endif
 			}
 			break;
 		case '6': /* Esc [ 6 ~ == PageDown on VT220/VT320/
@@ -808,12 +772,10 @@ int convert_CSI_sequence(const int *seq, size_t length, int *consumed)
 				return KEY_NPAGE;
 			else if (length > 3 && seq[1] == ';' && seq[3] == '~') {
 				*consumed = 4;
-#ifndef NANO_TINY
 				if (seq[2] == '2')
 					return shiftaltdown;
 				if (seq[2] == '3')
 					return ALT_PAGEDOWN;
-#endif
 			}
 			break;
 		case '7': /* Esc [ 7 ~ == Home on Eterm/rxvt;
@@ -826,10 +788,8 @@ int convert_CSI_sequence(const int *seq, size_t length, int *consumed)
 				return SHIFT_HOME;
 			else if (length > 1 && seq[1] == '^')
 				return CONTROL_HOME;
-#ifndef NANO_TINY
 			else if (length > 1 && seq[1] == '@')
 				return shiftcontrolhome;
-#endif
 			break;
 		case '8': /* Esc [ 8 ~ == End on Eterm/rxvt;
 				   * Esc [ 8 $ == Shift-End on Eterm/rxvt;
@@ -841,10 +801,8 @@ int convert_CSI_sequence(const int *seq, size_t length, int *consumed)
 				return SHIFT_END;
 			else if (length > 1 && seq[1] == '^')
 				return CONTROL_END;
-#ifndef NANO_TINY
 			else if (length > 1 && seq[1] == '@')
 				return shiftcontrolend;
-#endif
 			break;
 		case '9': /* Esc [ 9 == Delete on Mach console. */
 			return KEY_DC;
@@ -868,7 +826,6 @@ int convert_CSI_sequence(const int *seq, size_t length, int *consumed)
 			return KEY_PPAGE;
 		case 'L': /* Esc [ L == Insert on ANSI/FreeBSD console. */
 			return KEY_IC;
-#ifndef NANO_TINY
 		case 'M': /* Esc [ M == F1 on FreeBSD console. */
 		case 'N': /* Esc [ N == F2 on FreeBSD console. */
 		case 'O': /* Esc [ O == F3 on FreeBSD console. */
@@ -878,30 +835,25 @@ int convert_CSI_sequence(const int *seq, size_t length, int *consumed)
 		case 'S': /* Esc [ S == F7 on FreeBSD console. */
 		case 'T': /* Esc [ T == F8 on FreeBSD console. */
 			return KEY_F(seq[0] - 'L');
-#endif
 		case 'U': /* Esc [ U == PageDown on Mach console. */
 			return KEY_NPAGE;
 		case 'V': /* Esc [ V == PageUp on Mach console. */
 			return KEY_PPAGE;
-#ifndef NANO_TINY
 		case 'W': /* Esc [ W == F11 on FreeBSD console. */
 			return KEY_F(11);
 		case 'X': /* Esc [ X == F12 on FreeBSD console. */
 			return KEY_F(12);
-#endif
 		case 'Y': /* Esc [ Y == End on Mach console. */
 			return KEY_END;
 		case 'Z': /* Esc [ Z == Shift-Tab on ANSI/Linux console/
 				   * FreeBSD console/xterm/rxvt/Terminal. */
 			return SHIFT_TAB;
-#ifndef NANO_TINY
 		case 'a': /* Esc [ a == Shift-Up on rxvt/Eterm. */
 		case 'b': /* Esc [ b == Shift-Down on rxvt/Eterm. */
 		case 'c': /* Esc [ c == Shift-Right on rxvt/Eterm. */
 		case 'd': /* Esc [ d == Shift-Left on rxvt/Eterm. */
 			shift_held = TRUE;
 			return arrow_from_ABCD(seq[0] - 0x20);
-#endif
 		case '[':
 			if (length > 1) {
 				*consumed = 2;
@@ -1042,10 +994,8 @@ int parse_kbinput(WINDOW *frame)
 		if (keycode < 0x20 || 0x7E < keycode) {
 			if (keycode == '\t')
 				return SHIFT_TAB;
-#ifndef NANO_TINY
 			else if (keycode == KEY_BACKSPACE || keycode == '\b' || keycode == DEL_CODE)
 				return CONTROL_SHIFT_DELETE;
-#endif
 			else if (keycode < 0x20 && !last_escape_was_alone) {
 				meta_key = TRUE;
 				return keycode;
@@ -1070,12 +1020,10 @@ int parse_kbinput(WINDOW *frame)
 				case 'B': return KEY_END;
 				case 'C': return CONTROL_RIGHT;
 				case 'D': return CONTROL_LEFT;
-#ifndef NANO_TINY
 				case 'a': shift_held = TRUE; return KEY_PPAGE;
 				case 'b': shift_held = TRUE; return KEY_NPAGE;
 				case 'c': shift_held = TRUE; return KEY_HOME;
 				case 'd': shift_held = TRUE; return KEY_END;
-#endif
 			}
 		} else if (waiting_codes && nextcodes[0] != ESC_CODE &&
 								(keycode == '[' || keycode == 'O')) {
@@ -1132,7 +1080,6 @@ int parse_kbinput(WINDOW *frame)
 		return CONTROL_HOME;
 	else if (keycode == controlend)
 		return CONTROL_END;
-#ifndef NANO_TINY
 	else if (keycode == controldelete)
 		return CONTROL_DELETE;
 	else if (keycode == controlshiftdelete)
@@ -1195,7 +1142,6 @@ int parse_kbinput(WINDOW *frame)
 		return KEY_NPAGE;
 	} else if ((KEY_F0 + 24) < keycode && keycode < (KEY_F0 + 64))
 		return FOREIGN_SEQUENCE;
-#endif
 
 #ifdef __linux__
 	/* When not running under X, check for the bare arrow keys whether
@@ -1204,7 +1150,6 @@ int parse_kbinput(WINDOW *frame)
 
 	/* Modifiers are: Alt (8), Ctrl (4), Shift (1). */
 	if (on_a_vt && !mute_modifiers && ioctl(0, TIOCLINUX, &modifiers) >= 0) {
-#ifndef NANO_TINY
 		/* Is Shift being held? */
 		if (modifiers & 0x01) {
 			if (keycode == '\t')
@@ -1229,7 +1174,6 @@ int parse_kbinput(WINDOW *frame)
 				case KEY_IC:    return ALT_INSERT;
 			}
 		}
-#endif
 		/* Is Ctrl being held? */
 		if (modifiers & 0x04) {
 			switch (keycode) {
@@ -1242,7 +1186,6 @@ int parse_kbinput(WINDOW *frame)
 				case KEY_DC:    return CONTROL_DELETE;
 			}
 		}
-#ifndef NANO_TINY
 		/* Are both Shift and Alt being held? */
 		if ((modifiers & 0x09) == 0x09) {
 			switch (keycode) {
@@ -1252,7 +1195,6 @@ int parse_kbinput(WINDOW *frame)
 				case KEY_RIGHT: return KEY_END;
 			}
 		}
-#endif
 	}
 #endif /* __linux__ */
 
@@ -1297,22 +1239,18 @@ int parse_kbinput(WINDOW *frame)
 		case KEY_EOL:    /* Ctrl+End on rxvt-unicode. */
 			return CONTROL_END;
 #endif
-#ifndef NANO_TINY
 #ifdef KEY_SPREVIOUS
 		case KEY_SPREVIOUS:
 #endif
 		case SHIFT_PAGEUP:    /* Fake key, from Shift+Alt+Up. */
 			shift_held = TRUE;
-#endif
 		case KEY_A3:    /* PageUp (9) on keypad with NumLock off. */
 			return KEY_PPAGE;
-#ifndef NANO_TINY
 #ifdef KEY_SNEXT
 		case KEY_SNEXT:
 #endif
 		case SHIFT_PAGEDOWN:    /* Fake key, from Shift+Alt+Down. */
 			shift_held = TRUE;
-#endif
 		case KEY_C3:    /* PageDown (3) on keypad with NumLock off. */
 			return KEY_NPAGE;
 		/* When requested, swap meanings of keycodes for <Bsp> and <Del>. */
@@ -1345,9 +1283,7 @@ int parse_kbinput(WINDOW *frame)
 #ifdef KEY_RESIZE  /* SunOS 5.7-5.9 doesn't know KEY_RESIZE. */
 		case KEY_RESIZE:
 #endif
-#ifndef NANO_TINY
 		case KEY_FRESH:
-#endif
 			return ERR;    /* Ignore this keystroke. */
 
 		default:
@@ -1443,13 +1379,11 @@ int *parse_verbatim_kbinput(WINDOW *frame, size_t *count)
 
 	keycode = get_input(frame);
 
-#ifndef NANO_TINY
 	/* When the window was resized, abort and return nothing. */
 	if (keycode == THE_WINDOW_RESIZED) {
 		*count = 999;
 		return NULL;
 	}
-#endif
 
 	/* Reserve ample space for the possible result. */
 	yield = nmalloc(6 * sizeof(int));
@@ -1468,13 +1402,11 @@ int *parse_verbatim_kbinput(WINDOW *frame, size_t *count)
 			unicode = assemble_unicode(keycode);
 		}
 
-#ifndef NANO_TINY
 		if (keycode == THE_WINDOW_RESIZED) {
 			*count = 999;
 			free(yield);
 			return NULL;
 		}
-#endif
 		/* For an invalid keystroke, discard its possible continuation bytes. */
 		if (unicode == INVALID_DIGIT) {
 			if (keycode == ESC_CODE && waiting_codes) {
@@ -1529,11 +1461,9 @@ char *get_verbatim_kbinput(WINDOW *frame, size_t *count)
 	if (!ISSET(RAW_SEQUENCES))
 		keypad(frame, FALSE);
 
-#ifndef NANO_TINY
 	/* Turn bracketed-paste mode off. */
 	printf("\x1B[?2004l");
 	fflush(stdout);
-#endif
 
 	linger_after_escape = TRUE;
 
@@ -1552,11 +1482,9 @@ char *get_verbatim_kbinput(WINDOW *frame, size_t *count)
 
 	linger_after_escape = FALSE;
 
-#ifndef NANO_TINY
 	/* Turn bracketed-paste mode back on. */
 	printf("\x1B[?2004h");
 	fflush(stdout);
-#endif
 
 	/* Turn flow control characters back on if necessary and turn the
 	 * keypad back on if necessary now that we're done. */
@@ -1798,13 +1726,11 @@ char *display_string(const char *text, size_t column, size_t span,
 
 	text += start_x;
 
-#ifndef NANO_TINY
 	if (span > HIGHEST_POSITIVE) {
 		statusline(ALERT, "Span has underflowed -- please report a bug");
 		*converted = '\0';
 		return converted;
 	}
-#endif
 	/* If the first character starts before the left edge, or would be
 	 * overwritten by a "<" token, then show placeholders instead. */
 	if ((start_col < column || (start_col > 0 && isdata && !ISSET(SOFTWRAP))) &&
@@ -1849,12 +1775,10 @@ char *display_string(const char *text, size_t column, size_t span,
 
 		/* Show a space as a visible character, or as a space. */
 		if (*text == ' ') {
-#ifndef NANO_TINY
 			if (ISSET(WHITESPACE_DISPLAY)) {
 				for (int i = whitelen[0]; i < whitelen[0] + whitelen[1];)
 					converted[index++] = whitespace[i++];
 			} else
-#endif
 				converted[index++] = ' ';
 			column++;
 			text++;
@@ -1863,13 +1787,11 @@ char *display_string(const char *text, size_t column, size_t span,
 
 		/* Show a tab as a visible character plus spaces, or as just spaces. */
 		if (*text == '\t') {
-#ifndef NANO_TINY
 			if (ISSET(WHITESPACE_DISPLAY) && (index > 0 || !isdata || !ISSET(SOFTWRAP) ||
 										column % tabsize == 0 || column == start_col)) {
 				for (int i = 0; i < whitelen[0];)
 					converted[index++] = whitespace[i++];
 			} else
-#endif
 				converted[index++] = ' ';
 			column++;
 			/* Fill the tab up with the required number of spaces. */
@@ -1978,7 +1900,6 @@ int buffer_number(openfilestruct *buffer)
 }
 #endif
 
-#ifndef NANO_TINY
 /* Show the state of auto-indenting, the mark, macro recording,
  * and soft-wrapping by showing corresponding letters in the given window. */
 void show_states_at(WINDOW *window)
@@ -1988,7 +1909,6 @@ void show_states_at(WINDOW *window)
 	waddstr(window, recording ? "R" : " ");
 	waddstr(window, ISSET(SOFTWRAP) ? "S" : " ");
 }
-#endif
 
 /* If path is NULL, we're in normal editing mode, so display the current
  * version of nano, the current filename, and whether the current file
@@ -2053,10 +1973,8 @@ void titlebar(const char *path)
 
 		if (ISSET(VIEW_MODE))
 			state = _("View");
-#ifndef NANO_TINY
 		else if (ISSET(STATEFLAGS))
 			state = "+.xxxx";
-#endif
 		else if (openfile->modified)
 			state = _("Modified");
 		else if (ISSET(RESTRICTED))
@@ -2117,7 +2035,6 @@ void titlebar(const char *path)
 		free(caption);
 	}
 
-#ifndef NANO_TINY
 	/* When requested, show on the title bar the state of three options and
 	 * the state of the mark and whether a macro is being recorded. */
 	if (*state && ISSET(STATEFLAGS) && !ISSET(VIEW_MODE)) {
@@ -2128,7 +2045,6 @@ void titlebar(const char *path)
 			show_states_at(topwin);
 		}
 	} else
-#endif
 	{
 		/* If there's room, right-align the state word; otherwise, clip it. */
 		if (statelen > 0 && statelen <= COLS)
@@ -2142,7 +2058,6 @@ void titlebar(const char *path)
 	wrefresh(topwin);
 }
 
-#ifndef NANO_TINY
 /* Draw a bar at the bottom with some minimal state information. */
 void minibar(void)
 {
@@ -2286,7 +2201,6 @@ void minibar(void)
 	free(location);
 	free(thename);
 }
-#endif /* NANO_TINY */
 
 /* Display the given message on the status bar, but only if its importance
  * is higher than that of a message that is already there. */
@@ -2320,7 +2234,7 @@ void statusline(message_type importance, const char *msg, ...)
 		return;
 	}
 
-#if defined(ENABLE_MULTIBUFFER) && !defined(NANO_TINY)
+#if defined(ENABLE_MULTIBUFFER)
 	/* Save the first error message for each buffer (except for the first buffer),
 	 * so that this message can be shown later, when the buffer is switched to. */
 	if (!we_are_running && importance == ALERT && openfile && !openfile->fmt &&
@@ -2491,7 +2405,6 @@ void place_the_cursor(void)
 	ssize_t row = 0;
 	size_t column = xplustabs();
 
-#ifndef NANO_TINY
 	if (ISSET(SOFTWRAP)) {
 		linestruct *line = openfile->edittop;
 		size_t leftedge;
@@ -2508,7 +2421,6 @@ void place_the_cursor(void)
 		row += get_chunk_and_edge(column, openfile->current, &leftedge);
 		column -= leftedge;
 	} else
-#endif
 	{
 		row = openfile->current->lineno - openfile->edittop->lineno;
 		column -= get_page_start(column);
@@ -2516,10 +2428,8 @@ void place_the_cursor(void)
 
 	if (row < editwinrows)
 		wmove(midwin, row, margin + column);
-#ifndef NANO_TINY
 	else
 		statusline(ALERT, "Misplaced cursor -- please report a bug");
-#endif
 
 #ifdef _CURSES_H_
 	wnoutrefresh(midwin);  /* Only needed for NetBSD curses. */
@@ -2542,18 +2452,14 @@ void draw_row(int row, const char *converted, linestruct *line, size_t from_col)
 	 * the text -- but only for the parts that are not softwrapped. */
 	if (margin > 0) {
 		wattron(midwin, interface_color_pair[LINE_NUMBER]);
-#ifndef NANO_TINY
 		if (ISSET(SOFTWRAP) && from_col != 0)
 			mvwprintw(midwin, row, 0, "%*s", margin - 1, " ");
 		else
-#endif
 			mvwprintw(midwin, row, 0, "%*zd", margin - 1, line->lineno);
 		wattroff(midwin, interface_color_pair[LINE_NUMBER]);
-#ifndef NANO_TINY
 		if (line->has_anchor && (from_col == 0 || !ISSET(SOFTWRAP)))
 			wprintw(midwin, using_utf8 ? "\xE2\x80\xA0" : "+");
 		else
-#endif
 			wprintw(midwin, " ");
 	}
 #endif /* ENABLE_LINENUMBERS */
@@ -2566,10 +2472,8 @@ void draw_row(int row, const char *converted, linestruct *line, size_t from_col)
 	if (is_shorter || ISSET(SOFTWRAP))
 		wclrtoeol(midwin);
 
-#ifndef NANO_TINY
 	if (sidebar)
 		mvwaddch(midwin, row, COLS - 1, bardata[row]);
-#endif
 
 #ifdef ENABLE_COLOR
 	/* If there are color rules (and coloring is turned on), apply them. */
@@ -2729,7 +2633,6 @@ void draw_row(int row, const char *converted, linestruct *line, size_t from_col)
 	}
 #endif /* ENABLE_COLOR */
 
-#ifndef NANO_TINY
 	if (stripe_column > from_col && !inhelp &&
 					(sequel_column == 0 || stripe_column <= sequel_column) &&
 					stripe_column <= from_col + editwincols) {
@@ -2794,7 +2697,6 @@ void draw_row(int row, const char *converted, linestruct *line, size_t from_col)
 			wattroff(midwin, interface_color_pair[SELECTED_TEXT]);
 		}
 	}
-#endif /* !NANO_TINY */
 }
 
 /* Redraw the given line so that the character at the given index is visible
@@ -2809,7 +2711,6 @@ int update_line(linestruct *line, size_t index)
 	size_t from_col;
 		/* From which column a horizontally scrolled line is displayed. */
 
-#ifndef NANO_TINY
 	if (ISSET(SOFTWRAP))
 		return update_softwrapped_line(line);
 
@@ -2818,7 +2719,6 @@ int update_line(linestruct *line, size_t index)
 	if (united_sidescroll)
 		from_col = openfile->brink;
 	else
-#endif
 		from_col = get_page_start(wideness(line->data, index));
 	row = line->lineno - openfile->edittop->lineno;
 
@@ -2844,7 +2744,6 @@ int update_line(linestruct *line, size_t index)
 	return 1;
 }
 
-#ifndef NANO_TINY
 /* Redraw all the chunks of the given line (as far as they fit onscreen),
  * unless it's edittop, which will be displayed from column firstcolumn.
  * Return the number of rows that were "consumed". */
@@ -2902,7 +2801,6 @@ int update_softwrapped_line(linestruct *line)
 
 	return (row - starting_row);
 }
-#endif
 
 /* Check whether the mark is on, or whether old_column and new_column are on
  * different "pages" (in softwrap mode, only the former applies), which means
@@ -2910,14 +2808,10 @@ int update_softwrapped_line(linestruct *line)
 bool line_needs_update(const size_t old_column, const size_t new_column)
 {
 	if (get_page_start(old_column) == get_page_start(new_column))
-#ifdef NANO_TINY
-		return FALSE;
-#else
 		return (openfile->mark != NULL);
 
 	if (united_sidescroll)
 		refresh_needed = TRUE;
-#endif
 	return !refresh_needed;
 }
 
@@ -2929,7 +2823,6 @@ int go_back_chunks(int nrows, linestruct **line, size_t *leftedge)
 {
 	int i;
 
-#ifndef NANO_TINY
 	if (ISSET(SOFTWRAP)) {
 		/* Recede through the requested number of chunks. */
 		for (i = nrows; i > 0; i--) {
@@ -2951,7 +2844,6 @@ int go_back_chunks(int nrows, linestruct **line, size_t *leftedge)
 		if (*leftedge == HIGHEST_POSITIVE)
 			*leftedge = leftedge_for(*leftedge, *line);
 	} else
-#endif
 		for (i = nrows; i > 0 && (*line)->prev != NULL; i--)
 			*line = (*line)->prev;
 
@@ -2966,7 +2858,6 @@ int go_forward_chunks(int nrows, linestruct **line, size_t *leftedge)
 {
 	int i;
 
-#ifndef NANO_TINY
 	if (ISSET(SOFTWRAP)) {
 		size_t current_leftedge = *leftedge;
 		bool kickoff = TRUE;
@@ -2993,7 +2884,6 @@ int go_forward_chunks(int nrows, linestruct **line, size_t *leftedge)
 		if (i < nrows)
 			*leftedge = current_leftedge;
 	} else
-#endif
 		for (i = nrows; i > 0 && (*line)->next != NULL; i--)
 			*line = (*line)->next;
 
@@ -3005,7 +2895,6 @@ int go_forward_chunks(int nrows, linestruct **line, size_t *leftedge)
  * in softwrap mode) and the line at current[current_x]. */
 bool less_than_a_screenful(size_t was_lineno, size_t was_leftedge)
 {
-#ifndef NANO_TINY
 	if (ISSET(SOFTWRAP)) {
 		linestruct *line = openfile->current;
 		size_t leftedge = leftedge_for(xplustabs(), openfile->current);
@@ -3014,11 +2903,9 @@ bool less_than_a_screenful(size_t was_lineno, size_t was_leftedge)
 		return (rows_left > 0 || line->lineno < was_lineno ||
 				(line->lineno == was_lineno && leftedge <= was_leftedge));
 	} else
-#endif
 		return (openfile->current->lineno - was_lineno < editwinrows);
 }
 
-#ifndef NANO_TINY
 /* Draw a "scroll bar" on the righthand side of the edit window. */
 void draw_scrollbar(void)
 {
@@ -3050,7 +2937,6 @@ void draw_scrollbar(void)
 		mvwaddch(midwin, row, COLS - 1, bardata[row]);
 	}
 }
-#endif
 
 /* Scroll the edit window one row in the given direction, and
  * draw the relevant content on the resultant blank row. */
@@ -3084,7 +2970,6 @@ void edit_scroll(bool direction)
 	if (direction == FORWARD)
 		go_forward_chunks(editwinrows - nrows, &line, &leftedge);
 
-#ifndef NANO_TINY
 	if (sidebar)
 		draw_scrollbar();
 
@@ -3096,7 +2981,6 @@ void edit_scroll(bool direction)
 		if (line == openfile->edittop)
 			nrows -= chunk_for(openfile->firstcolumn, line);
 	}
-#endif
 
 	/* Draw new content on the blank row (and on the bordering row too
 	 * when it was deemed necessary). */
@@ -3106,7 +2990,6 @@ void edit_scroll(bool direction)
 	}
 }
 
-#ifndef NANO_TINY
 /* Get the column number after leftedge where we can break the given linedata,
  * and return it.  (This will always be at most editwincols after leftedge.)
  * When kickoff is TRUE, start at the beginning of the linedata; otherwise,
@@ -3242,7 +3125,6 @@ void ensure_firstcolumn_is_aligned(void)
 	/* If smooth scrolling is on, make sure the viewport doesn't center. */
 	focusing = FALSE;
 }
-#endif /* !NANO_TINY */
 
 /* When in softwrap mode, and the given column is on or after the breakpoint of
  * a softwrapped chunk, shift it back to the last column before the breakpoint.
@@ -3250,7 +3132,6 @@ void ensure_firstcolumn_is_aligned(void)
  * column is relative to the start of the text. */
 size_t actual_last_column(size_t leftedge, size_t column)
 {
-#ifndef NANO_TINY
 	if (ISSET(SOFTWRAP)) {
 		bool kickoff = TRUE;
 		bool last_chunk = FALSE;
@@ -3266,7 +3147,6 @@ size_t actual_last_column(size_t leftedge, size_t column)
 		if (column > end_col)
 			column = end_col;
 	}
-#endif
 
 	return leftedge + column;
 }
@@ -3274,13 +3154,11 @@ size_t actual_last_column(size_t leftedge, size_t column)
 /* Return TRUE if current[current_x] is before the viewport. */
 bool current_is_above_screen(void)
 {
-#ifndef NANO_TINY
 	if (ISSET(SOFTWRAP))
 		return (openfile->current->lineno < openfile->edittop->lineno ||
 				(openfile->current->lineno == openfile->edittop->lineno &&
 				xplustabs() < openfile->firstcolumn));
 	else
-#endif
 		return (openfile->current->lineno < openfile->edittop->lineno);
 }
 
@@ -3289,7 +3167,6 @@ bool current_is_above_screen(void)
 /* Return TRUE if current[current_x] is beyond the viewport. */
 bool current_is_below_screen(void)
 {
-#ifndef NANO_TINY
 	if (ISSET(SOFTWRAP)) {
 		linestruct *line = openfile->edittop;
 		size_t leftedge = openfile->firstcolumn;
@@ -3301,7 +3178,6 @@ bool current_is_below_screen(void)
 						(line->lineno == openfile->current->lineno &&
 						leftedge < leftedge_for(xplustabs(), openfile->current))));
 	} else
-#endif
 		return (openfile->current->lineno >=
 						openfile->edittop->lineno + editwinrows - SHIM);
 }
@@ -3325,14 +3201,11 @@ void edit_redraw(linestruct *old_current, update_type manner)
 		adjust_viewport(ISSET(JUMPY_SCROLLING) ? CENTERING : manner);
 		refresh_needed = TRUE;
 		return;
-#ifndef NANO_TINY
 	} else if (united_sidescroll && openfile->brink != get_page_start(openfile->placewewant)) {
 		refresh_needed = TRUE;
 		return;
-#endif
 	}
 
-#ifndef NANO_TINY
 	/* If the mark is on, update all lines between old_current and current. */
 	if (openfile->mark) {
 		linestruct *line = old_current;
@@ -3343,7 +3216,6 @@ void edit_redraw(linestruct *old_current, update_type manner)
 			line = (line->lineno > openfile->current->lineno) ? line->prev : line->next;
 		}
 	} else
-#endif
 		/* Otherwise, update old_current only if it differs from current
 		 * and was horizontally scrolled. */
 		if (old_current != openfile->current && get_page_start(was_pww) > 0)
@@ -3368,11 +3240,9 @@ void edit_refresh(void)
 	if (current_is_offscreen())
 		adjust_viewport((focusing || ISSET(JUMPY_SCROLLING)) ? CENTERING : FLOWING);
 
-#ifndef NANO_TINY
 	/* When panning, ensure the cursor will be within the viewport. */
 	if (united_sidescroll)
 		openfile->brink = get_page_start(xplustabs());
-#endif
 #ifdef ENABLE_COLOR
 	/* When needed and useful, initialize the colors for the current syntax. */
 	if (openfile->syntax && !have_palette && !ISSET(NO_SYNTAX) && has_colors())
@@ -3388,10 +3258,8 @@ void edit_refresh(void)
 	}
 #endif
 
-#ifndef NANO_TINY
 	if (sidebar)
 		draw_scrollbar();
-#endif
 
 //#define TIMEREFRESH  123
 #ifdef TIMEREFRESH
@@ -3408,10 +3276,8 @@ void edit_refresh(void)
 
 	while (row < editwinrows) {
 		blank_row(midwin, row);
-#ifndef NANO_TINY
 		if (sidebar)
 			mvwaddch(midwin, row, COLS - 1, bardata[row]);
-#endif
 		row++;
 	}
 
@@ -3443,10 +3309,8 @@ void adjust_viewport(update_type manner)
 		goal = editwinrows - 1 - SHIM;
 
 	openfile->edittop = openfile->current;
-#ifndef NANO_TINY
 	if (ISSET(SOFTWRAP))
 		openfile->firstcolumn = leftedge_for(xplustabs(), openfile->current);
-#endif
 
 	/* Move edittop back goal rows, starting at current[current_x]. */
 	go_back_chunks(goal, &openfile->edittop, &openfile->firstcolumn);
@@ -3533,7 +3397,6 @@ void spotlight(size_t from_col, size_t to_col)
 	free(word);
 }
 
-#ifndef NANO_TINY
 /* Highlight the text between the given two columns on the current line. */
 void spotlight_softwrapped(size_t from_col, size_t to_col)
 {
@@ -3580,7 +3443,6 @@ void spotlight_softwrapped(size_t from_col, size_t to_col)
 		from_col = break_col;
 	}
 }
-#endif
 
 #ifdef ENABLE_EXTRA
 #define CREDIT_LEN  52

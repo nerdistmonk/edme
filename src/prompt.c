@@ -40,7 +40,6 @@ void do_statusbar_end(void)
 	typing_x = strlen(answer);
 }
 
-#ifndef NANO_TINY
 /* Move to the previous word in the answer. */
 void do_statusbar_prev_word(void)
 {
@@ -105,7 +104,6 @@ void do_statusbar_next_word(void)
 		}
 	}
 }
-#endif /* !NANO_TINY */
 
 /* Move left one character in the answer. */
 void do_statusbar_left(void)
@@ -166,7 +164,6 @@ void lop_the_answer(void)
 	answer[typing_x] = '\0';
 }
 
-#ifndef NANO_TINY
 /* Copy the current answer (if any) into the cutbuffer. */
 void copy_the_answer(void)
 {
@@ -189,7 +186,6 @@ void paste_into_answer(void)
 
 	typing_x += pastelen;
 }
-#endif
 
 #ifdef ENABLE_MOUSE
 /* Handle a mouse click in the prompt bar or the help lines. */
@@ -290,12 +286,10 @@ bool handle_editing(functionptrtype function)
 		do_statusbar_left();
 	else if (function == do_right)
 		do_statusbar_right();
-#ifndef NANO_TINY
 	else if (function == to_prev_word)
 		do_statusbar_prev_word();
 	else if (function == to_next_word)
 		do_statusbar_next_word();
-#endif
 	else if (function == do_home)
 		do_statusbar_home();
 	else if (function == do_end)
@@ -315,14 +309,12 @@ bool handle_editing(functionptrtype function)
 		do_statusbar_backspace();
 	else if (function == cut_text)
 		lop_the_answer();
-#ifndef NANO_TINY
 	else if (function == copy_text)
 		copy_the_answer();
 	else if (function == paste_text) {
 		if (cutbuffer)
 			paste_into_answer();
 	}
-#endif
 	else
 		return FALSE;
 
@@ -392,7 +384,6 @@ void draw_the_promptbar(void)
 	wnoutrefresh(footwin);
 }
 
-#ifndef NANO_TINY
 /* Remove or add the pipe character at the answer's head. */
 void add_or_remove_pipe_symbol_from_answer(void)
 {
@@ -407,7 +398,6 @@ void add_or_remove_pipe_symbol_from_answer(void)
 		typing_x++;
 	}
 }
-#endif
 
 /* Get a string of input at the status-bar prompt. */
 functionptrtype acquire_an_answer(int *actual, bool *listed,
@@ -423,9 +413,7 @@ functionptrtype acquire_an_answer(int *actual, bool *listed,
 		/* The length of the fragment that the user tries to tab complete. */
 #endif
 #endif
-#ifndef NANO_TINY
 	bool bracketed_paste = FALSE;
-#endif
 	const keystruct *shortcut;
 	functionptrtype function;
 	int input;
@@ -439,7 +427,6 @@ functionptrtype acquire_an_answer(int *actual, bool *listed,
 		/* Read in one keystroke. */
 		input = get_kbinput(footwin, VISIBLE);
 
-#ifndef NANO_TINY
 		/* If the window size changed, go reformat the prompt string. */
 		if (input == THE_WINDOW_RESIZED) {
 			*actual = THE_WINDOW_RESIZED;
@@ -450,7 +437,6 @@ functionptrtype acquire_an_answer(int *actual, bool *listed,
 		}
 		if (input == START_OF_PASTE || input == END_OF_PASTE)
 			bracketed_paste = (input == START_OF_PASTE);
-#endif
 #ifdef ENABLE_MOUSE
 		/* For a click on a shortcut, read in the resulting keycode. */
 		if (input == KEY_MOUSE && process_prompt_click() == 1)
@@ -462,22 +448,18 @@ functionptrtype acquire_an_answer(int *actual, bool *listed,
 		/* Check for a shortcut in the current list. */
 		shortcut = get_shortcut(input);
 		function = (shortcut ? shortcut->func : NULL);
-#ifndef NANO_TINY
 		/* Tabs in an external paste are not commands. */
 		if (input == '\t' && bracketed_paste)
 			function = NULL;
-#endif
 		/* When it's a normal character, add it to the answer. */
 		absorb_character(input, function);
 
-#ifndef NANO_TINY
 		/* Ignore any commands inside an external paste. */
 		if (bracketed_paste) {
 			if (function && function != do_nothing)
 				beep();
 			continue;
 		}
-#endif
 
 		if (function == do_cancel || function == do_enter)
 			break;
@@ -533,7 +515,6 @@ functionptrtype acquire_an_answer(int *actual, bool *listed,
 #endif /* ENABLE_HISTORIES */
 		if (function == do_help || function == full_refresh)
 			function();
-#ifndef NANO_TINY
 		else if (function == do_toggle && shortcut->toggle == NO_HELP) {
 			TOGGLE(NO_HELP);
 			window_init();
@@ -542,7 +523,6 @@ functionptrtype acquire_an_answer(int *actual, bool *listed,
 			bottombars(currmenu);
 		} else if (function == do_nothing)
 			;
-#endif
 #ifdef ENABLE_NANORC
 		else if (function == (functionptrtype)implant)
 			implant(shortcut->expansion);
@@ -550,11 +530,9 @@ functionptrtype acquire_an_answer(int *actual, bool *listed,
 		else if (function && !handle_editing(function)) {
 			/* When it's a permissible shortcut, run it and done. */
 			if (!ISSET(VIEW_MODE) || !changes_something(function)) {
-#ifndef NANO_TINY
 				/* When invoking a tool at the Execute prompt, stash an "answer". */
 				if (currmenu == MEXECUTE)
 					foretext = reuse_with_copy(foretext, answer);
-#endif
 				function();
 				break;
 			} else
@@ -566,11 +544,9 @@ functionptrtype acquire_an_answer(int *actual, bool *listed,
 #endif
 	}
 
-#ifndef NANO_TINY
 	/* When an external command was run, clear a possibly stashed answer. */
 	if (currmenu == MEXECUTE && function == do_enter)
 		*foretext = '\0';
-#endif
 #ifdef ENABLE_HISTORIES
 	/* If the history pointer was moved, point it at the bottom again. */
 	if (stored_string) {
@@ -604,9 +580,7 @@ int do_prompt(int menu, const char *provided, linestruct **history_list,
 	if (answer != provided)
 		answer = reuse_with_copy(answer, provided);
 
-#ifndef NANO_TINY
   redo_theprompt:
-#endif
 	prompt = nmalloc((COLS * MAXCHARLEN) + 1);
 	va_start(ap, msg);
 	vsnprintf(prompt, COLS * MAXCHARLEN, msg, ap);
@@ -619,10 +593,8 @@ int do_prompt(int menu, const char *provided, linestruct **history_list,
 	function = acquire_an_answer(&retval, &listed, history_list, refresh_func);
 	free(prompt);
 
-#ifndef NANO_TINY
 	if (retval == THE_WINDOW_RESIZED)
 		goto redo_theprompt;
-#endif
 
 	/* Restore a possible previous prompt and maybe the typing position. */
 	prompt = saved_prompt;
@@ -711,7 +683,6 @@ int ask_user(bool withall, const char *question)
 		/* When not replacing, show the cursor while waiting for a key. */
 		kbinput = get_kbinput(footwin, !withall);
 
-#ifndef NANO_TINY
 		if (kbinput == THE_WINDOW_RESIZED)
 			continue;
 
@@ -721,7 +692,6 @@ int ask_user(bool withall, const char *question)
 			while (get_kbinput(footwin, BLIND) != END_OF_PASTE)
 				;
 		}
-#endif
 
 		if (strchr("Yy", kbinput))
 			choice = YES;
@@ -740,7 +710,6 @@ int ask_user(bool withall, const char *question)
 			choice = CANCEL;
 		else if (function == full_refresh)
 			full_refresh();
-#ifndef NANO_TINY
 		else if (function == do_toggle && shortcut->toggle == NO_HELP) {
 			TOGGLE(NO_HELP);
 			window_init();
@@ -749,7 +718,6 @@ int ask_user(bool withall, const char *question)
 			edit_refresh();
 			focusing = TRUE;
 		}
-#endif
 		/* Interpret ^N as "No", to allow exiting in anger, and ^Q or ^X too. */
 		else if (kbinput == '\x0E' || (kbinput == '\x11' && !ISSET(MODERN_BINDINGS)) ||
 									  (kbinput == '\x18' && ISSET(MODERN_BINDINGS))) {

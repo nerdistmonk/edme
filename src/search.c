@@ -61,10 +61,8 @@ void tidy_up_after_search(void)
 		regfree(&search_regexp);
 		have_compiled_regexp = FALSE;
 	}
-#ifndef NANO_TINY
 	if (openfile->mark)
 		refresh_needed = TRUE;
-#endif
 #ifdef ENABLE_COLOR
 	recook |= perturbed;
 #endif
@@ -102,9 +100,7 @@ void search_init(bool replacing, bool retain_answer)
 					ISSET(USE_REGEXP) ? _(" [Reg.exp.]") : "",
 					ISSET(BACKWARDS_SEARCH) ? _(" [Backwards]") : "",
 					replacing ?
-#ifndef NANO_TINY
 					openfile->mark ? _(" (to replace) in selection") :
-#endif
 					_(" (to replace)") : "", thedefault);
 
 		/* If the search was cancelled, or we have a blank answer and
@@ -226,14 +222,12 @@ int findnextstr(const char *needle, bool whole_word_only, int modus,
 				break;
 		}
 
-#ifndef NANO_TINY
 		if (the_window_resized) {
 			regenerate_screen();
 			nodelay(midwin, TRUE);
 			statusbar(_("Searching..."));
 			feedback = 1;
 		}
-#endif
 		/* If we're back at the beginning, then there is no needle. */
 		if (came_full_circle) {
 			nodelay(midwin, FALSE);
@@ -285,10 +279,8 @@ int findnextstr(const char *needle, bool whole_word_only, int modus,
 					meta_key = FALSE;
 
 				if (func_from_key(input) == do_cancel) {
-#ifndef NANO_TINY
 					if (the_window_resized)
 						regenerate_screen();
-#endif
 					statusbar(_("Cancelled"));
 					/* Clear out the key buffer (in case a macro is running). */
 					while (input != ERR)
@@ -325,7 +317,6 @@ int findnextstr(const char *needle, bool whole_word_only, int modus,
 	if (match_len)
 		*match_len = found_len;
 
-#ifndef NANO_TINY
 	if (modus == JUSTFIND && (!openfile->mark || openfile->softmark)) {
 		spotlighted = TRUE;
 		light_from_col = xplustabs();
@@ -340,7 +331,6 @@ int findnextstr(const char *needle, bool whole_word_only, int modus,
 
 		refresh_needed = TRUE;
 	}
-#endif
 
 	if (feedback > 0)
 		wipe_statusbar();
@@ -532,7 +522,6 @@ ssize_t do_replace_loop(const char *needle, bool whole_word_only,
 	int modus = REPLACING;
 	ssize_t numreplaced = -1;
 	size_t match_len;
-#ifndef NANO_TINY
 	linestruct *was_mark = openfile->mark;
 	linestruct *top, *bot;
 	size_t top_x, bot_x;
@@ -553,7 +542,6 @@ ssize_t do_replace_loop(const char *needle, bool whole_word_only,
 			openfile->current_x = bot_x;
 		}
 	}
-#endif
 
 	came_full_circle = FALSE;
 
@@ -569,7 +557,6 @@ ssize_t do_replace_loop(const char *needle, bool whole_word_only,
 			break;
 		}
 
-#ifndef NANO_TINY
 		/* An occurrence outside of the marked region means we're done. */
 		if (was_mark && (openfile->current->lineno > bot->lineno ||
 								openfile->current->lineno < top->lineno ||
@@ -578,7 +565,6 @@ ssize_t do_replace_loop(const char *needle, bool whole_word_only,
 								(openfile->current == top &&
 								openfile->current_x < top_x)))
 			break;
-#endif
 
 		/* Indicate that we found the search string. */
 		if (numreplaced == -1)
@@ -588,12 +574,10 @@ ssize_t do_replace_loop(const char *needle, bool whole_word_only,
 			spotlighted = TRUE;
 			light_from_col = xplustabs();
 			light_to_col = wideness(openfile->current->data, openfile->current_x + match_len);
-#ifndef NANO_TINY
 			if (united_sidescroll && light_to_col < editwincols - CUSHION)
 				openfile->brink = 0;
 			else if (united_sidescroll)
 				openfile->brink = get_page_start(light_to_col);
-#endif
 			/* Refresh the edit window, scrolling it if necessary. */
 			edit_refresh();
 
@@ -620,7 +604,6 @@ ssize_t do_replace_loop(const char *needle, bool whole_word_only,
 
 			length_change = strlen(altered) - strlen(openfile->current->data);
 
-#ifndef NANO_TINY
 			add_undo(REPLACE, NULL);
 
 			/* If the mark was on and it was located after the cursor,
@@ -639,16 +622,13 @@ ssize_t do_replace_loop(const char *needle, bool whole_word_only,
 			/* If the mark was not on or it was before the cursor, then
 			 * adjust the cursor's x position for any text length changes. */
 			if (!was_mark || right_side_up)
-#endif
 			{
 				if (openfile->current == real_current &&
 						openfile->current_x < *real_current_x) {
 					if (*real_current_x < openfile->current_x + match_len)
 						*real_current_x = openfile->current_x + match_len;
 					*real_current_x += length_change;
-#ifndef NANO_TINY
 					bot_x = *real_current_x;
-#endif
 				}
 			}
 
@@ -679,9 +659,7 @@ ssize_t do_replace_loop(const char *needle, bool whole_word_only,
 	if (numreplaced == -1)
 		not_found_msg(needle);
 
-#ifndef NANO_TINY
 	openfile->mark = was_mark;
-#endif
 
 	return numreplaced;
 }
@@ -743,7 +721,6 @@ void ask_for_and_do_replacements(void)
 					"Replaced %zd occurrences", numreplaced), numreplaced);
 }
 
-#if !defined(NANO_TINY) || defined(ENABLE_SPELLER) || defined (ENABLE_LINTER) || defined (ENABLE_FORMATTER)
 /* Go to the specified line and x position. */
 void goto_line_posx(ssize_t linenumber, size_t pos_x)
 {
@@ -763,7 +740,6 @@ void goto_line_posx(ssize_t linenumber, size_t pos_x)
 
 	refresh_needed = TRUE;
 }
-#endif
 
 /* Implement the Go To Line menu. */
 void do_gotolinecolumn(void)
@@ -852,16 +828,13 @@ void goto_line_and_column(ssize_t line, ssize_t column, bool hugfloor)
 	openfile->current_x = actual_x(openfile->current->data, column - 1);
 	openfile->placewewant = column - 1;
 
-#ifndef NANO_TINY
 	if (ISSET(SOFTWRAP) && openfile->placewewant / editwincols >
 						breadth(openfile->current->data) / editwincols)
 		openfile->placewewant = breadth(openfile->current->data);
-#endif
 
 	if (!hugfloor)
 		return;
 
-#ifndef NANO_TINY
 	if (ISSET(SOFTWRAP)) {
 		linestruct *currentline = openfile->current;
 		size_t leftedge = leftedge_for(xplustabs(), openfile->current);
@@ -869,7 +842,6 @@ void goto_line_and_column(ssize_t line, ssize_t column, bool hugfloor)
 		rows_from_tail = (editwinrows / 2) - go_forward_chunks(
 							editwinrows / 2, &currentline, &leftedge);
 	} else
-#endif
 		rows_from_tail = openfile->filebot->lineno - openfile->current->lineno;
 
 	/* If the target line is close to the tail of the file, put the last
@@ -882,7 +854,6 @@ void goto_line_and_column(ssize_t line, ssize_t column, bool hugfloor)
 		adjust_viewport(CENTERING);
 }
 
-#ifndef NANO_TINY
 /* Search, starting from the current position, for any of the two characters
  * in bracket_pair.  If reverse is TRUE, search backwards, otherwise forwards.
  * Return TRUE when one of the brackets was found, and FALSE otherwise. */
@@ -1065,4 +1036,3 @@ void to_next_anchor(void)
 
 	go_to_and_confirm(line);
 }
-#endif /* !NANO_TINY */

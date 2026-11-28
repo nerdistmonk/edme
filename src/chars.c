@@ -539,7 +539,6 @@ char *mbrevstrcasestr(const char *haystack, const char *needle,
 	return revstrcasestr(haystack, needle, pointer);
 }
 
-#if !defined(NANO_TINY) || defined(ENABLE_JUSTIFY)
 /* This function is equivalent to strchr() for multibyte strings. */
 const char *mbstrchr(const char *string, const char *chr)
 {
@@ -576,9 +575,7 @@ const char *mbstrchr(const char *string, const char *chr)
 
 	return strchr(string, *chr);
 }
-#endif /* !NANO_TINY || ENABLE_JUSTIFY */
 
-#ifndef NANO_TINY
 /* Locate, in the given string, the first occurrence of any of
  * the characters in accept, searching forward. */
 char *mbstrpbrk(const char *string, const char *accept)
@@ -614,9 +611,8 @@ char *mbrevstrpbrk(const char *head, const char *accept, const char *pointer)
 		pointer = head + step_left(head, pointer - head);
 	}
 }
-#endif /* !NANO_TINY */
 
-#if defined(ENABLE_NANORC) && (!defined(NANO_TINY) || defined(ENABLE_JUSTIFY))
+#if defined(ENABLE_NANORC)
 /* Return TRUE if the given string contains at least one blank character. */
 bool has_blank_char(const char *string)
 {

@@ -22,9 +22,7 @@
 
 /* All external variables.  See global.c for their descriptions. */
 
-#ifndef NANO_TINY
 extern volatile sig_atomic_t the_window_resized;
-#endif
 
 extern bool on_a_vt;
 extern bool using_utf8;
@@ -72,7 +70,6 @@ extern unsigned flags[4];
 extern int controlleft, controlright;
 extern int controlup, controldown;
 extern int controlhome, controlend;
-#ifndef NANO_TINY
 extern int controldelete, controlshiftdelete;
 extern int shiftup, shiftdown;
 extern int shiftcontrolleft, shiftcontrolright;
@@ -85,7 +82,6 @@ extern int altpageup, altpagedown;
 extern int altinsert, altdelete;
 extern int shiftaltleft, shiftaltright;
 extern int shiftaltup, shiftaltdown;
-#endif
 extern int mousefocusin, mousefocusout;
 extern int operatorslash, operatorstar;
 extern int operatorminus, operatorplus;
@@ -102,11 +98,9 @@ extern int editwinrows;
 extern int editwincols;
 extern int margin;
 extern int sidebar;
-#ifndef NANO_TINY
 extern int *bardata;
 extern ssize_t stripe_column;
 extern int cycling_aim;
-#endif
 
 extern linestruct *cutbuffer;
 extern linestruct *cutbottom;
@@ -117,11 +111,9 @@ extern openfilestruct *openfile;
 extern openfilestruct *startfile;
 #endif
 
-#ifndef NANO_TINY
 extern char *matchbrackets;
 extern char *whitespace;
 extern int whitelen[2];
-#endif
 
 extern const char *exit_tag;
 extern const char *close_tag;
@@ -136,9 +128,7 @@ extern char *word_chars;
 
 extern ssize_t tabsize;
 
-#ifndef NANO_TINY
 extern char *backup_dir;
-#endif
 
 #ifdef ENABLE_SPELLER
 extern char *alt_speller;
@@ -223,14 +213,10 @@ int mbstrncasecmp(const char *s1, const char *s2, size_t n);
 char *mbstrcasestr(const char *haystack, const char *needle);
 char *revstrstr(const char *haystack, const char *needle, const char *pointer);
 char *mbrevstrcasestr(const char *haystack, const char *needle, const char *pointer);
-#if !defined(NANO_TINY) || defined(ENABLE_JUSTIFY)
 const char *mbstrchr(const char *string, const char *chr);
-#endif
-#ifndef NANO_TINY
 char *mbstrpbrk(const char *string, const char *accept);
 char *mbrevstrpbrk(const char *head, const char *accept, const char *pointer);
-#endif
-#if defined(ENABLE_NANORC) && (!defined(NANO_TINY) || defined(ENABLE_JUSTIFY))
+#if defined(ENABLE_NANORC)
 bool has_blank_char(const char *string);
 #endif
 bool white_string(const char *string);
@@ -251,31 +237,23 @@ void precalc_multicolorinfo(void);
 void expunge(undo_type action);
 void do_delete(void);
 void do_backspace(void);
-#ifndef NANO_TINY
 void chop_previous_word(void);
 void chop_next_word(void);
-#endif
 void extract_segment(linestruct *top, size_t top_x, linestruct *bot, size_t bot_x);
 void ingraft_buffer(linestruct *topline);
 void copy_from_buffer(linestruct *somebuffer);
-#ifndef NANO_TINY
 void cut_marked_region(void);
-#endif
 void do_snip(bool marked, bool until_eof, bool append);
 void cut_text(void);
-#ifndef NANO_TINY
 void cut_till_eof(void);
 void zap_text(void);
 void copy_marked_region(void);
-#endif
 void copy_text(void);
 void paste_text(void);
 
 /* Most functions in files.c. */
 void make_new_buffer(void);
-#ifndef NANO_TINY
 bool delete_lockfile(const char *lockfilename);
-#endif
 bool open_buffer(const char *filename, bool new_one);
 void set_modified(void);
 void prepare_for_display(void);
@@ -289,19 +267,13 @@ void read_file(FILE *f, int fd, const char *filename, bool undoable);
 int open_file(const char *filename, bool new_one, FILE **f);
 char *get_next_filename(const char *name, const char *suffix);
 void do_insertfile(void);
-#ifndef NANO_TINY
 void do_execute(void);
-#endif
 char *get_full_path(const char *origpath);
 char *safe_tempfile(FILE **stream);
-#ifndef NANO_TINY
 void init_backup_dir(void);
-#endif
 int copy_file(FILE *inn, FILE *out, bool close_out);
 bool write_file(const char *name, FILE *thefile, writing_type method, bool annotate);
-#ifndef NANO_TINY
 bool write_region_to_file(const char *name, FILE *stream, writing_type method);
-#endif
 int write_it_out(bool exiting, bool withprompt);
 void do_writeout(void);
 void do_savefile(void);
@@ -353,12 +325,10 @@ void to_first_line(void);
 void to_last_line(void);
 void do_page_up(void);
 void do_page_down(void);
-#ifndef NANO_TINY
 void to_top_row(void);
 void to_bottom_row(void);
 void do_cycle(void);
 void do_center(void);
-#endif
 #ifdef ENABLE_JUSTIFY
 void do_para_begin(linestruct **line);
 void do_para_end(linestruct **line);
@@ -375,16 +345,12 @@ void do_home(void);
 void do_end(void);
 void do_up(void);
 void do_down(void);
-#if !defined(NANO_TINY) || defined(ENABLE_HELP)
 void do_scroll_up(void);
 void do_scroll_down(void);
-#endif
 void do_left(void);
 void do_right(void);
-#ifndef NANO_TINY
 void do_scroll_left(void);
 void do_scroll_right(void);
-#endif
 
 /* Most functions in nano.c. */
 linestruct *make_new_node(linestruct *prevnode);
@@ -396,9 +362,7 @@ void free_lines(linestruct *src);
 void renumber_from(linestruct *line);
 void print_view_warning(void);
 bool in_restricted_mode(void);
-#ifndef NANO_TINY
 void suggest_ctrlT_ctrlZ(void);
-#endif
 void finish(void);
 void close_and_go(void);
 void do_exit(void);
@@ -406,9 +370,7 @@ void die(const char *msg, ...);
 void window_init(void);
 void install_handler_for_Ctrl_C(void);
 void restore_handler_for_Ctrl_C(void);
-#ifndef NANO_TINY
 void reconnect_and_store_state(void);
-#endif
 void handle_hupterm(int signal);
 #ifndef DEBUG
 void handle_crash(int signal);
@@ -416,13 +378,9 @@ void handle_crash(int signal);
 void suspend_nano(int signal);
 void do_suspend(void);
 void continue_nano(int signal);
-#if !defined(NANO_TINY) || defined(ENABLE_SPELLER) || defined(ENABLE_COLOR)
 void block_sigwinch(bool blockit);
-#endif
-#ifndef NANO_TINY
 void handle_sigwinch(int signal);
 void regenerate_screen(void);
-#endif
 void disable_kb_interrupt(void);
 void enable_kb_interrupt(void);
 void disable_flow_control(void);
@@ -475,46 +433,34 @@ ssize_t do_replace_loop(const char *needle, bool whole_word_only,
 		const linestruct *real_current, size_t *real_current_x);
 void do_replace(void);
 void ask_for_and_do_replacements(void);
-#if !defined(NANO_TINY) || defined(ENABLE_SPELLER) || defined (ENABLE_LINTER) || defined (ENABLE_FORMATTER)
 void goto_line_posx(ssize_t line, size_t pos_x);
-#endif
 void do_gotolinecolumn(void);
 void ask_for_line_and_column(char *provided);
 void goto_line_and_column(ssize_t line, ssize_t column, bool hugfloor);
-#ifndef NANO_TINY
 void do_find_bracket(void);
 void put_or_lift_anchor(void);
 void to_prev_anchor(void);
 void to_next_anchor(void);
-#endif
 
 /* Most functions in text.c. */
-#ifndef NANO_TINY
 void do_mark(void);
-#endif
 void do_tab(void);
-#ifndef NANO_TINY
 void do_indent(void);
 void do_unindent(void);
-#endif
 #ifdef ENABLE_COMMENT
 void do_comment(void);
 #endif
 void do_undo(void);
 void do_redo(void);
 void do_enter(void);
-#ifndef NANO_TINY
 void discard_until(const undostruct *thisitem);
 void add_undo(undo_type action, const char *message);
 void update_multiline_undo(ssize_t lineno, const char *indentation);
 void update_undo(undo_type action);
-#endif /* !NANO_TINY */
 #if defined(ENABLE_HELP) || defined(ENABLED_WRAPORJUSTIFY)
 ssize_t break_line(const char *textstart, ssize_t goal, bool snap_at_nl);
 #endif
-#if !defined(NANO_TINY) || defined(ENABLED_WRAPORJUSTIFY)
 size_t indent_length(const char *line);
-#endif
 #ifdef ENABLE_JUSTIFY
 size_t quote_length(const char *line);
 bool begpar(const linestruct *const line, int depth);
@@ -531,9 +477,7 @@ void do_linter(void);
 #ifdef ENABLE_FORMATTER
 void do_formatter(void);
 #endif
-#ifndef NANO_TINY
 void count_lines_words_and_characters(void);
-#endif
 void do_verbatim_input(void);
 #ifdef ENABLE_WORDCOMPLETION
 void complete_a_word(void);
@@ -548,9 +492,7 @@ bool parse_num(const char *str, ssize_t *result);
 bool parse_line_column(const char *str, ssize_t *line, ssize_t *column);
 void recode_NUL_to_LF(char *string, size_t length);
 size_t recode_LF_to_NUL(char *string);
-#if !defined(NANO_TINY) || defined(ENABLE_TABCOMP)
 void free_chararray(char **array, size_t len);
-#endif
 #ifdef ENABLE_SPELLER
 bool is_separate_word(size_t position, size_t length, const char *buf);
 #endif
@@ -568,24 +510,16 @@ size_t wideness(const char *text, size_t count);
 size_t breadth(const char *text);
 size_t xplustabs(void);
 void new_magicline(void);
-#if !defined(NANO_TINY) || defined(ENABLE_HELP)
 void remove_magicline(void);
-#endif
-#ifndef NANO_TINY
 bool mark_is_before_cursor(void);
 void get_region(linestruct **top, size_t *top_x, linestruct **bot, size_t *bot_x);
 void get_range(linestruct **top, linestruct **bot);
-#endif
 size_t number_of_characters_in(const linestruct *begin, const linestruct *end);
-#if !defined(NANO_TINY) || defined(ENABLE_SPELLER) || defined (ENABLE_LINTER) || defined (ENABLE_FORMATTER)
 linestruct *line_from_number(ssize_t number);
-#endif
 
 /* Most functions in winio.c. */
-#ifndef NANO_TINY
 void record_macro(void);
 void run_macro(void);
-#endif
 size_t waiting_keycodes(void);
 void put_back(int keycode);
 #ifdef ENABLE_NANORC
@@ -614,15 +548,12 @@ void bottombars(int menu);
 void post_one_key(const char *keystroke, const char *tag, int width);
 void place_the_cursor(void);
 int update_line(linestruct *line, size_t index);
-#ifndef NANO_TINY
 int update_softwrapped_line(linestruct *line);
-#endif
 bool line_needs_update(const size_t old_column, const size_t new_column);
 int go_back_chunks(int nrows, linestruct **line, size_t *leftedge);
 int go_forward_chunks(int nrows, linestruct **line, size_t *leftedge);
 bool less_than_a_screenful(size_t was_lineno, size_t was_leftedge);
 void edit_scroll(bool direction);
-#ifndef NANO_TINY
 size_t get_softwrap_breakpoint(const char *linedata, size_t leftedge,
 								bool *kickoff, bool *end_of_line);
 size_t get_chunk_and_edge(size_t column, linestruct *line, size_t *leftedge);
@@ -630,7 +561,6 @@ size_t chunk_for(size_t column, linestruct *line);
 size_t leftedge_for(size_t column, linestruct *line);
 size_t extra_chunks_in(linestruct *line);
 void ensure_firstcolumn_is_aligned(void);
-#endif
 size_t actual_last_column(size_t leftedge, size_t column);
 void edit_redraw(linestruct *old_current, update_type manner);
 void edit_refresh(void);
@@ -639,9 +569,7 @@ void full_refresh(void);
 void draw_all_subwindows(void);
 void report_cursor_position(void);
 void spotlight(size_t from_col, size_t to_col);
-#ifndef NANO_TINY
 void spotlight_softwrapped(size_t from_col, size_t to_col);
-#endif
 #ifdef ENABLE_EXTRA
 void do_credits(void);
 #endif
@@ -656,7 +584,6 @@ void get_newer_item(void);
 #endif
 void flip_replace(void);
 void flip_goto(void);
-#ifndef NANO_TINY
 void do_nothing(void);
 void do_toggle(void);
 void dos_format(void);
@@ -666,7 +593,6 @@ void back_it_up(void);
 void flip_execute(void);
 void flip_pipe(void);
 void flip_convert(void);
-#endif
 #ifdef ENABLE_MULTIBUFFER
 void flip_newbuffer(void);
 #endif

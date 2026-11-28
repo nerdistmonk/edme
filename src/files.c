@@ -83,7 +83,6 @@ void make_new_buffer(void)
 
 	openfile->totsize = 0;
 	openfile->modified = FALSE;
-#ifndef NANO_TINY
 	openfile->mark = NULL;
 	openfile->softmark = FALSE;
 
@@ -95,7 +94,6 @@ void make_new_buffer(void)
 	openfile->last_action = OTHER;
 
 	openfile->lockfilename = NULL;
-#endif
 #ifdef ENABLE_MULTIBUFFER
 	openfile->errormessage = NULL;
 #endif
@@ -124,7 +122,6 @@ char *crop_to_fit(const char *name, int room)
 	return clipped;
 }
 
-#ifndef NANO_TINY
 /* Delete the lock file.  Return TRUE on success, and FALSE otherwise. */
 bool delete_lockfile(const char *lockfilename)
 {
@@ -321,7 +318,6 @@ char *do_lockfile(const char *filename, bool ask_the_user)
 	free(lockfilename);
 	return NULL;
 }
-#endif /* !NANO_TINY */
 
 /* Perform a stat call on the given filename, allocating a stat struct
  * if necessary.  On success, *pstat points to the stat's result.  On
@@ -365,10 +361,8 @@ bool has_valid_path(const char *filename)
 		statusline(ALERT, _("Path '%s' is not a directory"), parentdir);
 	else if (access(parentdir, X_OK) < 0)
 		statusline(ALERT, _("Path '%s' is not accessible"), parentdir);
-#ifndef NANO_TINY
 	else if (ISSET(LOCKING) && !ISSET(VIEW_MODE) && access(parentdir, W_OK) < 0)
 		statusline(MILD, _("Directory '%s' is not writable"), parentdir);
-#endif
 	else
 		validity = TRUE;
 
@@ -400,12 +394,7 @@ bool open_buffer(const char *filename, bool new_one)
 			statusline(ALERT, _("'%s' is a device file"), filename);
 			return FALSE;
 		}
-#ifdef NANO_TINY
-		if (S_ISFIFO(fileinfo.st_mode)) {
-			statusline(ALERT, _("'%s' is a FIFO"), filename);
-			return FALSE;
-		}
-#elif defined(HAVE_GETEUID)
+#if defined(HAVE_GETEUID)
 		if (new_one && !(fileinfo.st_mode & (S_IWUSR|S_IWGRP|S_IWOTH)) && geteuid() == ROOT_UID)
 			statusline(ALERT, _("'%s' is meant to be read-only"), filename);
 #endif
@@ -420,7 +409,6 @@ bool open_buffer(const char *filename, bool new_one)
 		make_new_buffer();
 
 		if (has_valid_path(filename)) {
-#ifndef NANO_TINY
 			if (ISSET(LOCKING) && !ISSET(VIEW_MODE) && *filename) {
 				char *thelocksname = do_lockfile(filename, TRUE);
 
@@ -433,7 +421,6 @@ bool open_buffer(const char *filename, bool new_one)
 				} else
 					openfile->lockfilename = thelocksname;
 			}
-#endif /* NANO_TINY */
 		}
 	}
 
@@ -479,10 +466,8 @@ void set_modified(void)
 	openfile->modified = TRUE;
 	titlebar(NULL);
 
-#ifndef NANO_TINY
 	if (openfile->lockfilename)
 		write_lockfile(openfile->lockfilename, openfile->filename, TRUE);
-#endif
 }
 
 /* Update the title bar and the multiline cache to match the current buffer. */
@@ -507,7 +492,6 @@ void mention_name_and_linecount(void)
 {
 	size_t count = openfile->filebot->lineno - ((openfile->filebot->data[0] == '\0') ? 1 : 0);
 
-#ifndef NANO_TINY
 	if (ISSET(MINIBAR)) {
 		report_size = TRUE;
 		return;
@@ -520,7 +504,6 @@ void mention_name_and_linecount(void)
 						openfile->filename[0] == '\0' ?
 						_("New Buffer") : tail(openfile->filename), count, _("DOS"));
 	else
-#endif
 		statusline(HUSH, P_("%s -- %zu line", "%s -- %zu lines", count),
 						openfile->filename[0] == '\0' ?
 						_("New Buffer") : tail(openfile->filename), count);
@@ -535,11 +518,9 @@ void redecorate_after_switch(void)
 		return;
 	}
 
-#ifndef NANO_TINY
 	/* While in a different buffer, the width of the screen may have changed,
 	 * so make sure that the starting column for the first row is fitting. */
 	ensure_firstcolumn_is_aligned();
-#endif
 
 	/* Update title bar and multiline info to match the current buffer. */
 	prepare_for_display();
@@ -589,11 +570,9 @@ void close_buffer(void)
 	free(orphan->fullname);
 	free(orphan->statinfo);
 	free_lines(orphan->filetop);
-#ifndef NANO_TINY
 	free(orphan->lockfilename);
 	/* Free the undo stack. */
 	discard_until(NULL);
-#endif
 	free(orphan->errormessage);
 
 	openfile = orphan->prev;
@@ -648,7 +627,6 @@ void read_file(FILE *stream, int fd, const char *filename, bool undoable)
 		/* The error code, in case an error occurred during reading. */
 	bool writable = TRUE;
 		/* Whether the file is writable (in case we care). */
-#ifndef NANO_TINY
 	format_type format = NIX_FILE;
 		/* The type of line ending the file uses: Unix or DOS. */
 
@@ -657,15 +635,12 @@ void read_file(FILE *stream, int fd, const char *filename, bool undoable)
 
 	if (ISSET(SOFTWRAP))
 		was_leftedge = leftedge_for(xplustabs(), openfile->current);
-#endif
 
 	/* Create an empty buffer. */
 	topline = make_new_node(NULL);
 	bottomline = topline;
 
-#ifndef NANO_TINY
 	block_sigwinch(TRUE);
-#endif
 
 #ifdef HAVE_FLOCKFILE
 	/* Lock the file before starting to read it, to avoid the overhead
@@ -685,7 +660,6 @@ void read_file(FILE *stream, int fd, const char *filename, bool undoable)
 			break;
 
 		if (input == '\n') {
-#ifndef NANO_TINY
 			/* When automatic format conversion is not off, strip a CR before
 			 * a LF.  And set the format when this is the first line break. */
 			if (len > 0 && buf[len - 1] == '\r' && !ISSET(NO_CONVERT)) {
@@ -693,7 +667,6 @@ void read_file(FILE *stream, int fd, const char *filename, bool undoable)
 					format = DOS_FILE;
 				len--;
 			}
-#endif
 		} else {
 			/* Store the byte. */
 			buf[len] = input;
@@ -729,7 +702,6 @@ void read_file(FILE *stream, int fd, const char *filename, bool undoable)
 	funlockfile(stream);
 #endif
 
-#ifndef NANO_TINY
 	block_sigwinch(FALSE);
 
 	/* When reading from stdin, restore the terminal and reenter curses mode. */
@@ -739,7 +711,6 @@ void read_file(FILE *stream, int fd, const char *filename, bool undoable)
 		terminal_init();
 		doupdate();
 	}
-#endif
 
 	/* If there was a real error during the reading, let the user know. */
 	if (ferror(stream) && errornumber != EINTR && errornumber != 0)
@@ -774,12 +745,10 @@ void read_file(FILE *stream, int fd, const char *filename, bool undoable)
 		statusline(ALERT, _("File '%s' is unwritable"), filename);
 	else if ((ISSET(ZERO) || ISSET(MINIBAR)) && !(we_are_running && undoable))
 		;  /* No blurb for new buffers with --zero or --mini. */
-#ifndef NANO_TINY
 	else if (format == DOS_FILE)
 		/* TRANSLATORS: Keep the next two messages at most 78 characters. */
 		statusline(REMARK, P_("Read %zu line (converted from DOS format)",
 							"Read %zu lines (converted from DOS format)", num_lines), num_lines);
-#endif
 	else
 		statusline(REMARK, P_("Read %zu line", "Read %zu lines", num_lines), num_lines);
 
@@ -795,7 +764,6 @@ void read_file(FILE *stream, int fd, const char *filename, bool undoable)
 #endif
 	}
 
-#ifndef NANO_TINY
 	if (undoable)
 		update_undo(INSERT);
 
@@ -803,7 +771,6 @@ void read_file(FILE *stream, int fd, const char *filename, bool undoable)
 		openfile->fmt = NIX_FILE;
 	else if (openfile->fmt == UNSPECIFIED)
 		openfile->fmt = format;
-#endif
 }
 
 /* Open the file with the given name.  If the file does not exist, display
@@ -825,21 +792,17 @@ int open_file(const char *filename, bool new_one, FILE **stream)
 		}
 	}
 
-#ifndef NANO_TINY
 	if (S_ISFIFO(fileinfo.st_mode))
 		statusbar(_("Reading from FIFO..."));
 
 	block_sigwinch(TRUE);
 	install_handler_for_Ctrl_C();
-#endif
 
 	/* Try opening the file. */
 	fd = open(filename, O_RDONLY);
 
-#ifndef NANO_TINY
 	restore_handler_for_Ctrl_C();
 	block_sigwinch(FALSE);
-#endif
 
 	if (fd < 0) {
 		if (errno == EINTR || errno == 0)
@@ -895,7 +858,6 @@ char *get_next_filename(const char *name, const char *suffix)
 	return buf;
 }
 
-#ifndef NANO_TINY
 static pid_t pid_of_command = -1;
 		/* The PID of a forked process -- needed when wanting to abort it. */
 static pid_t pid_of_sender = -1;
@@ -1108,7 +1070,6 @@ void execute_command(const char *command)
 	terminal_init();
 #endif
 }
-#endif /* NANO_TINY */
 
 /* Insert a file into the current buffer (or into a new buffer).  But when
  * execute is TRUE, run a command in the shell and insert its output into
@@ -1129,14 +1090,11 @@ void insert_a_file_or(bool execute)
 	/* Reset the flag that is set by the Spell Checker and Linter and such. */
 	ran_a_tool = FALSE;
 
-#ifndef NANO_TINY
 	/* If something was typed at the Execute prompt without being run, restore it. */
 	if (execute && *foretext)
 		given = reuse_with_copy(given, foretext);
-#endif
 
 	while (TRUE) {
-#ifndef NANO_TINY
 		if (execute) {
 #ifdef ENABLE_MULTIBUFFER
 			if (ISSET(NEW_BUFFER))
@@ -1146,23 +1104,18 @@ void insert_a_file_or(bool execute)
 #endif
 				msg = _("Command to execute");
 		} else
-#endif
 		{
 #ifdef ENABLE_MULTIBUFFER
 			if (ISSET(NEW_BUFFER))
-#ifndef NANO_TINY
 				if ISSET(NO_CONVERT)
 					msg = _("File to read unconverted into new buffer [from %s]");
 				else
-#endif
 					msg = _("File to read into new buffer [from %s]");
 			else
 #endif
-#ifndef NANO_TINY
 				if ISSET(NO_CONVERT)
 					msg = _("File to insert unconverted [from %s]");
 				else
-#endif
 					msg = _("File to insert [from %s]");
 		}
 
@@ -1180,9 +1133,7 @@ void insert_a_file_or(bool execute)
 		} else {
 			ssize_t was_lineno = openfile->current->lineno;
 			size_t was_x = openfile->current_x;
-#if !defined(NANO_TINY) || defined(ENABLE_MULTIBUFFER)
 			functionptrtype function = func_from_key(response);
-#endif
 			given = reuse_with_copy(given, answer);
 
 			if (ran_a_tool)
@@ -1198,7 +1149,6 @@ void insert_a_file_or(bool execute)
 				continue;
 			}
 #endif
-#ifndef NANO_TINY
 			if (function == flip_convert) {
 				TOGGLE(NO_CONVERT);
 				continue;
@@ -1212,12 +1162,10 @@ void insert_a_file_or(bool execute)
 				given = reuse_with_copy(given, answer);
 				continue;
 			}
-#endif
 			/* If we don't have a file yet, go back to the prompt. */
 			if (response != 0 && (!ISSET(NEW_BUFFER) || response != -2))
 				continue;
 
-#ifndef NANO_TINY
 			if (execute) {
 #ifdef ENABLE_MULTIBUFFER
 				/* When in multibuffer mode, first open a blank buffer. */
@@ -1244,7 +1192,6 @@ void insert_a_file_or(bool execute)
 				}
 #endif
 			} else
-#endif /* !NANO_TINY */
 			{
 				answer = free_and_assign(answer, expand_leading_tilde(answer));
 
@@ -1256,9 +1203,7 @@ void insert_a_file_or(bool execute)
 			if (ISSET(NEW_BUFFER)) {
 #ifdef ENABLE_HISTORIES
 				if (ISSET(POSITIONLOG)) {
-#ifndef NANO_TINY
 					if (!execute)
-#endif
 						restore_cursor_position_if_any();
 				}
 #endif
@@ -1295,14 +1240,12 @@ void do_insertfile(void)
 		insert_a_file_or(FALSE);
 }
 
-#ifndef NANO_TINY
 /* If the current mode of operation allows it, go prompt for a command. */
 void do_execute(void)
 {
 	if (!in_restricted_mode())
 		insert_a_file_or(TRUE);
 }
-#endif
 
 /* For the given bare path (or path plus filename), return the canonical,
  * absolute path (plus filename) when the path exists, and NULL when not. */
@@ -1414,7 +1357,6 @@ char *safe_tempfile(FILE **stream)
 	return tempfile_name;
 }
 
-#ifndef NANO_TINY
 /* Transform the specified backup directory to an absolute path,
  * and verify that it is usable. */
 void init_backup_dir(void)
@@ -1429,7 +1371,6 @@ void init_backup_dir(void)
 	free(backup_dir);
 	backup_dir = nrealloc(target, strlen(target) + 1);
 }
-#endif
 
 /* Read all data from `inn`, and write it to `out`.  File `inn` must be open
  * for reading, and `out` for writing.  Return 0 on success, a negative number
@@ -1462,7 +1403,6 @@ int copy_file(FILE *inn, FILE *out, bool close_out)
 	return retval;
 }
 
-#ifndef NANO_TINY
 /* Create a backup of an existing file.  If the user did not request backups,
  * make a temporary one (trying first in the directory of the original file,
  * then in the user's home directory).  Return TRUE if the save can proceed. */
@@ -1621,7 +1561,6 @@ bool make_backup_of(const char *filename, struct stat fileinfo)
 	statusline(HUSH, _("Cannot make backup: %s"), strerror(errno));
 	return FALSE;
 }
-#endif /* !NANO_TINY */
 
 /* Write the current buffer to disk.  If `thefile` isn't NULL, it is
  * an already-open temporary file.  If `method` is APPEND or PREPEND,
@@ -1630,12 +1569,10 @@ bool make_backup_of(const char *filename, struct stat fileinfo)
  * and stat info.  Return TRUE on success, and FALSE otherwise. */
 bool write_file(const char *filename, FILE *thefile, writing_type method, bool annotate)
 {
-#ifndef NANO_TINY
 	bool is_existing_file;
 		/* Becomes TRUE when the file is non-temporary and exists. */
 	struct stat fileinfo;
 		/* The status fields filled in by statting the file. */
-#endif
 	int descriptor = 0;
 		/* The descriptor that gets assigned when opening the file. */
 	char *tempname = NULL;
@@ -1647,7 +1584,6 @@ bool write_file(const char *filename, FILE *thefile, writing_type method, bool a
 	bool normal = (method != SPECIAL);
 		/* TRUE when it's not a temporary file nor an emergency file. */
 
-#ifndef NANO_TINY
 	/* Check whether the file (at the end of the symlink) exists. */
 	is_existing_file = normal && stat(filename, &fileinfo) == 0;
 
@@ -1693,28 +1629,23 @@ bool write_file(const char *filename, FILE *thefile, writing_type method, bool a
 
 	if (is_existing_file && S_ISFIFO(fileinfo.st_mode))
 		statusbar(_("Writing to FIFO..."));
-#endif /* !NANO_TINY */
 
 	/* When it's not a temporary file, this is where we open or create it.
 	 * For an emergency file, access is restricted to just the owner. */
 	if (thefile == NULL) {
 		mode_t permissions = (normal ? RW_FOR_ALL : S_IRUSR|S_IWUSR);
 
-#ifndef NANO_TINY
 		block_sigwinch(TRUE);
 		if (normal)
 			install_handler_for_Ctrl_C();
-#endif
 
 		/* Now open the file.  Use O_EXCL for an emergency file. */
 		descriptor = open(filename, O_WRONLY | O_CREAT | ((method == APPEND) ?
 					O_APPEND : (normal ? O_TRUNC : O_EXCL)), permissions);
 
-#ifndef NANO_TINY
 		if (normal)
 			restore_handler_for_Ctrl_C();
 		block_sigwinch(FALSE);
-#endif
 
 		/* If we couldn't open the file, give up. */
 		if (descriptor < 0) {
@@ -1722,10 +1653,8 @@ bool write_file(const char *filename, FILE *thefile, writing_type method, bool a
 				statusline(ALERT, _("Interrupted"));
 			else
 				statusline(ALERT, _("Error writing %s: %s"), filename, strerror(errno));
-#ifndef NANO_TINY
 			if (tempname)
 				unlink(tempname);
-#endif
 			goto cleanup_and_exit;
 		}
 
@@ -1769,9 +1698,7 @@ bool write_file(const char *filename, FILE *thefile, writing_type method, bool a
 
 		/* Write the newline (preceded with a carriage return for a DOS file). */
 		if (
-#ifndef NANO_TINY
 			(openfile->fmt == DOS_FILE && putc('\r', thefile) == EOF) ||
-#endif
 											putc('\n', thefile) == EOF) {
 			statusline(ALERT, _("Error writing %s: %s"), filename, strerror(errno));
 			fclose(thefile);
@@ -1782,7 +1709,6 @@ bool write_file(const char *filename, FILE *thefile, writing_type method, bool a
 		lineswritten++;
 	}
 
-#ifndef NANO_TINY
 	/* When prepending, append the temporary file to what we wrote above. */
 	if (method == PREPEND) {
 		FILE *source = fopen(tempname, "rb");
@@ -1811,13 +1737,11 @@ bool write_file(const char *filename, FILE *thefile, writing_type method, bool a
 			fclose(thefile);
 			goto cleanup_and_exit;
 		}
-#endif
 
 	if (fclose(thefile) == EOF) {
 		statusline(ALERT, _("Error writing %s: %s"), filename, strerror(errno));
 
   cleanup_and_exit:
-#ifndef NANO_TINY
 		if (errno == ENOSPC && normal) {
 			napms(3200); lastmessage = VACUUM;
 			/* TRANSLATORS: This warns for data loss when the disk is full. */
@@ -1829,7 +1753,6 @@ bool write_file(const char *filename, FILE *thefile, writing_type method, bool a
 			statusline(ALERT, _("Maybe ^T^Z, make room on disk, resume, then ^S^X"));
 			stat_with_alloc(filename, &openfile->statinfo);
 		}
-#endif
 		free(tempname);
 		return FALSE;
 	}
@@ -1841,14 +1764,12 @@ bool write_file(const char *filename, FILE *thefile, writing_type method, bool a
 		if (strcmp(openfile->filename, filename) != 0) {
 			openfile->filename = reuse_with_copy(openfile->filename, filename);
 			openfile->fullname = free_and_assign(openfile->fullname, get_full_path(filename));
-#ifndef NANO_TINY
 			if (openfile->lockfilename) {
 				delete_lockfile(openfile->lockfilename);
 				free(openfile->lockfilename);
 			}
 			if (ISSET(LOCKING))
 				openfile->lockfilename = do_lockfile(filename, FALSE);
-#endif
 #ifdef ENABLE_COLOR
 			syntaxtype *was_syntax = openfile->syntax;
 
@@ -1871,20 +1792,16 @@ bool write_file(const char *filename, FILE *thefile, writing_type method, bool a
 		/* Get or update the stat info to reflect the current state. */
 		stat_with_alloc(filename, &openfile->statinfo);
 
-#ifndef NANO_TINY
 		/* Record at which point in the undo stack the buffer was saved. */
 		openfile->last_saved = openfile->current_undo;
 		openfile->last_action = OTHER;
-#endif
 		openfile->modified = FALSE;
 		titlebar(NULL);
 	}
 
-#ifndef NANO_TINY
 	if (ISSET(MINIBAR) && !ISSET(ZERO) && LINES > 1 && annotate)
 		report_size = TRUE;
 	else
-#endif
 	if (normal)
 		statusline(REMARK, P_("Wrote %zu line", "Wrote %zu lines", lineswritten), lineswritten);
 
@@ -1893,7 +1810,6 @@ bool write_file(const char *filename, FILE *thefile, writing_type method, bool a
 	return TRUE;
 }
 
-#ifndef NANO_TINY
 /* Write the marked region of the current buffer out to disk.
  * Return TRUE on success and FALSE on error. */
 bool write_region_to_file(const char *name, FILE *stream, writing_type method)
@@ -1935,7 +1851,6 @@ bool write_region_to_file(const char *name, FILE *stream, writing_type method)
 
 	return retval;
 }
-#endif /* !NANO_TINY */
 
 /* Write the current buffer (or marked region) to disk.  If exiting is TRUE,
  * write the entire buffer regardless of whether the mark is on.  Do not ask
@@ -1955,18 +1870,13 @@ int write_it_out(bool exiting, bool withprompt)
 	/* Display newlines in filenames as ^J. */
 	as_an_at = FALSE;
 
-#ifndef NANO_TINY
 	given = copy_of((openfile->mark && !exiting) ? "" : openfile->filename);
-#else
-	given = copy_of(openfile->filename);
-#endif
 
 	while (TRUE) {
 		functionptrtype function;
 		const char *msg;
 		int response = 0;
 		int choice = NO;
-#ifndef NANO_TINY
 		const char *formatstr = (openfile->fmt == DOS_FILE) ? _(" [DOS Format]") : "";
 		const char *backupstr = ISSET(MAKE_BACKUP) ? _(" [Backup]") : "";
 
@@ -1982,7 +1892,6 @@ int write_it_out(bool exiting, bool withprompt)
 			/* TRANSLATORS: Next three prompts are analogous to the above three. */
 			msg = (method == PREPEND) ? _("Prepend to File") : _("Append to File");
 		else
-#endif
 			msg = _("Write to File");
 
 		present_path = reuse_with_copy(present_path, "./");
@@ -1994,11 +1903,7 @@ int write_it_out(bool exiting, bool withprompt)
 		else
 			response = do_prompt(MWRITEFILE, given, NULL,
 						edit_refresh, "%s%s%s", msg,
-#ifndef NANO_TINY
 						formatstr, backupstr
-#else
-						"", ""
-#endif
 						);
 
 		if (response < 0) {
@@ -2018,7 +1923,6 @@ int write_it_out(bool exiting, bool withprompt)
 
 		given = reuse_with_copy(given, answer);
 
-#ifndef NANO_TINY
 		if (function == dos_format) {
 			openfile->fmt = (openfile->fmt == DOS_FILE) ? NIX_FILE : DOS_FILE;
 			continue;
@@ -2034,7 +1938,6 @@ int write_it_out(bool exiting, bool withprompt)
 				*given = '\0';
 			continue;
 		} else
-#endif
 		if (function == do_help)
 			continue;
 
@@ -2083,9 +1986,7 @@ int write_it_out(bool exiting, bool withprompt)
 				}
 
 				if (confirm_namechange) {
-#ifndef NANO_TINY
 					if (exiting || !openfile->mark)
-#endif
 					{
 						if (ask_user(YESORNO, _("Save file under DIFFERENT NAME? ")) != YES)
 							continue;
@@ -2148,13 +2049,11 @@ int write_it_out(bool exiting, bool withprompt)
 
 	answer = free_and_assign(answer, expand_leading_tilde(answer));
 
-#ifndef NANO_TINY
 	/* When the mark is on (and we've prompted for a name and we're
 	 * not exiting and we're not in restricted mode), then write out
 	 * the marked region instead of writing out the whole buffer. */
 	if (openfile->mark && withprompt && !exiting && !ISSET(RESTRICTED))
 		return write_region_to_file(answer, NULL, method);
-#endif
 
 	return write_file(answer, NULL, method, !exiting);
 }

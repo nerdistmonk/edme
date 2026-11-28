@@ -182,7 +182,6 @@ size_t recode_LF_to_NUL(char *string)
 	return (string - beginning);
 }
 
-#if !defined(NANO_TINY) || defined(ENABLE_TABCOMP)
 /* Free the memory of the given array, which should contain len elements. */
 void free_chararray(char **array, size_t len)
 {
@@ -194,7 +193,6 @@ void free_chararray(char **array, size_t len)
 
 	free(array);
 }
-#endif
 
 #ifdef ENABLE_SPELLER
 /* Is the word starting at the given position in `text` and of the given
@@ -343,7 +341,6 @@ char *free_and_assign(char *dest, char *src)
  * displayed in the edit window when the cursor is at the given column. */
 size_t get_page_start(size_t column)
 {
-#ifndef NANO_TINY
 	if (united_sidescroll) {
 		if (column < CUSHION)
 			return 0;
@@ -357,7 +354,6 @@ size_t get_page_start(size_t column)
 		else
 			return openfile->brink;
 	}
-#endif
 
 	if (column == 0 || column + 2 < editwincols || ISSET(SOFTWRAP))
 		return 0;
@@ -435,7 +431,6 @@ void new_magicline(void)
 	openfile->totsize++;
 }
 
-#if !defined(NANO_TINY) || defined(ENABLE_HELP)
 /* Remove the magic line from the end of the buffer, if there is one and
  * it isn't the only line in the file. */
 void remove_magicline(void)
@@ -449,9 +444,7 @@ void remove_magicline(void)
 		openfile->totsize--;
 	}
 }
-#endif
 
-#ifndef NANO_TINY
 /* Return TRUE when the mark is before or at the cursor, and FALSE otherwise. */
 bool mark_is_before_cursor(void)
 {
@@ -496,9 +489,7 @@ void get_range(linestruct **top, linestruct **bot)
 			also_the_last = TRUE;
 	}
 }
-#endif /* !NANO_TINY */
 
-#if !defined(NANO_TINY) || defined(ENABLE_SPELLER) || defined (ENABLE_LINTER) || defined (ENABLE_FORMATTER)
 /* Return a pointer to the line that has the given line number. */
 linestruct *line_from_number(ssize_t number)
 {
@@ -513,7 +504,6 @@ linestruct *line_from_number(ssize_t number)
 
 	return line;
 }
-#endif
 
 /* Count the number of characters from begin to end, and return it. */
 size_t number_of_characters_in(const linestruct *begin, const linestruct *end)

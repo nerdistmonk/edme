@@ -29,10 +29,8 @@
 #endif
 
 /* Global variables. */
-#ifndef NANO_TINY
 volatile sig_atomic_t the_window_resized = FALSE;
 		/* Set to TRUE by the handler whenever a SIGWINCH occurs. */
-#endif
 
 bool on_a_vt = FALSE;
 		/* Whether we're running on a Linux console (a VT). */
@@ -57,10 +55,8 @@ bool report_size = TRUE;
 
 bool ran_a_tool = FALSE;
 		/* Whether a tool has been run at the Execute-Command prompt. */
-#ifndef NANO_TINY
 char *foretext = NULL;
 		/* What was typed at the Execute prompt before invoking a tool. */
-#endif
 
 int final_status = 0;
 		/* The status value that nano returns upon exit. */
@@ -110,7 +106,6 @@ unsigned flags[4] = {0, 0, 0, 0};
 
 int controlleft, controlright, controlup, controldown;
 int controlhome, controlend;
-#ifndef NANO_TINY
 int controldelete, controlshiftdelete;
 int shiftup, shiftdown;
 int shiftcontrolleft, shiftcontrolright, shiftcontrolup, shiftcontroldown;
@@ -119,7 +114,6 @@ int altleft, altright, altup, altdown;
 int althome, altend, altpageup, altpagedown;
 int altinsert, altdelete;
 int shiftaltleft, shiftaltright, shiftaltup, shiftaltdown;
-#endif
 int mousefocusin, mousefocusout;
 int operatorslash, operatorstar;
 int operatorminus, operatorplus;
@@ -148,7 +142,6 @@ int margin = 0;
 		/* The amount of space reserved at the left for line numbers. */
 int sidebar = 0;
 		/* Becomes 1 when the indicator "scroll bar" must be shown. */
-#ifndef NANO_TINY
 int *bardata = NULL;
 		/* An array of characters that together depict the scrollbar. */
 ssize_t stripe_column = 0;
@@ -156,7 +149,6 @@ ssize_t stripe_column = 0;
 int cycling_aim = 0;
 		/* Whether to center the line with the cursor (0), push it
 		 * to the top of the viewport (1), or to the bottom (2). */
-#endif
 
 linestruct *cutbuffer = NULL;
 		/* The buffer where we store cut text. */
@@ -172,14 +164,12 @@ openfilestruct *startfile = NULL;
 		/* The first open buffer. */
 #endif
 
-#ifndef NANO_TINY
 char *matchbrackets = NULL;
 		/* The opening and closing brackets that bracket searches can find. */
 char *whitespace = NULL;
 		/* The characters used when visibly showing tabs and spaces. */
 int whitelen[2];
 		/* The length in bytes of these characters. */
-#endif
 
 #ifdef ENABLE_JUSTIFY
 char *punct = NULL;
@@ -199,10 +189,8 @@ char *word_chars = NULL;
 ssize_t tabsize = -1;
 		/* The width of a tab in spaces.  The default is set in main(). */
 
-#ifndef NANO_TINY
 char *backup_dir = NULL;
 		/* The directory where we store backup files. */
-#endif
 
 #ifdef ENABLE_SPELLER
 char *alt_speller = NULL;
@@ -321,7 +309,6 @@ void get_newer_item(void)  {;}
 #endif
 void flip_replace(void)  {;}
 void flip_goto(void)  {;}
-#ifndef NANO_TINY
 void do_nothing(void)  {;}
 void do_toggle(void)  {;}
 void dos_format(void)  {;}
@@ -331,7 +318,6 @@ void back_it_up(void)  {;}
 void flip_execute(void)  {;}
 void flip_pipe(void)  {;}
 void flip_convert(void)  {;}
-#endif
 #ifdef ENABLE_MULTIBUFFER
 void flip_newbuffer(void)  {;}
 #endif
@@ -447,15 +433,12 @@ void add_to_sclist(int menus, const char *scstring, const int keycode,
 	sc->func = function;
 	sc->keystr = scstring;
 	sc->keycode = (keycode ? keycode : keycode_from_string(scstring));
-#ifndef NANO_TINY
 	sc->toggle = 0;
-#endif
 	sc->next = NULL;
 
 	tailsc = sc;
 }
 
-#ifndef NANO_TINY
 #define ALMOST_ALL  ((MMOST|MYESNO) & ~MFINDINHELP)
 
 /* Add a toggling key combo to the linked list of shortcuts. */
@@ -464,7 +447,6 @@ void add_toggle(const char *scstring, int flag)
 	add_to_sclist(flag == NO_HELP ? ALMOST_ALL : MMAIN, scstring, 0, do_toggle);
 	tailsc->toggle = flag;
 }
-#endif
 
 /* Return the first shortcut in the list of shortcuts that
  * matches the given function in the given menu. */
@@ -565,13 +547,6 @@ functionptrtype interpret(const int keycode)
 }
 #endif /* ENABLE_HELP */
 
-#if defined(NANO_TINY) && defined(ENABLE_LINENUMBERS)
-/* Allow toggling line numbers also in the tiny version. */
-void toggle_numbers(void)
-{
-	TOGGLE(LINE_NUMBERS);
-}
-#endif
 
 #define MENUS_WITH_OLDER_NEWER  MWHEREIS|MREPLACE|MREPLACEWITH|MFINDINHELP|MEXECUTE
 
@@ -599,12 +574,7 @@ void make_classic_bindings(void)
 	add_to_sclist(MMAIN, "^C", 0, report_cursor_position);
 	add_to_sclist(MMOST, "^H", '\b', do_backspace);
 	add_to_sclist(MMOST, "^D", 0, do_delete);
-#ifndef NANO_TINY
 	add_to_sclist(MMAIN, "^T", 0, do_execute);
-#endif
-#if defined(NANO_TINY) && defined(ENABLE_SPELLER)
-	add_to_sclist(MMAIN, "^T", 0, do_spell);
-#endif
 #ifdef ENABLE_HISTORIES
 	add_to_sclist(MENUS_WITH_OLDER_NEWER, "^P", 0, get_older_item);
 	add_to_sclist(MENUS_WITH_OLDER_NEWER, "^N", 0, get_newer_item);
@@ -638,18 +608,13 @@ void make_modern_bindings(bool putathead)
 	add_to_sclist(MMAIN, "^R", 0, do_replace);
 	add_to_sclist(MMAIN, "^T", 0, do_gotolinecolumn);
 	add_to_sclist(MMAIN, "^P", 0, report_cursor_position);
-#ifndef NANO_TINY
 	add_to_sclist(MMAIN, "^Z", 0, do_undo);
 	add_to_sclist(MMAIN, "^Y", 0, do_redo);
 	add_to_sclist(MMAIN, "^A", 0, do_mark);
 	add_to_sclist(MMAIN, "^E", 0, do_execute);
-#endif
 	add_to_sclist(MMAIN, "^X", 0, cut_text);
 	add_to_sclist(MMAIN, "^C", 0, copy_text);
 	add_to_sclist(MMAIN, "^V", 0, paste_text);
-#if defined(NANO_TINY) && defined(ENABLE_SPELLER)
-	add_to_sclist(MMAIN, "^E", 0, do_spell);
-#endif
 #ifdef ENABLE_HISTORIES
 	add_to_sclist(MENUS_WITH_OLDER_NEWER, "^P", 0, get_older_item);
 	add_to_sclist(MENUS_WITH_OLDER_NEWER, hokay ? "^N" : "^G", 0, get_newer_item);
@@ -697,7 +662,6 @@ void shortcut_init(void)
 #endif
 	const char *replace_gist = N_("Replace a string or a regular expression");
 	const char *gotoline_gist = N_("Go to line and column number");
-#ifndef NANO_TINY
 	const char *bracket_gist = N_("Go to the matching bracket");
 	const char *mark_gist = N_("Mark text starting from the cursor position");
 	const char *zap_gist = N_("Throw away the current line (or marked region)");
@@ -705,7 +669,6 @@ void shortcut_init(void)
 	const char *unindent_gist = N_("Unindent the current line (or marked lines)");
 	const char *undo_gist = N_("Undo the last operation");
 	const char *redo_gist = N_("Redo the last undone operation");
-#endif
 	const char *back_gist = N_("Go back one character");
 	const char *forward_gist = N_("Go forward one character");
 	const char *prevword_gist = N_("Go back one word");
@@ -722,26 +685,20 @@ void shortcut_init(void)
 	const char *paraend_gist =
 		N_("Go just beyond end of paragraph; then of next paragraph");
 #endif
-#ifndef NANO_TINY
 	const char *toprow_gist = N_("Go to first row in the viewport");
 	const char *bottomrow_gist = N_("Go to last row in the viewport");
 	const char *center_gist = N_("Center the line where the cursor is");
 	const char *cycle_gist = N_("Push the cursor line to the center, then top, then bottom");
-#endif
 	const char *prevpage_gist = N_("Go one screenful up");
 	const char *nextpage_gist = N_("Go one screenful down");
 	const char *firstline_gist = N_("Go to the first line of the file");
 	const char *lastline_gist = N_("Go to the last line of the file");
-#ifndef NANO_TINY
 	const char *scrollleft_gist = N_("Scroll the viewport a tabsize to the left");
 	const char *scrollright_gist = N_("Scroll the viewport a tabsize to the right");
-#endif
-#if !defined(NANO_TINY) || defined(ENABLE_HELP)
 	const char *scrollup_gist =
 		N_("Scroll up one line without moving the cursor textually");
 	const char *scrolldown_gist =
 		N_("Scroll down one line without moving the cursor textually");
-#endif
 #ifdef ENABLE_MULTIBUFFER
 	const char *prevfile_gist = N_("Switch to the previous file buffer");
 	const char *nextfile_gist = N_("Switch to the next file buffer");
@@ -752,23 +709,19 @@ void shortcut_init(void)
 	const char *delete_gist = N_("Delete the character under the cursor");
 	const char *backspace_gist =
 		N_("Delete the character to the left of the cursor");
-#ifndef NANO_TINY
 	const char *chopwordleft_gist =
 		N_("Delete backward from cursor to word start");
 	const char *chopwordright_gist =
 		N_("Delete forward from cursor to next word start");
 	const char *cuttilleof_gist =
 		N_("Cut from the cursor position to the end of the file");
-#endif
 #ifdef ENABLE_JUSTIFY
 	const char *justify_gist = N_("Justify the current paragraph");
 	const char *fulljustify_gist = N_("Justify the entire file");
 #endif
-#ifndef NANO_TINY
 	const char *wordcount_gist =
 		N_("Count the number of lines, words, and characters");
 	const char *suspend_gist = N_("Suspend the editor (return to the shell)");
-#endif
 	const char *refresh_gist = N_("Refresh (redraw) the current screen");
 #ifdef ENABLE_WORDCOMPLETION
 	const char *completion_gist = N_("Try and complete the current word");
@@ -780,13 +733,11 @@ void shortcut_init(void)
 	const char *savefile_gist = N_("Save file without prompting");
 	const char *findprev_gist = N_("Search next occurrence backward");
 	const char *findnext_gist = N_("Search next occurrence forward");
-#ifndef NANO_TINY
 	const char *recordmacro_gist = N_("Start/stop recording a macro");
 	const char *runmacro_gist = N_("Run the last recorded macro");
 	const char *anchor_gist = N_("Place or remove an anchor at the current line");
 	const char *prevanchor_gist = N_("Jump backward to the nearest anchor");
 	const char *nextanchor_gist = N_("Jump forward to the nearest anchor");
-#endif
 	const char *case_gist = N_("Toggle the case sensitivity of the search");
 	const char *reverse_gist = N_("Reverse the direction of the search");
 	const char *regexp_gist = N_("Toggle the use of regular expressions");
@@ -794,7 +745,6 @@ void shortcut_init(void)
 	const char *older_gist = N_("Recall the previous search/replace string");
 	const char *newer_gist = N_("Recall the next search/replace string");
 #endif
-#ifndef NANO_TINY
 	const char *dos_gist = N_("Toggle the use of DOS format");
 	const char *append_gist = N_("Toggle appending");
 	const char *prepend_gist = N_("Toggle prepending");
@@ -807,7 +757,6 @@ void shortcut_init(void)
 	const char *newer_command_gist = N_("Recall the next command");
 #endif
 	const char *convert_gist = N_("Do not convert from DOS format");
-#endif
 #ifdef ENABLE_MULTIBUFFER
 	const char *newbuffer_gist = N_("Toggle the use of a new buffer");
 #endif
@@ -847,9 +796,7 @@ void shortcut_init(void)
 
 #ifndef ENABLE_HELP
 	add_to_funcs(full_refresh, MMAIN|MREPLACE, "Refresh", "x", 0);
-#ifndef NANO_TINY
 	add_to_funcs(full_refresh, MINSERTFILE|MEXECUTE, "Refresh", "x", 0);
-#endif
 #endif
 
 	add_to_funcs(do_writeout, MMAIN,
@@ -881,15 +828,6 @@ void shortcut_init(void)
 	add_to_funcs(do_replace, MMAIN,
 			N_("Replace"), WHENHELP(replace_gist), TOGETHER);
 
-#ifdef NANO_TINY
-	add_to_funcs(do_search_backward, MHELP,
-			"Where Was", WHENHELP(wherewas_gist), TOGETHER);
-
-	add_to_funcs(do_findprevious, MMAIN|MHELP,
-			"Previous", WHENHELP(findprev_gist), TOGETHER);
-	add_to_funcs(do_findnext, MMAIN|MHELP,
-			"Next", WHENHELP(findnext_gist), BLANKAFTER);
-#endif
 
 	add_to_funcs(cut_text, MMAIN,
 			N_("Cut"), WHENHELP(cut_gist), TOGETHER);
@@ -898,10 +836,8 @@ void shortcut_init(void)
 			N_("Paste"), WHENHELP(paste_gist), BLANKAFTER);
 
 	if (!ISSET(RESTRICTED)) {
-#ifndef NANO_TINY
 		add_to_funcs(do_execute, MMAIN,
 				N_("Execute"), WHENHELP(execute_gist), TOGETHER);
-#endif
 #ifdef ENABLE_JUSTIFY
 		add_to_funcs(do_justify, MMAIN,
 				N_("Justify"), WHENHELP(justify_gist), BLANKAFTER);
@@ -912,14 +848,13 @@ void shortcut_init(void)
 			/* TRANSLATORS: This refers to the position of the cursor. */
 			N_("Location"), WHENHELP(cursorpos_gist), TOGETHER);
 
-#if defined(NANO_TINY) || defined(ENABLE_JUSTIFY)
+#if defined(ENABLE_JUSTIFY)
 	/* Conditionally placing this one here or further on, to keep the
 	 * help items nicely paired in most conditions. */
 	add_to_funcs(do_gotolinecolumn, MMAIN,
 			N_("Go To Line"), WHENHELP(gotoline_gist), BLANKAFTER);
 #endif
 
-#ifndef NANO_TINY
 	add_to_funcs(do_undo, MMAIN,
 			/* TRANSLATORS: Try to keep the next four strings at most 12 characters. */
 			N_("Undo"), WHENHELP(undo_gist), TOGETHER);
@@ -930,7 +865,6 @@ void shortcut_init(void)
 			N_("Set Mark"), WHENHELP(mark_gist), TOGETHER);
 	add_to_funcs(copy_text, MMAIN,
 			N_("Copy"), WHENHELP(copy_gist), BLANKAFTER);
-#endif
 
 	add_to_funcs(case_sens_void, MWHEREIS|MREPLACE,
 			/* TRANSLATORS: Try to keep the next four strings at most 16 characters. */
@@ -951,20 +885,12 @@ void shortcut_init(void)
 			N_("Older"), WHENHELP(older_gist), TOGETHER);
 	add_to_funcs(get_newer_item, MWHEREIS|MREPLACE|MREPLACEWITH,
 			N_("Newer"), WHENHELP(newer_gist), BLANKAFTER);
-#ifndef NANO_TINY
 	add_to_funcs(get_older_item, MEXECUTE,
 			N_("Older"), WHENHELP(older_command_gist), TOGETHER);
 	add_to_funcs(get_newer_item, MEXECUTE,
 			N_("Newer"), WHENHELP(newer_command_gist), BLANKAFTER);
 #endif
-#endif
 
-#ifdef NANO_TINY
-	add_to_funcs(to_prev_word, MMAIN,
-			"Prev Word", WHENHELP(prevword_gist), TOGETHER);
-	add_to_funcs(to_next_word, MMAIN,
-			"Next Word", WHENHELP(nextword_gist), BLANKAFTER);
-#else
 	add_to_funcs(do_find_bracket, MMAIN,
 			N_("To Bracket"), WHENHELP(bracket_gist), BLANKAFTER);
 
@@ -977,7 +903,6 @@ void shortcut_init(void)
 			N_("Previous"), WHENHELP(findprev_gist), TOGETHER);
 	add_to_funcs(do_findnext, MMAIN|MHELP,
 			N_("Next"), WHENHELP(findnext_gist), BLANKAFTER);
-#endif
 
 	add_to_funcs(do_left, MMAIN,
 			/* TRANSLATORS: This means move the cursor one character back. */
@@ -985,38 +910,32 @@ void shortcut_init(void)
 	add_to_funcs(do_right, MMAIN,
 			N_("Forward"), WHENHELP(forward_gist), TOGETHER);
 
-#ifndef NANO_TINY
 	add_to_funcs(to_prev_word, MMAIN,
 			/* TRANSLATORS: Try to keep the next four strings at most 13 characters. */
 			N_("Prev Word"), WHENHELP(prevword_gist), TOGETHER);
 	add_to_funcs(to_next_word, MMAIN,
 			N_("Next Word"), WHENHELP(nextword_gist), TOGETHER);
-#endif
 	add_to_funcs(do_home, MMAIN,
 			/* TRANSLATORS: These two mean: "to beginning of line", "to end of line". */
 			N_("Home"), WHENHELP(home_gist), TOGETHER);
 	add_to_funcs(do_end, MMAIN,
 			N_("End"), WHENHELP(end_gist), TOGETHER);
-#ifndef NANO_TINY
 	add_to_funcs(do_scroll_left, MMAIN,
 			/* TRANSLATORS: Try to keep the next two strings at most 13 characters. */
 			N_("Scroll Left"), WHENHELP(scrollleft_gist), TOGETHER);
 	add_to_funcs(do_scroll_right, MMAIN,
 			N_("Scroll Right"), WHENHELP(scrollright_gist), BLANKAFTER);
-#endif
 
 	add_to_funcs(do_up, MMAIN|MHELP,
 			/* TRANSLATORS: Try to keep the next two strings at most 10 characters. */
 			N_("Prev Line"), WHENHELP(prevline_gist), TOGETHER);
 	add_to_funcs(do_down, MMAIN|MHELP,
 			N_("Next Line"), WHENHELP(nextline_gist), TOGETHER);
-#if !defined(NANO_TINY) || defined(ENABLE_HELP)
 	add_to_funcs(do_scroll_up, MMAIN,
 			/* TRANSLATORS: Try to keep the next four strings at most 13 characters. */
 			N_("Scroll Up"), WHENHELP(scrollup_gist), TOGETHER);
 	add_to_funcs(do_scroll_down, MMAIN,
 			N_("Scroll Down"), WHENHELP(scrolldown_gist), BLANKAFTER);
-#endif
 
 	add_to_funcs(to_prev_block, MMAIN,
 			N_("Prev Block"), WHENHELP(prevblock_gist), TOGETHER);
@@ -1030,12 +949,10 @@ void shortcut_init(void)
 			N_("End of Paragraph"), WHENHELP(paraend_gist), BLANKAFTER);
 #endif
 
-#ifndef NANO_TINY
 	add_to_funcs(to_top_row, MMAIN,
 			N_("Top Row"), WHENHELP(toprow_gist), TOGETHER);
 	add_to_funcs(to_bottom_row, MMAIN,
 			N_("Bottom Row"), WHENHELP(bottomrow_gist), BLANKAFTER);
-#endif
 
 	add_to_funcs(do_page_up, MMAIN|MHELP,
 			/* TRANSLATORS: Try to keep the next four strings at most 10 characters. */
@@ -1056,7 +973,7 @@ void shortcut_init(void)
 			N_("Next File"), WHENHELP(nextfile_gist), BLANKAFTER);
 #endif
 
-#if !defined(NANO_TINY) && !defined(ENABLE_JUSTIFY)
+#if !defined(ENABLE_JUSTIFY)
 	add_to_funcs(do_gotolinecolumn, MMAIN,
 			N_("Go To Line"), WHENHELP(gotoline_gist), BLANKAFTER);
 #endif
@@ -1072,7 +989,6 @@ void shortcut_init(void)
 	add_to_funcs(do_delete, MMAIN,
 			N_("Delete"), WHENHELP(delete_gist), BLANKAFTER);
 
-#ifndef NANO_TINY
 	add_to_funcs(chop_previous_word, MMAIN,
 			/* TRANSLATORS: The next two strings refer to deleting words. */
 			N_("Chop Left"), WHENHELP(chopwordleft_gist), TOGETHER);
@@ -1080,33 +996,22 @@ void shortcut_init(void)
 			N_("Chop Right"), WHENHELP(chopwordright_gist), TOGETHER);
 	add_to_funcs(cut_till_eof, MMAIN,
 			N_("Cut Till End"), WHENHELP(cuttilleof_gist), BLANKAFTER);
-#endif
 
 #ifdef ENABLE_JUSTIFY
 	add_to_funcs(do_full_justify, MMAIN,
 			N_("Full Justify"), WHENHELP(fulljustify_gist), TOGETHER);
 #endif
 
-#ifndef NANO_TINY
 	add_to_funcs(count_lines_words_and_characters, MMAIN,
 			N_("Word Count"), WHENHELP(wordcount_gist), TOGETHER);
-#else
-	add_to_funcs(copy_text, MMAIN,
-			N_("Copy"), WHENHELP(copy_gist), BLANKAFTER);
-#endif
 
 	add_to_funcs(do_verbatim_input, MMAIN,
 			N_("Verbatim"), WHENHELP(verbatim_gist), BLANKAFTER);
 
-#ifdef NANO_TINY
-	add_to_funcs(do_search_backward, MMAIN,
-			"Where Was", WHENHELP(wherewas_gist), BLANKAFTER);
-#else
 	add_to_funcs(do_indent, MMAIN,
 			N_("Indent"), WHENHELP(indent_gist), TOGETHER);
 	add_to_funcs(do_unindent, MMAIN,
 			N_("Unindent"), WHENHELP(unindent_gist), BLANKAFTER);
-#endif
 #ifdef ENABLE_COMMENT
 	add_to_funcs(do_comment, MMAIN,
 			N_("Comment Lines"), WHENHELP(comment_gist), TOGETHER);
@@ -1116,7 +1021,6 @@ void shortcut_init(void)
 			N_("Complete"), WHENHELP(completion_gist), BLANKAFTER);
 #endif
 
-#ifndef NANO_TINY
 	add_to_funcs(record_macro, MMAIN,
 			N_("Record"), WHENHELP(recordmacro_gist), TOGETHER);
 	add_to_funcs(run_macro, MMAIN,
@@ -1132,7 +1036,6 @@ void shortcut_init(void)
 			N_("Up to anchor"), WHENHELP(prevanchor_gist), TOGETHER);
 	add_to_funcs(to_next_anchor, MMAIN,
 			N_("Down to anchor"), WHENHELP(nextanchor_gist), BLANKAFTER);
-#endif
 
 #ifdef ENABLE_SPELLER
 	add_to_funcs(do_spell, MMAIN,
@@ -1146,7 +1049,6 @@ void shortcut_init(void)
 	add_to_funcs(do_formatter, MMAIN,
 			N_("Formatter"), WHENHELP(formatter_gist), BLANKAFTER);
 #endif
-#ifndef NANO_TINY
 	/* Although not allowed in restricted mode, keep execution rebindable. */
 	if (ISSET(RESTRICTED))
 		add_to_funcs(do_execute, MMAIN,
@@ -1154,18 +1056,15 @@ void shortcut_init(void)
 
 	add_to_funcs(do_suspend, MMAIN,
 			N_("Suspend"), WHENHELP(suspend_gist), TOGETHER);
-#endif
 
 #ifdef ENABLE_HELP
 	add_to_funcs(full_refresh, MMAIN,
 			N_("Refresh"), WHENHELP(refresh_gist), BLANKAFTER);
 #endif
-#ifndef NANO_TINY
 	add_to_funcs(do_center, MMAIN,
 			N_("Center"), WHENHELP(center_gist), TOGETHER);
 	add_to_funcs(do_cycle, MMAIN,
 			N_("Cycle"), WHENHELP(cycle_gist), BLANKAFTER);
-#endif
 
 	add_to_funcs(do_savefile, MMAIN,
 			N_("Save"), WHENHELP(savefile_gist), BLANKAFTER);
@@ -1176,10 +1075,8 @@ void shortcut_init(void)
 		add_to_funcs(flip_newbuffer, MINSERTFILE|MEXECUTE,
 				N_("New Buffer"), WHENHELP(newbuffer_gist), TOGETHER);
 #endif
-#ifndef NANO_TINY
 	add_to_funcs(flip_pipe, MEXECUTE,
 			N_("Pipe Text"), WHENHELP(pipe_gist), BLANKAFTER);
-#endif
 #ifdef ENABLE_SPELLER
 	add_to_funcs(do_spell, MEXECUTE,
 			/* TRANSLATORS: Try to keep the next four strings at most 10 characters. */
@@ -1198,7 +1095,6 @@ void shortcut_init(void)
 			N_("Formatter"), WHENHELP(formatter_gist), BLANKAFTER);
 #endif
 
-#ifndef NANO_TINY
 	add_to_funcs(dos_format, MWRITEFILE,
 			N_("DOS Format"), WHENHELP(dos_gist), TOGETHER);
 
@@ -1229,7 +1125,6 @@ void shortcut_init(void)
 
 	add_to_funcs(do_suspend, MEXECUTE,
 			N_("Suspend"), WHENHELP(suspend_gist), BLANKAFTER);
-#endif /* !NANO_TINY */
 
 	add_to_funcs(discard_buffer, MWRITEFILE,
 			N_("Discard buffer"), WHENHELP(discardbuffer_gist), BLANKAFTER);
@@ -1264,11 +1159,6 @@ void shortcut_init(void)
 	add_to_sclist(MMAIN, "^\\", 0, do_replace);
 	add_to_sclist(MMAIN, "M-R", 0, do_replace);
 	add_to_sclist(MMOST, "^K", 0, cut_text);
-#ifdef NANO_TINY
-	add_to_sclist(MMAIN, "M-6", 0, copy_text);
-	add_to_sclist(MMAIN, "M-^", 0, copy_text);
-	add_to_sclist(MMAIN, "^U", 0, paste_text);
-#else
 	add_to_sclist(MMOST, "M-6", 0, copy_text);
 	add_to_sclist(MMOST, "M-^", 0, copy_text);
 	add_to_sclist(MMOST, "^U", 0, paste_text);
@@ -1276,7 +1166,6 @@ void shortcut_init(void)
 	if (!ISSET(PRESERVE))
 		add_to_sclist(MEXECUTE, "^S", 0, do_spell);
 	add_to_sclist(MEXECUTE, "^T", 0, do_spell);
-#endif
 #endif
 #ifdef ENABLE_JUSTIFY
 	add_to_sclist(MMAIN, "^J", '\n', do_justify);
@@ -1303,14 +1192,6 @@ void shortcut_init(void)
 	add_to_sclist(MMAIN|MHELP, "M-F", 0, do_findnext);
 	add_to_sclist(MMAIN|MHELP, "M-W", 0, do_findnext);
 	add_to_sclist(MMAIN|MHELP, "M-Q", 0, do_findprevious);
-#ifdef NANO_TINY
-#ifdef ENABLE_LINENUMBERS
-	add_to_sclist(MMAIN, "M-N", 0, toggle_numbers);
-#else
-	add_to_sclist(MMAIN, "M-N", 0, to_next_word);
-#endif
-	add_to_sclist(MMAIN, "M-D", 0, to_prev_word);
-#else
 	add_to_sclist(MMAIN, "M-]", 0, do_find_bracket);
 	add_to_sclist(MMAIN, "M-A", 0, do_mark);
 	add_to_sclist(MMAIN, "^6", 0, do_mark);
@@ -1333,7 +1214,6 @@ void shortcut_init(void)
 	add_to_sclist(MMAIN, "M-PgDn", ALT_PAGEDOWN, to_next_anchor);
 	add_to_sclist(MMAIN, "M-\"", 0, put_or_lift_anchor);
 	add_to_sclist(MMAIN, "M-'", 0, to_next_anchor);
-#endif
 #ifdef ENABLE_WORDCOMPLETION
 	add_to_sclist(MMAIN, "^]", 0, complete_a_word);
 #endif
@@ -1348,7 +1228,7 @@ void shortcut_init(void)
 		add_to_sclist(MMOST|MHELP, "\xE2\x96\xb8", KEY_RIGHT, do_right);
 		add_to_sclist(MSOME, "^\xE2\x97\x82", CONTROL_LEFT, to_prev_word);
 		add_to_sclist(MSOME, "^\xE2\x96\xb8", CONTROL_RIGHT, to_next_word);
-#if defined(ENABLE_MULTIBUFFER) && !defined(NANO_TINY)
+#if defined(ENABLE_MULTIBUFFER)
 		if (!on_a_vt) {
 			add_to_sclist(MMAIN, "M-\xE2\x97\x82", ALT_LEFT, switch_to_prev_buffer);
 			add_to_sclist(MMAIN, "M-\xE2\x96\xb8", ALT_RIGHT, switch_to_next_buffer);
@@ -1361,7 +1241,7 @@ void shortcut_init(void)
 		add_to_sclist(MMOST|MHELP, "Right", KEY_RIGHT, do_right);
 		add_to_sclist(MSOME, "^Left", CONTROL_LEFT, to_prev_word);
 		add_to_sclist(MSOME, "^Right", CONTROL_RIGHT, to_next_word);
-#if defined(ENABLE_MULTIBUFFER) && !defined(NANO_TINY)
+#if defined(ENABLE_MULTIBUFFER)
 		if (!on_a_vt) {
 			add_to_sclist(MMAIN, "M-Left", ALT_LEFT, switch_to_prev_buffer);
 			add_to_sclist(MMAIN, "M-Right", ALT_RIGHT, switch_to_next_buffer);
@@ -1394,7 +1274,6 @@ void shortcut_init(void)
 	add_to_sclist(MMAIN, "M-)", 0, to_para_end);
 	add_to_sclist(MMAIN, "M-0", 0, to_para_end);
 #endif
-#ifndef NANO_TINY
 #ifdef ENABLE_UTF8
 	if (using_utf8) {
 		add_to_sclist(MMAIN|MHELP, "M-\xE2\x96\xb4", ALT_UP, do_scroll_up);
@@ -1405,42 +1284,30 @@ void shortcut_init(void)
 		add_to_sclist(MMAIN|MHELP, "M-Up", ALT_UP, do_scroll_up);
 		add_to_sclist(MMAIN|MHELP, "M-Down", ALT_DOWN, do_scroll_down);
 	}
-#endif
-#if !defined(NANO_TINY) || defined(ENABLE_HELP)
 	add_to_sclist(MMAIN|MHELP, "M--", 0, do_scroll_up);
 	add_to_sclist(MMAIN|MHELP, "M-_", 0, do_scroll_up);
 	add_to_sclist(MMAIN|MHELP, "M-+", 0, do_scroll_down);
 	add_to_sclist(MMAIN|MHELP, "M-=", 0, do_scroll_down);
-#endif
 #ifdef ENABLE_MULTIBUFFER
 	add_to_sclist(MMAIN, "M-,", 0, switch_to_prev_buffer);
 	add_to_sclist(MMAIN, "M-.", 0, switch_to_next_buffer);
 #endif
 	add_to_sclist(MMOST, "M-V", 0, do_verbatim_input);
-#ifndef NANO_TINY
 	add_to_sclist(MMAIN, "M-T", 0, cut_till_eof);
 	add_to_sclist(MEXECUTE, "^V", 0, cut_till_eof);
 	add_to_sclist(MEXECUTE, "^Z", 0, do_suspend);
 	add_to_sclist(MMAIN, "^Z", 0, suggest_ctrlT_ctrlZ);
 	add_to_sclist(MMAIN, "M-D", 0, count_lines_words_and_characters);
-#else
-	add_to_sclist(MMAIN, "M-H", 0, do_help);
-#endif
 #ifdef ENABLE_JUSTIFY
 	add_to_sclist(MMAIN, "M-J", 0, do_full_justify);
 	add_to_sclist(MEXECUTE, "^J", 0, do_full_justify);
 #endif
-#ifndef NANO_TINY
 	add_to_sclist(MMAIN, "M-<", 0, do_scroll_left);
 	add_to_sclist(MMAIN, "M->", 0, do_scroll_right);
 	add_to_sclist(MMAIN, "^L", 0, do_center);
 	add_to_sclist(MMAIN, "M-%", 0, do_cycle);
 	add_to_sclist((MMOST|MHELP|MYESNO)&~MMAIN, "^L", 0, full_refresh);
-#else
-	add_to_sclist(MMOST|MHELP|MYESNO, "^L", 0, full_refresh);
-#endif
 
-#ifndef NANO_TINY
 	/* Grouplet of four "Interface" toggles. */
 	add_toggle("M-Z", ZERO);
 	add_toggle("M-X", NO_HELP);
@@ -1464,7 +1331,6 @@ void shortcut_init(void)
 #ifdef ENABLE_MOUSE
 	add_toggle("M-M", USE_MOUSE);
 #endif
-#endif /* !NANO_TINY */
 
 	add_to_sclist(((MMOST & ~MMAIN) | MYESNO), "^C", 0, do_cancel);
 
@@ -1495,7 +1361,6 @@ void shortcut_init(void)
 	add_to_sclist(MGOTOLINE|MWHEREIS|MFINDINHELP, "^V", 0, to_last_line);
 	if (!ISSET(PRESERVE))
 		add_to_sclist(MWRITEFILE, "^Q", 0, discard_buffer);
-#ifndef NANO_TINY
 	add_to_sclist(MWRITEFILE, "M-D", 0, dos_format);
 	/* Only when not in restricted mode, allow making backups,
 	 * appending, prepending, and executing a command. */
@@ -1506,13 +1371,10 @@ void shortcut_init(void)
 		add_to_sclist(MINSERTFILE|MEXECUTE, "^X", 0, flip_execute);
 	}
 	add_to_sclist(MINSERTFILE, "M-N", 0, flip_convert);
-#endif
 #ifdef ENABLE_MULTIBUFFER
 	if (!ISSET(RESTRICTED) && !ISSET(VIEW_MODE)) {
 		add_to_sclist(MINSERTFILE|MEXECUTE, "M-F", 0, flip_newbuffer);
-#ifndef NANO_TINY
 		add_to_sclist(MEXECUTE, "M-\\", 0, flip_pipe);
-#endif
 	}
 #endif
 	add_to_sclist(MHELP, "^C", 0, do_exit);
@@ -1545,19 +1407,14 @@ void shortcut_init(void)
 #if defined(ENABLE_EXTRA) && defined(NCURSES_VERSION_PATCH)
 	add_to_sclist(MMAIN, "M-&", 0, show_curses_version);
 #endif
-#ifndef NANO_TINY
 	add_to_sclist((MMOST & ~MMAIN) | MYESNO, "", KEY_CANCEL, do_cancel);
 	add_to_sclist(MMAIN, "", KEY_CENTER, do_center);
 	add_to_sclist(MMAIN, "", KEY_SIC, do_insertfile);
 	add_to_sclist(MMAIN, "", START_OF_PASTE, suck_up_input_and_paste_it);
 	add_to_sclist(MMOST, "", START_OF_PASTE, do_nothing);
 	add_to_sclist(MMOST, "", END_OF_PASTE, do_nothing);
-#else
-	add_to_sclist(MMOST|MHELP|MYESNO, "", KEY_FRESH, full_refresh);
-#endif
 }
 
-#ifndef NANO_TINY
 /* Return the textual description that corresponds to the given flag. */
 const char *epithet_of_flag(int flag)
 {
@@ -1592,4 +1449,3 @@ const char *epithet_of_flag(int flag)
 			return "Ehm...";
 	}
 }
-#endif /* !NANO_TINY */

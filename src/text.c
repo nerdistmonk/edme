@@ -32,7 +32,6 @@
 #include <unistd.h>
 #include <sys/wait.h>
 
-#ifndef NANO_TINY
 /* Toggle the mark. */
 void do_mark(void)
 {
@@ -47,24 +46,20 @@ void do_mark(void)
 		refresh_needed = TRUE;
 	}
 }
-#endif
 
 /* Insert a tab.  Or, if --tabstospaces is in effect, insert the number
  * of spaces that a tab would normally take up at this position. */
 void do_tab(void)
 {
-#ifndef NANO_TINY
 	/* When <Tab> is pressed while a region is marked, indent the region. */
 	if (openfile->mark && openfile->mark != openfile->current)
 		do_indent();
 	else
-#endif
 #ifdef ENABLE_COLOR
 	if (openfile->syntax && openfile->syntax->tabstring)
 		inject(openfile->syntax->tabstring, strlen(openfile->syntax->tabstring));
 	else
 #endif
-#ifndef NANO_TINY
 	if (ISSET(TABS_TO_SPACES)) {
 		char *spaces = nmalloc(tabsize + 1);
 		size_t length = tabsize - (xplustabs() % tabsize);
@@ -76,11 +71,9 @@ void do_tab(void)
 
 		free(spaces);
 	} else
-#endif
 		inject((char *)"\t", 1);
 }
 
-#ifndef NANO_TINY
 /* Add an indent to the given line. */
 void indent_a_line(linestruct *line, char *indentation)
 {
@@ -295,7 +288,6 @@ void handle_indent_action(undostruct *u, bool undoing, bool add_indent)
 
 	refresh_needed = TRUE;
 }
-#endif /* !NANO_TINY */
 
 #ifdef ENABLE_COMMENT
 /* Test whether the given line can be uncommented, or add or remove a comment,
@@ -448,7 +440,6 @@ void handle_comment_action(undostruct *u, bool undoing, bool add_comment)
 }
 #endif /* ENABLE_COMMENT */
 
-#ifndef NANO_TINY
 #define redo_paste  undo_cut
 #define undo_paste  redo_cut
 
@@ -819,14 +810,12 @@ void do_redo(void)
 	} else if (!suppress_modification)
 		set_modified();
 }
-#endif /* !NANO_TINY */
 
 /* Break the current line at the cursor position. */
 void do_enter(void)
 {
 	linestruct *newnode = make_new_node(openfile->current);
 	size_t extra = 0;
-#ifndef NANO_TINY
 	linestruct *sampleline = openfile->current;
 	bool allblanks = FALSE;
 
@@ -839,12 +828,10 @@ void do_enter(void)
 		else if (extra == openfile->current_x)
 			allblanks = (indent_length(openfile->current->data) == extra);
 	}
-#endif /* NANO_TINY */
 
 	newnode->data = nmalloc(strlen(openfile->current->data + openfile->current_x) + extra + 1);
 	strcpy(&newnode->data[extra], openfile->current->data + openfile->current_x);
 
-#ifndef NANO_TINY
 	/* Adjust the mark if it is on the current line after the cursor. */
 	if (openfile->mark == openfile->current && openfile->mark_x > openfile->current_x) {
 		openfile->mark = newnode;
@@ -860,14 +847,11 @@ void do_enter(void)
 		if (allblanks && openfile->mark == openfile->current)
 			openfile->mark_x = 0;
 	}
-#endif
 
 	/* Make the current line end at the cursor position. */
 	openfile->current->data[openfile->current_x] = '\0';
 
-#ifndef NANO_TINY
 	add_undo(ENTER, NULL);
-#endif
 
 	/* Insert the newly created line after the current one and renumber. */
 	splice_node(openfile->current, newnode);
@@ -881,17 +865,14 @@ void do_enter(void)
 	openfile->totsize++;
 	set_modified();
 
-#ifndef NANO_TINY
 	if (ISSET(AUTOINDENT) && !allblanks)
 		openfile->totsize += extra;
 	update_undo(ENTER);
-#endif
 
 	refresh_needed = TRUE;
 	focusing = FALSE;
 }
 
-#ifndef NANO_TINY
 /* Discard undo items that are newer than the given one, or all if NULL. */
 void discard_until(const undostruct *thisitem)
 {
@@ -1174,7 +1155,6 @@ void update_undo(undo_type action)
 #endif
 	}
 }
-#endif /* !NANO_TINY */
 
 #if defined(ENABLE_HELP) || defined(ENABLED_WRAPORJUSTIFY)
 /* Find the last blank in the given piece of text such that the display width
@@ -1241,7 +1221,6 @@ ssize_t break_line(const char *textstart, ssize_t goal, bool snap_at_nl)
 }
 #endif /* ENABLE_HELP || ENABLED_WRAPORJUSTIFY */
 
-#if !defined(NANO_TINY) || defined(ENABLED_WRAPORJUSTIFY)
 /* Return the length of the indentation part of the given line.  The
  * "indentation" of a line is the leading consecutive whitespace. */
 size_t indent_length(const char *line)
@@ -1253,7 +1232,6 @@ size_t indent_length(const char *line)
 
 	return (line - start);
 }
-#endif
 
 #ifdef ENABLE_JUSTIFY
 /* Return the length of the quote part of the given line.  The "quote part"
@@ -1374,9 +1352,7 @@ void concat_paragraph(linestruct *line, size_t count)
 
 		line->data = nrealloc(line->data, line_len + next_line_len - next_lead_len + 1);
 		strcat(line->data, next_line->data + next_lead_len);
-#ifndef NANO_TINY
 		line->has_anchor |= next_line->has_anchor;
-#endif
 		unlink_node(next_line);
 		count--;
 	}
@@ -1549,7 +1525,6 @@ void justify_text(bool whole_buffer)
 		/* The old cutbuffer, so we can justify in the current cutbuffer. */
 	linestruct *jusline;
 		/* The line that we're justifying in the current cutbuffer. */
-#ifndef NANO_TINY
 	bool before_eol = FALSE;
 		/* Whether the end of a marked region is before the end of its line. */
 	char *primary_lead = NULL;
@@ -1647,7 +1622,6 @@ void justify_text(bool whole_buffer)
 		/* Remember whether the end of the region was before the end-of-line. */
 		before_eol = (endline->data[end_x] != '\0');
 	} else
-#endif /* NANO_TINY */
 	{
 		/* When justifying the entire buffer, start at the top.  Otherwise, when
 		 * in a paragraph but not at its beginning, move back to its first line. */
@@ -1661,9 +1635,7 @@ void justify_text(bool whole_buffer)
 		 * last line of the file, so put the cursor at the end of it. */
 		if (!find_paragraph(&openfile->current, &linecount)) {
 			openfile->current_x = strlen(openfile->filebot->data);
-#ifndef NANO_TINY
 			discard_until(openfile->undotop->next);
-#endif
 			refresh_needed = TRUE;
 			return;
 		} else
@@ -1690,13 +1662,10 @@ void justify_text(bool whole_buffer)
 			end_x = strlen(endline->data);
 	}
 
-#ifndef NANO_TINY
 	add_undo(CUT, NULL);
-#endif
 	/* Do the equivalent of a marked cut into an empty cutbuffer. */
 	cutbuffer = NULL;
 	extract_segment(startline, start_x, endline, end_x);
-#ifndef NANO_TINY
 	update_undo(CUT);
 
 	if (openfile->mark) {
@@ -1743,7 +1712,6 @@ void justify_text(bool whole_buffer)
 		/* Keep as much of the marked region onscreen as possible. */
 		focusing = FALSE;
 	} else
-#endif
 	{
 		/* Prepare to justify the text we just put in the cutbuffer. */
 		jusline = cutbuffer;
@@ -1762,16 +1730,13 @@ void justify_text(bool whole_buffer)
 		}
 	}
 
-#ifndef NANO_TINY
 	/* Wipe an anchor on the first paragraph if it was only inherited. */
 	if (whole_buffer && !openfile->mark && !cutbuffer->has_anchor)
 		openfile->current->has_anchor = FALSE;
 
 	add_undo(PASTE, NULL);
-#endif
 	/* Do the equivalent of a paste of the justified text. */
 	ingraft_buffer(cutbuffer);
-#ifndef NANO_TINY
 	update_undo(PASTE);
 
 	/* After justifying a backward-marked text, swap mark and cursor. */
@@ -1792,7 +1757,6 @@ void justify_text(bool whole_buffer)
 	if (openfile->mark)
 		statusline(REMARK, _("Justified selection"));
 	else
-#endif
 	if (whole_buffer)
 		statusline(REMARK, _("Justified file"));
 	else
@@ -1859,9 +1823,7 @@ bool replace_buffer(const char *filename, undo_type action, const char *operatio
 	if (descriptor < 0)
 		return FALSE;
 
-#ifndef NANO_TINY
 	add_undo(COUPLE_BEGIN, operation);
-#endif
 
 	/* When replacing the whole buffer, start cutting at the top. */
 	if (action == CUT_TO_EOF) {
@@ -1871,14 +1833,10 @@ bool replace_buffer(const char *filename, undo_type action, const char *operatio
 
 	cutbuffer = NULL;
 
-#ifndef NANO_TINY
 	/* Cut either the marked region or the whole buffer. */
 	add_undo(action, NULL);
 	do_snip(openfile->mark != NULL, openfile->mark == NULL, FALSE);
 	update_undo(action);
-#else
-	do_snip(FALSE, TRUE, FALSE);
-#endif
 
 	/* Discard what was cut. */
 	free_lines(cutbuffer);
@@ -1887,9 +1845,7 @@ bool replace_buffer(const char *filename, undo_type action, const char *operatio
 	/* Insert the spell-checked file into the cleared area. */
 	read_file(stream, descriptor, filename, TRUE);
 
-#ifndef NANO_TINY
 	add_undo(COUPLE_END, operation);
-#endif
 	return TRUE;
 }
 
@@ -1913,11 +1869,9 @@ void treat(char *tempfile_name, char *theprogram, bool spelling)
 	 * there is nothing to do; otherwise, store its time of modification. */
 	if (stat(tempfile_name, &fileinfo) == 0) {
 		if (fileinfo.st_size == 0) {
-#ifndef NANO_TINY
 			if (spelling && openfile->mark)
 				statusline(AHEM, _("Selection is empty"));
 			else
-#endif
 				statusline(AHEM, _("Buffer is empty"));
 			return;
 		}
@@ -1955,10 +1909,8 @@ void treat(char *tempfile_name, char *theprogram, bool spelling)
 	if (spelling) {
 		terminal_init();
 		doupdate();
-#ifndef NANO_TINY
 		if (the_window_resized)
 			regenerate_screen();
-#endif
 	} else
 		full_refresh();
 
@@ -1983,7 +1935,6 @@ void treat(char *tempfile_name, char *theprogram, bool spelling)
 		return;
 	}
 
-#ifndef NANO_TINY
 	/* Replace the marked text (or entire text) with the corrected text. */
 	if (spelling && openfile->mark) {
 		ssize_t was_mark_lineno = openfile->mark->lineno;
@@ -2001,7 +1952,6 @@ void treat(char *tempfile_name, char *theprogram, bool spelling)
 		/* Restore the mark. */
 		openfile->mark = line_from_number(was_mark_lineno);
 	} else
-#endif
 		replaced = replace_buffer(tempfile_name, CUT_TO_EOF,
 					/* TRANSLATORS: The next two go with Undid/Redid messages. */
 					spelling ? N_("spelling correction") : N_("formatting"));
@@ -2012,10 +1962,8 @@ void treat(char *tempfile_name, char *theprogram, bool spelling)
 		openfile->current_x = strlen(openfile->current->data);
 
 	if (replaced) {
-#ifndef NANO_TINY
 		openfile->filetop->has_anchor = FALSE;
 		update_undo(COUPLE_END);
-#endif
 	}
 
 	openfile->placewewant = was_pww;
@@ -2039,7 +1987,6 @@ bool fix_spello(const char *word)
 	size_t was_x = openfile->current_x;
 	bool proceed = FALSE;
 	int result;
-#ifndef NANO_TINY
 	bool right_side_up = (openfile->mark && mark_is_before_cursor());
 	linestruct *top, *bot;
 	size_t top_x, bot_x;
@@ -2056,7 +2003,6 @@ bool fix_spello(const char *word)
 			openfile->mark_x = bot_x;
 		}
 	} else
-#endif
 	/* Otherwise, start from the top of the file. */
 	{
 		openfile->current = openfile->filetop;
@@ -2076,10 +2022,8 @@ bool fix_spello(const char *word)
 		spotlighted = TRUE;
 		light_from_col = xplustabs();
 		light_to_col = light_from_col + breadth(word);
-#ifndef NANO_TINY
 		linestruct *saved_mark = openfile->mark;
 		openfile->mark = NULL;
-#endif
 		edit_refresh();
 
 		put_cursor_at_end_of_answer();
@@ -2091,9 +2035,7 @@ bool fix_spello(const char *word)
 
 		spotlighted = FALSE;
 
-#ifndef NANO_TINY
 		openfile->mark = saved_mark;
-#endif
 
 		/* If a replacement was given, go through all occurrences. */
 		if (proceed && strcmp(word, answer) != 0) {
@@ -2105,7 +2047,6 @@ bool fix_spello(const char *word)
 		}
 	}
 
-#ifndef NANO_TINY
 	if (openfile->mark) {
 		/* Restore the (compensated) end points of the marked region. */
 		if (right_side_up) {
@@ -2118,7 +2059,6 @@ bool fix_spello(const char *word)
 			openfile->current_x = top_x;
 		}
 	} else
-#endif
 	{
 		/* Restore the (compensated) cursor position. */
 		openfile->current = was_current;
@@ -2345,11 +2285,9 @@ void do_spell(void)
 
 	temp_name = safe_tempfile(&stream);
 
-#ifndef NANO_TINY
 	if (temp_name && openfile->mark)
 		okay = write_region_to_file(temp_name, stream, SPECIAL);
 	else
-#endif
 	if (temp_name)
 		okay = write_file(temp_name, stream, SPECIAL, NONOTES);
 
@@ -2416,9 +2354,7 @@ void do_linter(void)
 		return;
 	}
 
-#ifndef NANO_TINY
 	openfile->mark = NULL;
-#endif
 	edit_refresh();
 
 	if (openfile->modified) {
@@ -2685,10 +2621,8 @@ void do_linter(void)
 
 		kbinput = get_kbinput(footwin, VISIBLE);
 
-#ifndef NANO_TINY
 		if (kbinput == THE_WINDOW_RESIZED)
 			continue;
-#endif
 		function = func_from_key(kbinput);
 		lastone = curlint;
 
@@ -2758,9 +2692,7 @@ void do_formatter(void)
 		return;
 	}
 
-#ifndef NANO_TINY
 	openfile->mark = NULL;
-#endif
 
 	temp_name = safe_tempfile(&stream);
 
@@ -2777,7 +2709,6 @@ void do_formatter(void)
 }
 #endif /* ENABLE_FORMATTER */
 
-#ifndef NANO_TINY
 /* Our own version of "wc".  Note that the character count is in
  * multibyte characters instead of single-byte characters. */
 void count_lines_words_and_characters(void)
@@ -2835,7 +2766,6 @@ void count_lines_words_and_characters(void)
 						words, P_("word", "words", words),
 						chars, P_("character", "characters", chars));
 }
-#endif /* !NANO_TINY */
 
 /* Get verbatim input. */
 void do_verbatim_input(void)
@@ -2843,13 +2773,11 @@ void do_verbatim_input(void)
 	size_t count = 1;
 	char *bytes;
 
-#ifndef NANO_TINY
 	/* When barless and with cursor on bottom row, make room for the feedback. */
 	if (ISSET(ZERO) && openfile->cursor_row == editwinrows - 1 && LINES > 1) {
 		edit_scroll(FORWARD);
 		edit_refresh();
 	}
-#endif
 	/* TRANSLATORS: Shown when the next keystroke will be inserted verbatim. */
 	statusline(INFO, _("Verbatim Input"));
 	place_the_cursor();
@@ -2866,12 +2794,10 @@ void do_verbatim_input(void)
 		if (count < 999)
 			inject(bytes, count);
 
-#ifndef NANO_TINY
 		/* Ensure that the feedback will be overwritten, or clear it. */
 		if (ISSET(ZERO) && currmenu == MMAIN)
 			wredrawln(midwin, editwinrows - 1, 1);
 		else
-#endif
 			wipe_statusbar();
 	} else
 		/* TRANSLATORS: An invalid verbatim Unicode code was typed. */

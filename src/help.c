@@ -107,7 +107,6 @@ void help_init(void)
 				"are available in Write File mode:\n\n");
 		htx[1] = NULL;
 		htx[2] = NULL;
-#ifndef NANO_TINY
 	} else if (currmenu == MEXECUTE) {
 		htx[0] = N_("Execute Command Help Text\n\n "
 				"This mode allows you to insert the output of a "
@@ -120,7 +119,6 @@ void help_init(void)
 				"large piece of the buffer, or put the editor to sleep.\n\n");
 		htx[2] = N_(" The following function keys "
 				"are available at this prompt:\n\n");
-#endif
 #ifdef ENABLE_SPELLER
 	} else if (currmenu == MSPELL) {
 		htx[0] = N_("=== Spelling correction ===\n\n "
@@ -183,7 +181,6 @@ void help_init(void)
 		if (f->menus & currmenu)
 			textsize += strlen(_(f->phrase)) + 21;
 
-#ifndef NANO_TINY
 	/* If we're on the main list, we also count the toggle help text.
 	 * Each entry has "M-%c\t\t ", six chars which fill 17 cells, plus
 	 * two translated texts, plus a space, plus one or two '\n's. */
@@ -194,7 +191,6 @@ void help_init(void)
 			if (s->func == do_toggle)
 				textsize += strlen(_(epithet_of_flag(s->toggle))) + onoff_len + 9;
 	}
-#endif
 
 	/* Allocate memory for the help text. */
 	help_text = nmalloc(textsize + 1);
@@ -245,7 +241,6 @@ void help_init(void)
 			ptr += sprintf(ptr, "\n");
 	}
 
-#ifndef NANO_TINY
 	/* In the main help text, show the toggles in their original order. */
 	if (currmenu == MMAIN) {
 		for (int flag = ZERO; flag <= USE_MOUSE; flag++) {
@@ -260,7 +255,6 @@ void help_init(void)
 				}
 		}
 	}
-#endif
 }
 
 /* Hard-wrap the concatenated help text, and write it into a new buffer. */
@@ -346,9 +340,7 @@ void show_help(void)
 	int was_margin = margin;
 #endif
 	ssize_t was_tabsize = tabsize;
-#ifndef NANO_TINY
 	bool was_lighted = spotlighted;
-#endif
 #ifdef ENABLE_COLOR
 	char *was_syntax = syntaxstr;
 #endif
@@ -382,9 +374,7 @@ void show_help(void)
 	margin = 0;
 #endif
 	tabsize = 8;
-#ifndef NANO_TINY
 	spotlighted = FALSE;
-#endif
 #ifdef ENABLE_COLOR
 	syntaxstr = "nanohelp";
 #endif
@@ -422,9 +412,7 @@ void show_help(void)
 
 		didfind = 0;
 
-#ifndef NANO_TINY
 		spotlighted = FALSE;
-#endif
 		function = interpret(kbinput);
 
 		if (ISSET(SHOW_CURSOR) && (function == do_left || function == do_right ||
@@ -451,14 +439,12 @@ void show_help(void)
 			int dummy_row, dummy_col;
 			get_mouseinput(&dummy_row, &dummy_col);
 #endif
-#ifndef NANO_TINY
 		} else if (kbinput == START_OF_PASTE) {
 			while (get_kbinput(midwin, BLIND) != END_OF_PASTE)
 				;
 			statusline(AHEM, _("Paste is ignored"));
 		} else if (kbinput == THE_WINDOW_RESIZED) {
 			;  /* Nothing to do. */
-#endif
 		} else if (function == full_refresh) {
 			full_refresh();
 		} else if (function == do_exit) {
@@ -489,9 +475,7 @@ void show_help(void)
 	editwincols = COLS - margin - sidebar;
 #endif
 	tabsize = was_tabsize;
-#ifndef NANO_TINY
 	spotlighted = was_lighted;
-#endif
 #ifdef ENABLE_COLOR
 	syntaxstr = was_syntax;
 	have_palette = FALSE;

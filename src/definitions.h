@@ -202,13 +202,11 @@
 #define PLANTED_A_COMMAND  0x4EC
 #define NO_SUCH_FUNCTION   0x4EF
 
-#ifndef NANO_TINY
 /* A special keycode for Ctrl + the central key on the numeric keypad. */
 #define KEY_CENTER  0x4F0
 
 /* A special keycode for when we get a SIGWINCH (a window resize). */
 #define THE_WINDOW_RESIZED  0x4F7
-#endif
 
 /* A special keycode for when a key produces an unknown escape sequence. */
 #define FOREIGN_SEQUENCE  0x4FC
@@ -216,7 +214,6 @@
 /* A special keycode for plugging into the input stream after a suspension. */
 #define KEY_FRESH  0x4FE
 
-#ifndef NANO_TINY
 /* Some extra flags for the undo function. */
 #define WAS_BACKSPACE_AT_EOF  (1<<1)
 #define WAS_WHOLE_LINE        (1<<2)
@@ -224,7 +221,6 @@
 #define MARK_WAS_SET          (1<<4)
 #define CURSOR_WAS_AT_HEAD    (1<<5)
 #define HAD_ANCHOR_AT_START   (1<<6)
-#endif /* !NANO_TINY */
 
 /* Identifiers for the different menus. */
 #define MMAIN          (1<<0)
@@ -243,11 +239,7 @@
 /* This is an abbreviation for all menus except Help and YesNo. */
 #define MMOST  (MMAIN|MWHEREIS|MREPLACE|MREPLACEWITH|MGOTOLINE|MWRITEFILE|MINSERTFILE|\
                 MEXECUTE|MFINDINHELP|MSPELL|MLINTER)
-#ifndef NANO_TINY
 #define MSOME  MMOST
-#else
-#define MSOME  MMAIN
-#endif
 
 /* Enumeration types. */
 typedef enum {
@@ -449,13 +441,10 @@ typedef struct linestruct {
 	short *multidata;
 		/* Array of which multi-line regexes apply to this line. */
 #endif
-#ifndef NANO_TINY
 	bool has_anchor;
 		/* Whether the user has placed an anchor at this line. */
-#endif
 } linestruct;
 
-#ifndef NANO_TINY
 typedef struct groupstruct {
 	ssize_t top_line;
 		/* First line of group. */
@@ -493,7 +482,6 @@ typedef struct undostruct {
 	struct undostruct *next;
 		/* A pointer to the undo item of the preceding action. */
 } undostruct;
-#endif /* !NANO_TINY */
 
 #ifdef ENABLE_HISTORIES
 typedef struct positionstruct {
@@ -538,7 +526,6 @@ typedef struct openfilestruct {
 		/* The row in the edit window that the cursor is on. */
 	size_t totsize;
 		/* The file's total number of characters. */
-#ifndef NANO_TINY
 	linestruct *mark;
 		/* The line in the file where the mark is set; NULL if not set. */
 	size_t mark_x;
@@ -557,7 +544,6 @@ typedef struct openfilestruct {
 		/* The undo item at which the file was last saved. */
 	undo_type last_action;
 		/* The type of the last action the user performed. */
-#endif
 	bool modified;
 		/* Whether the file has been modified. */
 #ifdef ENABLE_COLOR
@@ -592,10 +578,8 @@ typedef struct keystruct {
 		/* The menus in which this keystroke is bound. */
 	void (*func)(void);
 		/* The function to which this keystroke is bound. */
-#ifndef NANO_TINY
 	int toggle;
 		/* If a toggle, what we're toggling. */
-#endif
 #ifdef ENABLE_NANORC
 	char *expansion;
 		/* The string of keycodes to which this shortcut is expanded. */
