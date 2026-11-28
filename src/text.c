@@ -1883,13 +1883,18 @@ void treat(char *tempfile_name, char *theprogram, bool spelling)
 	/* The spell checker needs the screen, so exit from curses mode. */
 	if (spelling)
 		endwin();
-	else
+	else {
 		statusbar(_("Invoking formatter..."));
+		enable_kb_interrupt();
+	}
 
 	construct_argument_list(&arguments, theprogram, tempfile_name);
 
-	/* Fork a child process and run the given program in it. */
+	/* Fork a child process and run the given program in it.  Restore the
+	 * default SIGINT and SIGQUIT, which edme ignores, so that ^C stops it. */
 	if ((thepid = fork()) == 0) {
+		signal(SIGINT, SIG_DFL);
+		signal(SIGQUIT, SIG_DFL);
 		execvp(arguments[0], arguments);
 
 		/* Terminate the child if the program is not found. */
@@ -1904,6 +1909,9 @@ void treat(char *tempfile_name, char *theprogram, bool spelling)
 
 	errornumber = errno;
 
+	if (!spelling)
+		disable_kb_interrupt();
+
 	/* After spell checking, restore terminal state and reenter curses mode;
 	 * after formatting, make sure that any formatter output is wiped. */
 	if (spelling) {
@@ -1916,6 +1924,10 @@ void treat(char *tempfile_name, char *theprogram, bool spelling)
 
 	if (thepid < 0) {
 		statusline(ALERT, _("Could not fork: %s"), strerror(errornumber));
+		free(arguments[0]);
+		return;
+	} else if (WIFSIGNALED(program_status) && WTERMSIG(program_status) == SIGINT) {
+		statusline(ALERT, _("Cancelled"));
 		free(arguments[0]);
 		return;
 	} else if (!WIFEXITED(program_status) || WEXITSTATUS(program_status) > 2) {
@@ -2113,6 +2125,11 @@ void spell_check(const char *tempfile_name)
 		close(spell_fd[0]);
 		close(spell_fd[1]);
 
+		/* Edme ignores ^C and ^\ by default, and the speller would inherit
+		 * that, so restore the defaults for it to let ^C cancel the check. */
+		signal(SIGINT, SIG_DFL);
+		signal(SIGQUIT, SIG_DFL);
+
 		/* Try to run 'hunspell'; if that fails, fall back to 'spell'. */
 		execlp("hunspell", "hunspell", "-l", NULL);
 		execlp("spell", "spell", NULL);
@@ -2138,6 +2155,9 @@ void spell_check(const char *tempfile_name)
 		close(sort_fd[0]);
 		close(sort_fd[1]);
 
+		signal(SIGINT, SIG_DFL);
+		signal(SIGQUIT, SIG_DFL);
+
 		/* Now run the sort program.  Use -f to mix upper and lower case. */
 		execlp("sort", "sort", "-f", NULL);
 
@@ -2158,6 +2178,9 @@ void spell_check(const char *tempfile_name)
 		close(sort_fd[0]);
 		close(uniq_fd[0]);
 		close(uniq_fd[1]);
+
+		signal(SIGINT, SIG_DFL);
+		signal(SIGQUIT, SIG_DFL);
 
 		execlp("uniq", "uniq", NULL);
 
@@ -2257,7 +2280,12 @@ void spell_check(const char *tempfile_name)
 	waitpid(pid_sort, &sort_status, 0);
 	waitpid(pid_uniq, &uniq_status, 0);
 
-	if (!WIFEXITED(uniq_status) || WEXITSTATUS(uniq_status))
+	/* A ^C signals the whole pipeline, so report it as a cancellation. */
+	if ((WIFSIGNALED(spell_status) && WTERMSIG(spell_status) == SIGINT) ||
+			(WIFSIGNALED(sort_status) && WTERMSIG(sort_status) == SIGINT) ||
+			(WIFSIGNALED(uniq_status) && WTERMSIG(uniq_status) == SIGINT))
+		statusline(ALERT, _("Cancelled"));
+	else if (!WIFEXITED(uniq_status) || WEXITSTATUS(uniq_status))
 		statusline(ALERT, _("Error invoking '%s'"), "uniq");
 	else if (!WIFEXITED(sort_status) || WEXITSTATUS(sort_status))
 		statusline(ALERT, _("Error invoking '%s'"), "sort");
