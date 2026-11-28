@@ -411,14 +411,20 @@ void load_positions_register(void)
 	/* Read and parse each line, and store the extracted data. */
 	while (count++ < 200 && (length = getline(&phrase, &dummy, registry)) > 1) {
 		stanza = strchr(phrase, '/');
-		length -= (stanza ? stanza - phrase : 0);
+		if (stanza == NULL)
+			continue;
+		length -= stanza - phrase;
+
+		/* Skip lines too short to hold a column and a line number. */
+		if (length < 3)
+			continue;
 
 		/* Decode NULs as embedded newlines. */
 		recode_NUL_to_LF(stanza, length);
 
 		/* Find the spaces before column number and line number. */
 		columnptr = revstrstr(stanza, " ", stanza + length - 3);
-		if (columnptr == NULL)
+		if (columnptr == NULL || columnptr - stanza < 2)
 			continue;
 		lineptr = revstrstr(stanza, " ", columnptr - 2);
 		if (lineptr == NULL)
