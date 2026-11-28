@@ -909,7 +909,7 @@ void execute_command(const char *command)
 	struct sigaction oldaction, newaction = {{0}};
 		/* Original and temporary handlers for SIGINT. */
 	ssize_t was_lineno = (openfile->mark ? 0 : openfile->current->lineno);
-	int command_status = 0, sender_status = 0;
+	int command_status, sender_status;
 	bool capture_output = TRUE;
 	FILE *stream;
 
@@ -1049,17 +1049,14 @@ void execute_command(const char *command)
 		add_undo(COUPLE_END, N_("filtering"));
 	}
 
-	/* Wait for the external command (and possibly data sender) to terminate,
-	 * retrying when ^C interrupts the wait. Then clear their PIDs, so that
-	 * a later ^C cannot signal a reused PID. */
+	/* Wait for the external command (and possibly data sender) to terminate.
+	 * Then clear their PIDs, so that a later ^C cannot signal a reused PID. */
 	bool sender_started = should_pipe && pid_of_sender > 0;
 
-	while (waitpid(pid_of_command, &command_status, 0) == -1 && errno == EINTR)
-		;
+	waitpid(pid_of_command, &command_status, 0);
 	pid_of_command = -1;
 	if (sender_started) {
-		while (waitpid(pid_of_sender, &sender_status, 0) == -1 && errno == EINTR)
-			;
+		waitpid(pid_of_sender, &sender_status, 0);
 		pid_of_sender = -1;
 	}
 
