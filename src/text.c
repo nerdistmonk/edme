@@ -1892,7 +1892,7 @@ void treat(char *tempfile_name, char *theprogram, bool spelling)
 	construct_argument_list(&arguments, theprogram, tempfile_name);
 
 	/* Block SIGTSTP across the fork, so that a ^Z arriving now stays
-	 * pending until the child ignores it and the formatter's PID is known. */
+	 * pending until the child ignores it and its PID is known. */
 	sigemptyset(&tstp_set);
 	sigaddset(&tstp_set, SIGTSTP);
 	sigprocmask(SIG_BLOCK, &tstp_set, &old_set);
@@ -1902,9 +1902,8 @@ void treat(char *tempfile_name, char *theprogram, bool spelling)
 	if ((thepid = fork()) == 0) {
 		signal(SIGINT, SIG_DFL);
 		signal(SIGQUIT, SIG_DFL);
-		/* A formatter ignores ^Z, because edme cancels it instead. */
-		if (!spelling)
-			signal(SIGTSTP, SIG_IGN);
+		/* The child ignores ^Z, because edme cancels it instead. */
+		signal(SIGTSTP, SIG_IGN);
 		sigprocmask(SIG_SETMASK, &old_set, NULL);
 
 		execvp(arguments[0], arguments);
@@ -1913,7 +1912,7 @@ void treat(char *tempfile_name, char *theprogram, bool spelling)
 		exit(9);
 	}
 
-	if (!spelling && thepid > 0)
+	if (thepid > 0)
 		formatter_pid = thepid;
 	sigprocmask(SIG_SETMASK, &old_set, NULL);
 
@@ -1921,14 +1920,10 @@ void treat(char *tempfile_name, char *theprogram, bool spelling)
 		/* Block SIGWINCHes while waiting for the forked program to end,
 		 * so nano doesn't get pushed past the wait(). */
 		block_sigwinch(TRUE);
-		if (spelling)
-			wait(&program_status);
-		else {
-			/* Cancelling a formatter interrupts this wait, so retry it. */
-			while (waitpid(thepid, &program_status, 0) == -1 &&
+		/* Cancelling with ^Z interrupts this wait, so retry it. */
+		while (waitpid(thepid, &program_status, 0) == -1 &&
 								errno == EINTR)
-				;
-		}
+			;
 		block_sigwinch(FALSE);
 	}
 
@@ -2122,7 +2117,8 @@ void spell_check(const char *tempfile_name)
 	int errornumber;
 	int spell_fd[2], sort_fd[2], uniq_fd[2], tempfile_fd = -1;
 	pid_t pid_spell, pid_sort, pid_uniq;
-	int spell_status, sort_status, uniq_status;
+	int spell_status, sort_status, uniq_status, cancelled;
+	sigset_t tstp_set, old_set;
 	unsigned stash[sizeof(flags) / sizeof(flags[0])];
 
 	/* Create all three pipes up front. */
@@ -2132,6 +2128,12 @@ void spell_check(const char *tempfile_name)
 	}
 
 	statusbar(_("Invoking spell checker..."));
+
+	/* Block SIGTSTP across the forks, so that a ^Z arriving now stays
+	 * pending until the children ignore it and the speller's PID is known. */
+	sigemptyset(&tstp_set);
+	sigaddset(&tstp_set, SIGTSTP);
+	sigprocmask(SIG_BLOCK, &tstp_set, &old_set);
 
 	/* Fork a process to run spell in. */
 	if ((pid_spell = fork()) == 0) {
@@ -2155,6 +2157,8 @@ void spell_check(const char *tempfile_name)
 		 * that, so restore the defaults for it to let ^C cancel the check. */
 		signal(SIGINT, SIG_DFL);
 		signal(SIGQUIT, SIG_DFL);
+		signal(SIGTSTP, SIG_IGN);
+		sigprocmask(SIG_SETMASK, &old_set, NULL);
 
 		/* Try to run 'hunspell'; if that fails, fall back to 'spell'. */
 		execlp("hunspell", "hunspell", "-l", NULL);
@@ -2183,6 +2187,8 @@ void spell_check(const char *tempfile_name)
 
 		signal(SIGINT, SIG_DFL);
 		signal(SIGQUIT, SIG_DFL);
+		signal(SIGTSTP, SIG_IGN);
+		sigprocmask(SIG_SETMASK, &old_set, NULL);
 
 		/* Now run the sort program.  Use -f to mix upper and lower case. */
 		execlp("sort", "sort", "-f", NULL);
@@ -2207,6 +2213,8 @@ void spell_check(const char *tempfile_name)
 
 		signal(SIGINT, SIG_DFL);
 		signal(SIGQUIT, SIG_DFL);
+		signal(SIGTSTP, SIG_IGN);
+		sigprocmask(SIG_SETMASK, &old_set, NULL);
 
 		execlp("uniq", "uniq", NULL);
 
@@ -2218,6 +2226,7 @@ void spell_check(const char *tempfile_name)
 
 	/* When some child process was not forked successfully... */
 	if (pid_spell < 0 || pid_sort < 0 || pid_uniq < 0) {
+		sigprocmask(SIG_SETMASK, &old_set, NULL);
 		statusline(ALERT, _("Could not fork: %s"), strerror(errno));
 		close(uniq_fd[0]);
 		return;
@@ -2227,10 +2236,15 @@ void spell_check(const char *tempfile_name)
 	pipesize = fpathconf(uniq_fd[0], _PC_PIPE_BUF);
 
 	if (pipesize < 1) {
+		sigprocmask(SIG_SETMASK, &old_set, NULL);
 		statusline(ALERT, _("Could not get size of pipe buffer"));
 		close(uniq_fd[0]);
 		return;
 	}
+
+	/* From here on, a ^Z interrupts the speller, which cancels the check. */
+	formatter_pid = pid_spell;
+	sigprocmask(SIG_SETMASK, &old_set, NULL);
 
 	/* Leave curses mode so that error messages go to the original screen. */
 	endwin();
@@ -2243,7 +2257,15 @@ void spell_check(const char *tempfile_name)
 	misspellings = nmalloc(buffersize);
 	pointer = misspellings;
 
-	while ((bytesread = read(uniq_fd[0], pointer, pipesize)) > 0) {
+	for (;;) {
+		bytesread = read(uniq_fd[0], pointer, pipesize);
+
+		/* A ^Z interrupts the read, so retry it. */
+		if (bytesread < 0 && errno == EINTR)
+			continue;
+		if (bytesread <= 0)
+			break;
+
 		totalread += bytesread;
 		buffersize += pipesize;
 		misspellings = nrealloc(misspellings, buffersize);
@@ -2253,6 +2275,22 @@ void spell_check(const char *tempfile_name)
 	errornumber = errno;
 	close(uniq_fd[0]);
 	*pointer = '\0';
+	formatter_pid = 0;
+
+	/* The pipe has reached EOF, so all three children have exited.  Reap
+	 * them now, so that a ^Z from here on suspends edme as usual. */
+	while (waitpid(pid_spell, &spell_status, 0) == -1 && errno == EINTR)
+		;
+	while (waitpid(pid_sort, &sort_status, 0) == -1 && errno == EINTR)
+		;
+	while (waitpid(pid_uniq, &uniq_status, 0) == -1 && errno == EINTR)
+		;
+
+	/* A ^C signals the whole pipeline, and a ^Z stops only the speller;
+	 * either way the results are incomplete. */
+	cancelled = (WIFSIGNALED(spell_status) && WTERMSIG(spell_status) == SIGINT)
+			|| (WIFSIGNALED(sort_status) && WTERMSIG(sort_status) == SIGINT)
+			|| (WIFSIGNALED(uniq_status) && WTERMSIG(uniq_status) == SIGINT);
 
 	block_sigwinch(FALSE);
 
@@ -2260,8 +2298,9 @@ void spell_check(const char *tempfile_name)
 	terminal_init();
 	doupdate();
 
-	/* When reading from the pipe went wrong, skip the spell fixes. */
-	if (bytesread < 0)
+	/* When reading from the pipe went wrong or the check was cancelled,
+	 * skip the spell fixes. */
+	if (bytesread < 0 || cancelled)
 		goto finale;
 
 	/* Save the settings of the global flags. */
@@ -2301,15 +2340,8 @@ void spell_check(const char *tempfile_name)
 	free(misspellings);
 	refresh_needed = TRUE;
 
-	/* Process the end of the three processes. */
-	waitpid(pid_spell, &spell_status, 0);
-	waitpid(pid_sort, &sort_status, 0);
-	waitpid(pid_uniq, &uniq_status, 0);
-
-	/* A ^C signals the whole pipeline, so report it as a cancellation. */
-	if ((WIFSIGNALED(spell_status) && WTERMSIG(spell_status) == SIGINT) ||
-			(WIFSIGNALED(sort_status) && WTERMSIG(sort_status) == SIGINT) ||
-			(WIFSIGNALED(uniq_status) && WTERMSIG(uniq_status) == SIGINT))
+	/* A ^C or ^Z cancels the check. */
+	if (cancelled)
 		statusline(ALERT, _("Cancelled"));
 	else if (!WIFEXITED(uniq_status) || WEXITSTATUS(uniq_status))
 		statusline(ALERT, _("Error invoking '%s'"), "uniq");

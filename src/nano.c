@@ -798,7 +798,7 @@ void handle_crash(int signal)
 /* Handler for SIGTSTP (suspend). */
 void suspend_nano(int signal)
 {
-	/* While a formatter runs, ^Z cancels it instead of suspending edme. */
+	/* While a formatter or spell check runs, ^Z cancels it instead of suspending edme. */
 	if (formatter_pid > 0) {
 		kill(formatter_pid, SIGINT);
 		return;
