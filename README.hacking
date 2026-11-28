@@ -1,20 +1,20 @@
-INSTRUCTIONS FOR COMPILING AND INSTALLING NANO FROM GIT
+INSTRUCTIONS FOR COMPILING AND INSTALLING EDME FROM GIT
 =======================================================
 
-The latest changes and fixes for GNU nano are available via git, but
+The latest changes and fixes for edme are available via git, but
 building this needs a bit more care than the official tarballs.
 
 
 Prerequisites
 -------------
 
-To successfully compile GNU nano from git, you'll need the following:
+To successfully compile edme from git, you'll need the following:
 
     cmake       (version >= 3.18)
     gcc         (version >= 5.0)
     git         (version >= 2.7.4)
     make        (any version)
-    texinfo     (optional: provides makeinfo, needed for nano.info)
+    texinfo     (optional: provides makeinfo, needed for edme.info)
 
 You will also need to have the header files for ncurses installed,
 from libncurses-dev on Debian, ncurses-devel on Fedora, or similar.
@@ -28,35 +28,35 @@ software center.
 Clone the source
 ----------------
 
-To obtain the current nano development branch (called 'master'), use the
+To obtain the current edme development branch (called 'master'), use the
 following command.  It will create in your current working directory a
-subdirectory called 'nano' containing a copy of all of the files:
+subdirectory called 'edme' containing a copy of all of the files:
 
-    $ git clone git://git.git.savannah.gnu.org/nano.git
+    $ git clone https://github.com/nerdistmonk/edme.git
 
 
 Configure your build
 --------------------
 
-Once you have the sources in the "nano" directory, configure the build.
+Once you have the sources in the "edme" directory, configure the build.
 The build files go in a separate 'build' directory, so the source tree
 stays untouched:
 
-    $ cd nano
+    $ cd edme
     $ cmake -S . -B build [-DOPTION=VALUE ...]
 
 The optional features (ENABLE_EXTRA, ENABLE_HISTORIES, ENABLE_LINTER,
-ENABLE_DEBUG, and ALTRCNAME) are described in doc/nano.texi under
+ENABLE_DEBUG, and ALTRCNAME) are described in doc/edme.texi under
 "Building and its options".
 
-Use -DCMAKE_INSTALL_SYSCONFDIR=/etc when you want your self-compiled nano
-to read /etc/nanorc instead of /usr/local/etc/nanorc.
+edme reads no files from /etc or /usr/share: the default settings and
+syntax files are compiled in, and ~/.edmerc is the only config file.
 
 
 Build and install
 -----------------
 
-From the nano source directory, build the code with:
+From the edme source directory, build the code with:
 
     $ cmake --build build
 
@@ -64,9 +64,8 @@ Then, once it's done compiling, run:
 
     $ sudo cmake --install build
 
-which should copy various files (i.e. the nano executable, the info and
-man pages, and syntax highlighting pattern files) to their appropriate
-directories.
+which should copy various files (i.e. the edme executable, the info and
+man pages) to their appropriate directories.
 
 If you're installing into the default install directory (/usr/local),
 you'll need to run that install command with root privileges.
@@ -76,7 +75,7 @@ Problems?
 ---------
 
 Please submit any bugs you find in the code in git via the bug tracker
-on Savannah (https://savannah.gnu.org/bugs/?group=nano).
+on GitHub (https://github.com/nerdistmonk/edme/issues).
 
 
 Contributing something
@@ -99,18 +98,18 @@ the license that covers nano.  Then create a patch (or patches):
 
     $ git format-patch master
 
-Send that patch (or patches) to <nano-devel@gnu.org>, as an attachment
-or with git send-email.
+Open a pull request with that patch (or patches) at
+https://github.com/nerdistmonk/edme.
 
-To keep most lines of nano's source code within a width of 80 characters,
-a tab size of four should be used.  So in your nanorc file you may want
+To keep most lines of edme's source code within a width of 80 characters,
+a tab size of four should be used.  So in your ~/.edmerc file you may want
 to include 'set tabsize 4', or you could use -T4 on the command line.
 To make git display things as intended, you can do:
 
     $ git config --local core.pager "less -x1,5"
 
-To see all types that are used in nano's source code colorized as types,
-you can add these lines to your ~/.nanorc:
+To see all types that are used in edme's source code colorized as types,
+you can add these lines to your ~/.edmerc:
 
     extendsyntax c color green "\<struct (dirent|option|passwd)\>"
     extendsyntax c color green "\<struct (sigaction|stat|termios)\>"

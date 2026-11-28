@@ -206,7 +206,7 @@ bool have_statedir(void)
 	get_homedir();
 
 	if (homedir) {
-		statedir = concatenate(homedir, "/.nano/");
+		statedir = concatenate(homedir, "/.edme/");
 
 		if (stat(statedir, &dirinfo) == 0 && S_ISDIR(dirinfo.st_mode)) {
 			registername = concatenate(statedir, POSITION_HISTORY);
@@ -221,9 +221,9 @@ bool have_statedir(void)
 		return FALSE;
 
 	if (xdgdatadir)
-		statedir = concatenate(xdgdatadir, "/nano/");
+		statedir = concatenate(xdgdatadir, "/edme/");
 	else
-		statedir = concatenate(homedir, "/.local/share/nano/");
+		statedir = concatenate(homedir, "/.local/share/edme/");
 
 	if (stat(statedir, &dirinfo) < 0) {
 		if (xdgdatadir == NULL) {
@@ -243,7 +243,7 @@ bool have_statedir(void)
 		}
 	} else if (!S_ISDIR(dirinfo.st_mode)) {
 		jot_error(N_("Path %s is not a directory and needs to be.\n"
-								"Nano will be unable to load or save "
+								"Edme will be unable to load or save "
 								"search history or cursor positions.\n"),
 								statedir);
 		return FALSE;

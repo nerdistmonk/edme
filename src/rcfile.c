@@ -25,6 +25,8 @@
 
 #ifdef ENABLE_NANORC
 
+#include "builtin.h"
+
 #include <ctype.h>
 #include <errno.h>
 #include <glob.h>
@@ -32,10 +34,7 @@
 #include <unistd.h>
 
 #ifndef RCFILE_NAME
-#define HOME_RC_NAME  ".nanorc"
-#define RCFILE_NAME  "nanorc"
-#else
-#define HOME_RC_NAME  RCFILE_NAME
+#define RCFILE_NAME  ".edmerc"
 #endif
 
 /* Array of option names, ordered alphabetically for binary search. */
@@ -871,6 +870,16 @@ bool is_good_file(char *file)
 }
 
 #ifdef ENABLE_COLOR
+/* Return the built-in syntax file with the given name, or NULL. */
+static const struct builtin_file *find_builtin_syntax(const char *name)
+{
+	for (size_t i = 0; i < builtin_syntax_count; i++)
+		if (strcmp(builtin_syntaxes[i].name, name) == 0)
+			return &builtin_syntaxes[i];
+
+	return NULL;
+}
+
 /* Partially parse the syntaxes in the given file, or (when syntax
  * is not NULL) fully parse one specific syntax from the file. */
 void parse_one_include(char *file, syntaxtype *syntax)
@@ -879,12 +888,17 @@ void parse_one_include(char *file, syntaxtype *syntax)
 	size_t was_lineno = lineno;
 	augmentstruct *extra;
 	FILE *rcstream;
+	const struct builtin_file *builtin = find_builtin_syntax(file);
 
-	/* Don't open directories, character files, or block files. */
-	if (access(file, R_OK) == 0 && !is_good_file(file))
-		return;
+	if (builtin != NULL)
+		rcstream = fmemopen(builtin->data, builtin->size, "rb");
+	else {
+		/* Don't open directories, character files, or block files. */
+		if (access(file, R_OK) == 0 && !is_good_file(file))
+			return;
 
-	rcstream = fopen(file, "rb");
+		rcstream = fopen(file, "rb");
+	}
 
 	if (rcstream == NULL) {
 		jot_error(N_("Error reading %s: %s"), file, strerror(errno));
@@ -1338,8 +1352,8 @@ static void check_vitals_mapped(void)
 				if (first_sc_for(inmenus[v], f->func) == NULL) {
 					jot_error(N_("No key is bound to function '%s' in menu '%s'. "
 								" Exiting.\n"), f->tag, menu_to_name(inmenus[v]));
-					die(_("If needed, use nano with the -I option "
-								"to adjust your nanorc settings.\n"));
+					die(_("If needed, use edme with the -I option "
+								"to adjust your edmerc settings.\n"));
 				} else
 					break;
 			}
@@ -1675,10 +1689,28 @@ bool have_nanorc(const char *path, const char *name)
 	return is_good_file(nanorc);
 }
 
-/* Process the nanorc file that was specified on the command line (if any),
- * and otherwise the system-wide rcfile followed by the user's rcfile. */
+/* Process the built-in defaults and syntaxes, then the nanorc file that
+ * was specified on the command line (if any), and otherwise the user's
+ * rcfile in the home directory. */
 void do_rcfiles(void)
 {
+	FILE *rcstream;
+
+	nanorc = copy_of(builtin_defaults.name);
+	rcstream = fmemopen(builtin_defaults.data, builtin_defaults.size, "rb");
+	if (rcstream == NULL)
+		jot_error(N_("Error reading %s: %s"), nanorc, strerror(errno));
+	else
+		parse_rcfile(rcstream, FALSE, TRUE);
+
+#ifdef ENABLE_COLOR
+	for (size_t i = 0; i < builtin_syntax_count; i++)
+		parse_one_include(builtin_syntaxes[i].name, NULL);
+#endif
+
+	free(nanorc);
+	nanorc = NULL;
+
 	if (custom_nanorc) {
 		nanorc = get_full_path(custom_nanorc);
 		if (nanorc == NULL || access(nanorc, F_OK) < 0)
@@ -1686,21 +1718,11 @@ void do_rcfiles(void)
 		if (is_good_file(nanorc))
 			parse_one_nanorc();
 	} else {
-		const char *xdgconfdir;
-
-		if (have_nanorc(SYSCONFDIR, "/nanorc"))
-			parse_one_nanorc();
-
 		get_homedir();
-		xdgconfdir = getenv("XDG_CONFIG_HOME");
 
-		/* Now try to find a nanorc file in the user's home directory or in the
-		 * XDG configuration directories, and process the first one found. */
-		if (have_nanorc(homedir, "/" HOME_RC_NAME) ||
-					have_nanorc(xdgconfdir, "/nano/" RCFILE_NAME) ||
-					have_nanorc(homedir, "/.config/nano/" RCFILE_NAME))
+		if (have_nanorc(homedir, "/" RCFILE_NAME))
 			parse_one_nanorc();
-		else if (homedir == NULL && xdgconfdir == NULL)
+		else if (homedir == NULL)
 			jot_error(N_("I can't find my home directory!  Wah!"));
 	}
 

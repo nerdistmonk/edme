@@ -16,32 +16,30 @@
 .\"   Documentation License along with this program.  If not, see
 .\"   <https://www.gnu.org/licenses/>.
 .\"
-.TH NANORC 5 "October 2026" "GNU nano 9.3"
+.TH EDMERC 5 "October 2026" "edme 9.3"
 
 .SH NAME
-nanorc \- GNU nano's configuration file
+edmerc \- edme's configuration file
 
 .SH DESCRIPTION
-The \fInanorc\fR files contain the default settings for \fBnano\fR,
-a small and friendly text editor.  During startup, if \fB\-\-\%rcfile\fR
-is not given, \fBnano\fR reads two files: first the system-wide settings,
-from \fI/etc/\:nanorc\fR (the exact path might be different on your system),
-and then the user-specific settings, either from \fI\[ti]/.nanorc\fR or from
-\fI\%$XDG_CONFIG_HOME/\:nano/\:nanorc\fR or from \fI\[ti]\%/.config/\:nano/\:nanorc\fR,
-whichever is encountered first.  If \fB\-\-\%rcfile\fR is given,
-\fBnano\fR reads just the specified settings file.
+The \fIedmerc\fR file contains the settings for \fBedme\fR,
+a small and friendly text editor.  The default settings and all syntax
+definitions are built into the program.  During startup, if \fB\-\-\%rcfile\fR
+is not given, \fBedme\fR reads the user-specific settings from \fI\[ti]/.edmerc\fR,
+if that file exists, after the built-in defaults.  If \fB\-\-\%rcfile\fR is given,
+\fBedme\fR reads just the specified settings file, again after the built-in defaults.
 
 .SH NOTICES
 Since version 9.0, all lines are scrolled horizontally together
 (when the cursor approaches the edge), by just the amount needed,
 instead of scrolling only the current line by a large step.
 If you prefer the old behavior, you can use \fB\-\-\%solo\fR on the
-command line or \fBset \%solosidescroll\fR in your \fInanorc\fR.
+command line or \fBset \%solosidescroll\fR in your \fIedmerc\fR.
 .sp
 Also since version 9.0, keystrokes \fBM\-<\fR and \fBM\->\fR have
 been reassigned to the \fB\%scrollleft\fR and \fB\%scrollright\fR functions.
 If you want those keystrokes to do what they did before version 9.0,
-add these two lines at the end of your \fInanorc\fR file:
+add these two lines at the end of your \fIedmerc\fR file:
 .sp
 .RS 4
 .B bind M\-< prevbuf main
@@ -53,7 +51,7 @@ Since version 8.0, to be newcomer friendly, \fB^F\fR starts a forward search,
 \fB^B\fR starts a backward search, \fBM\-F\fR searches the next occurrence
 forward, and \fBM\-B\fR searches the next occurrence backward.  If you want
 those keystrokes to do what they did before version 8.0, add the following
-four lines at the end of your \fInanorc\fR file:
+four lines at the end of your \fIedmerc\fR file:
 .sp
 .RS 4
 .B bind ^F forward main
@@ -68,17 +66,17 @@ four lines at the end of your \fInanorc\fR file:
 
 .SH OPTIONS
 The configuration file accepts a series of \fBset\fR and \fB\%unset\fR
-commands, which can be used to configure \fBnano\fR on startup without using
+commands, which can be used to configure \fBedme\fR on startup without using
 command-line options.  Additionally, there are some commands to define
 syntax highlighting and to rebind keys \[em] see the two separate sections
-on those.  \fBnano\fR reads one command per line.
+on those.  \fBedme\fR reads one command per line.
 All commands and keywords should be written in lowercase.
 .sp
-Options in \fInanorc\fR files take precedence over \fBnano\fR's defaults, and
-command-line options override \fInanorc\fR settings.  Also, options that
+Options in \fIedmerc\fR take precedence over \fBedme\fR's built-in defaults, and
+command-line options override \fIedmerc\fR settings.  Also, options that
 do not take an argument are unset by default.  So using the \fB\%unset\fR
-command is only needed when wanting to override a setting of the system's
-\fInanorc\fR file in your own \fInanorc\fR.  Options that take an
+command is only needed when wanting to override a built-in default in your own
+\fIedmerc\fR file.  Options that take an
 argument cannot be unset.
 .sp
 Quotes inside the \fI\%characters\fR  parameters below should not be escaped.
@@ -240,7 +238,7 @@ Furthermore, \fB^A\fR sets the mark, \fB^B\fR searches backward,
 \fB^P\fR shows the position, \fB^T\fR goes to a line,
 \fB^W\fR writes out a file, and \fB^E\fR executes a command.
 When used, this option must be put near the beginning of
-your \fInanorc\fR file, before any \fBbind\fR command.
+your \fIedmerc\fR file, before any \fBbind\fR command.
 (Note that this overrides option \fB\%preserve\fR.)
 .TP
 .B set mouse
@@ -310,7 +308,7 @@ to translate them.  (If you need this option to get some keys to work
 properly, it means that the \fI\%terminfo\fR terminal description that is used
 does not fully match the actual behavior of your terminal.  This can
 happen when you ssh into a BSD machine, for example.)
-Using this option disables \fBnano\fR's mouse support.
+Using this option disables \fBedme\fR's mouse support.
 .TP
 .B set rebinddelete
 Interpret the Delete and Backspace keys differently so that both Backspace
@@ -319,7 +317,7 @@ system either Backspace acts like Delete or Delete acts like Backspace.
 .TP
 .B set regexp
 Do regular-expression searches by default.
-Regular expressions in \fBnano\fR are of the extended type (ERE).
+Regular expressions in \fBedme\fR are of the extended type (ERE).
 .TP
 .B set saveonexit
 Save a changed buffer automatically on exit (\fB^X\fR); don't prompt.
@@ -353,7 +351,7 @@ current line sideways by a large amount, instead of scrolling all visible lines
 sideways by just the amount needed to keep the cursor in view.
 This latter whole-window smooth sideways scrolling is the new default behavior.
 The single-line jerky sideways scrolling enabled by this option was the old
-behavior \[em] the only behavior that \fBnano\fR knew.
+behavior \[em] the only behavior that \fBedme\fR knew.
 .TP
 .B set speller """\fIprogram\fR [\fIargument \fR...]\fB"""
 Use the given \fIprogram\fR to do spell checking and correcting, instead of
@@ -408,7 +406,7 @@ other valid (but unprefixable) color names are:
 \[em] where \fB\%normal\fR means the default foreground or background color.
 On such emulators, the color may also be specified as a three-digit hexadecimal
 number prefixed with \fB#\fR, with the digits representing the amounts of red,
-green, and blue, respectively.  This tells \fBnano\fR to select from the
+green, and blue, respectively.  This tells \fBedme\fR to select from the
 available palette the color that approximates the given values.
 
 Either "\fIfgcolor\fR" or "\fB,\fIbgcolor\fR" may be left out,
@@ -420,7 +418,7 @@ if your terminal can do those.
 Remove trailing whitespace from wrapped lines when text is justified.
 .TP
 .B set unix
-Save a file by default in Unix format.  This overrides \fBnano\fR's
+Save a file by default in Unix format.  This overrides \fBedme\fR's
 default behavior of saving a file in the format that it had.
 (This option has no effect when you also use \fBset \%noconvert\fR.)
 .TP
@@ -456,9 +454,9 @@ is done via regular expressions (see the \fB\%color\fR command below).
 This is inherently imperfect, because regular expressions are not
 powerful enough to fully parse a file.  Nevertheless, regular
 expressions can do a lot and are easy to make, so they are a
-good fit for a small editor like \fBnano\fR.
+good fit for a small editor like \fBedme\fR.
 .sp
-All regular expressions in \fBnano\fR are POSIX extended regular expressions.
+All regular expressions in \fBedme\fR are POSIX extended regular expressions.
 This means that \fB.\fR, \fB?\fR, \fB*\fR, \fB+\fR, \fB^\fR, \fB$\fR, and
 several other characters are special.
 The period \fB.\fR matches any single character,
@@ -472,7 +470,7 @@ It also means that lookahead and lookbehind are not possible.
 A complete explanation can be found in the manual page of GNU grep:
 \fBman grep\fR.
 .sp
-Each regular expression in a \fInanorc\fR file should be wrapped in
+Each regular expression in a \fIedmerc\fR file should be wrapped in
 double quotes (\fB""\fR).  Multiple regular expressions can follow
 each other on a line by separating them with blanks.  This means that
 a regular expression cannot contain a double quote followed by a blank.
@@ -489,7 +487,7 @@ All subsequent \fB\%color\fR and other such commands
 are added to this syntax, until a new \fB\%syntax\fR
 command is encountered.
 .sp
-When \fBnano\fR is run, this syntax is automatically
+When \fBedme\fR is run, this syntax is automatically
 activated (for the relevant buffer) if the absolute filename
 matches the extended regular expression \fI\%fileregex\fR.
 Or the syntax can be explicitly activated (for all buffers)
@@ -549,7 +547,7 @@ other valid (but unprefixable) color names are:
 \[em] where \fB\%normal\fR means the default foreground or background color.
 On such emulators, the color may also be specified as a three-digit hexadecimal
 number prefixed with \fB#\fR, with the digits representing the amounts of red,
-green, and blue, respectively.  This tells \fBnano\fR to select from the
+green, and blue, respectively.  This tells \fBedme\fR to select from the
 available palette the color that approximates the given values.
 
 The color pair may be preceded by \fBbold\fR and/or \fB\%italic\fR
@@ -585,8 +583,7 @@ Extend the syntax previously defined as \fIname\fR with another
 \fB\%header\fR, \fB\%formatter\fR, \fB\%linter\fR,
 \fB\%comment\fR, or \fB\%tabgives\fR
 command to an already defined syntax \[em] useful when you want to
-slightly improve a syntax defined in one of the system-installed
-files (which normally are not writable).
+slightly improve a syntax that is built into \fBedme\fR.
 
 .SH REBINDING KEYS
 Key bindings can be changed via the following three commands:
@@ -610,9 +607,9 @@ menus where the key exists when \fBall\fR is used).
 .sp
 Note that \fBbind \fIkey\fR \fB"{\fI\%function\fB}"\fR \fI\%menu\fR is equivalent
 to \fBbind \fIkey\fR \fI\%function\fR \fI\%menu\fR, except that for the latter form
-\fBnano\fR checks the availability of the \fI\%function\fR in the given \fI\%menu\fR
+\fBedme\fR checks the availability of the \fI\%function\fR in the given \fI\%menu\fR
 at startup time (and reports an error if it does not exist there), whereas for the
-first form \fBnano\fR checks at execution time that the \fI\%function\fR exists
+first form \fBedme\fR checks at execution time that the \fI\%function\fR exists
 but not whether it makes any sense in the current menu.  The user has to take care
 that a function name between braces (or any sequence of them) is appropriate.
 Strange behavior or even a crash can result when the braced name is unfitting.
@@ -805,10 +802,7 @@ If there is no sufficiently longer line, no scroll is made.
 .B scrollup
 Scrolls the viewport up one row (meaning that the text slides down)
 while keeping the cursor in the same text position, if possible.
-(This function is bound by default to \fBM\-Up\fR.
-If \fBM\-Up\fR does nothing on your Linux console, see the FAQ:
-.UR https://nano\-editor.org/dist/latest/faq.html#4.1
-.UE .)
+(This function is bound by default to \fBM\-Up\fR.)
 .TP
 .B scrolldown
 Scrolls the viewport down one row (meaning that the text slides up)
@@ -975,7 +969,7 @@ When writing a file, creates a backup of the current file.
 .TP
 .B discardbuffer
 Discards the current buffer without saving (when in the Write Out menu).
-When it was the last buffer, then \fBnano\fR exits with error status 2.
+When it was the last buffer, then \fBedme\fR exits with error status 2.
 .TP
 .B nohelp
 Toggles the presence of the two-line list of key bindings at the bottom of the screen.
@@ -1068,7 +1062,7 @@ for \fB\%unbind\fR it means all menus where the specified \fIkey\fR exists.
 .RE
 
 .SH EXAMPLES
-To make \fBCtrl+Z\fR suspend nano:
+To make \fBCtrl+Z\fR suspend edme:
 .sp
 .RS
 .B bind ^Z suspend main
@@ -1083,18 +1077,14 @@ To make \fBShift+Alt+C\fR copy the marked region to the system's clipboard:
 
 .SH FILES
 .TP
-.I /etc/nanorc
-System-wide configuration file.
+.I \[ti]/.edmerc
+Per-user configuration file (optional).  If it does not exist, only the
+built-in defaults are used.
 .TP
-.IR \[ti]/.nanorc " or " $XDG_CONFIG_HOME/nano/nanorc " or " \[ti]/.config/nano/nanorc
-Per-user configuration file.
-.TP
-.I /usr/share/nano/*
-Syntax definitions for the syntax coloring of common file types
-(and for less common file types in the \fI\%extra/\fR subdirectory).
+.B built-in
+The default settings and the syntax definitions for the syntax coloring of
+common file types (and for less common file types) are compiled into the program.
+Any file named in an \fBinclude\fR command is read as well.
 
 .SH SEE ALSO
-.BR nano (1)
-.TP
-.I https://nano\-editor.org/cheatsheet.html
-An overview of the default key bindings.
+.BR edme (1)

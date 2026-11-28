@@ -1,15 +1,15 @@
 cmake_minimum_required(VERSION 3.18)
 
-project(nano
+project(edme
   VERSION 9.3
-  DESCRIPTION "GNU nano, a small and friendly text editor"
+  DESCRIPTION "edme, a small and friendly text editor"
   LANGUAGES C)
 
 if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
-  message(FATAL_ERROR "nano is only supported on Linux.")
+  message(FATAL_ERROR "edme is only supported on Linux.")
 endif()
 if(NOT CMAKE_C_COMPILER_ID STREQUAL "GNU")
-  message(FATAL_ERROR "nano must be built with GCC (found ${CMAKE_C_COMPILER_ID}).")
+  message(FATAL_ERROR "edme must be built with GCC (found ${CMAKE_C_COMPILER_ID}).")
 endif()
 
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
@@ -26,7 +26,7 @@ option(ENABLE_EXTRA "Include the hidden easter egg" OFF)
 option(ENABLE_HISTORIES "Save search and cursor-position history between sessions" OFF)
 option(ENABLE_LINTER "Run an external linter on the buffer" OFF)
 option(ENABLE_DEBUG "Enable debug messages and abort on failing asserts" OFF)
-set(ALTRCNAME "" CACHE STRING "Alternate name for the nanorc file (empty = default name)")
+set(ALTRCNAME "" CACHE STRING "Name of the per-user config file in the home directory (empty = .edmerc)")
 
 find_library(NANO_NCURSESW_LIBRARY NAMES ncursesw)
 find_library(NANO_NCURSES_LIBRARY NAMES ncurses)
@@ -116,7 +116,6 @@ check_function_exists(pipe HAVE_PIPE)
 check_function_exists(wait HAVE_WAIT)
 check_function_exists(waitpid HAVE_WAITPID)
 
-set(NANO_SYSCONFDIR ${CMAKE_INSTALL_FULL_SYSCONFDIR})
 if(ALTRCNAME)
   set(NANO_RCFILE_DEFINE "#define RCFILE_NAME \"${ALTRCNAME}\"")
 else()
@@ -145,6 +144,38 @@ else()
 endif()
 file(CONFIGURE OUTPUT ${NANO_GENERATED_DIR}/revision.h CONTENT "${NANO_REVISION_LINE}\n")
 
+# Compile the default settings and every syntax file into the binary, as byte arrays.
+file(GLOB NANO_SYNTAX_FILES CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/syntax/*.nanorc)
+file(GLOB NANO_SYNTAX_EXTRA_FILES CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/syntax/extra/*.nanorc)
+set(NANO_BUILTIN_DEFAULTS ${CMAKE_SOURCE_DIR}/doc/sample.edmerc)
+set(NANO_BUILTIN_SYNTAXES ${NANO_SYNTAX_FILES} ${NANO_SYNTAX_EXTRA_FILES})
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${NANO_BUILTIN_DEFAULTS} ${NANO_BUILTIN_SYNTAXES})
+
+macro(nano_embed_bytes INDEX SRC)
+  file(READ ${SRC} nano_hex HEX)
+  if(nano_hex STREQUAL "")
+    message(FATAL_ERROR "Cannot embed the empty file ${SRC}")
+  endif()
+  string(REGEX REPLACE "([0-9a-f][0-9a-f])" "0x\\1, " nano_bytes "${nano_hex}")
+  string(APPEND NANO_BUILTIN_C "static unsigned char nano_bytes_${INDEX}[] = {\n${nano_bytes}\n};\n\n")
+endmacro()
+
+set(NANO_BUILTIN_C "#include \"builtin.h\"\n\n")
+nano_embed_bytes(defaults ${NANO_BUILTIN_DEFAULTS})
+string(APPEND NANO_BUILTIN_C "struct builtin_file builtin_defaults = {\n\t\"<builtin>/defaults\", nano_bytes_defaults, sizeof(nano_bytes_defaults)\n};\n\n")
+
+set(NANO_BUILTIN_TABLE "")
+set(nano_index 0)
+foreach(nano_file IN LISTS NANO_BUILTIN_SYNTAXES)
+  file(RELATIVE_PATH nano_rel ${CMAKE_SOURCE_DIR}/syntax ${nano_file})
+  nano_embed_bytes(${nano_index} ${nano_file})
+  string(APPEND NANO_BUILTIN_TABLE "\t{ \"<builtin>/${nano_rel}\", nano_bytes_${nano_index}, sizeof(nano_bytes_${nano_index}) },\n")
+  math(EXPR nano_index "${nano_index} + 1")
+endforeach()
+string(APPEND NANO_BUILTIN_C "struct builtin_file builtin_syntaxes[] = {\n${NANO_BUILTIN_TABLE}};\n\n")
+string(APPEND NANO_BUILTIN_C "const size_t builtin_syntax_count = sizeof(builtin_syntaxes) / sizeof(builtin_syntaxes[0]);\n")
+file(CONFIGURE OUTPUT ${NANO_GENERATED_DIR}/builtin_data.c CONTENT "${NANO_BUILTIN_C}")
+
 set(NANO_SOURCES
   src/chars.c
   src/color.c
@@ -162,36 +193,31 @@ set(NANO_SOURCES
   src/utils.c
   src/winio.c)
 
-add_executable(nano ${NANO_SOURCES})
-target_compile_definitions(nano PRIVATE HAVE_CONFIG_H)
-target_compile_options(nano PRIVATE -Wall)
-target_include_directories(nano PRIVATE ${NANO_GENERATED_DIR})
-target_link_libraries(nano PRIVATE ${NANO_CURSES_LIB})
+add_executable(edme ${NANO_SOURCES} ${NANO_GENERATED_DIR}/builtin_data.c)
+target_compile_definitions(edme PRIVATE HAVE_CONFIG_H)
+target_compile_options(edme PRIVATE -Wall)
+target_include_directories(edme PRIVATE ${NANO_GENERATED_DIR} ${CMAKE_SOURCE_DIR}/src)
+target_link_libraries(edme PRIVATE ${NANO_CURSES_LIB})
 
-install(TARGETS nano RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(TARGETS edme RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(CODE "
-  file(REMOVE \"\$ENV{DESTDIR}${CMAKE_INSTALL_FULL_BINDIR}/rnano\")
-  execute_process(COMMAND \"${CMAKE_COMMAND}\" -E create_symlink nano rnano
+  file(REMOVE \"\$ENV{DESTDIR}${CMAKE_INSTALL_FULL_BINDIR}/redme\")
+  execute_process(COMMAND \"${CMAKE_COMMAND}\" -E create_symlink edme redme
                   WORKING_DIRECTORY \"\$ENV{DESTDIR}${CMAKE_INSTALL_FULL_BINDIR}\")
 ")
 
-file(GLOB NANO_SYNTAX_FILES CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/syntax/*.nanorc)
-file(GLOB NANO_SYNTAX_EXTRA_FILES CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/syntax/extra/*.nanorc)
-install(FILES ${NANO_SYNTAX_FILES} DESTINATION ${CMAKE_INSTALL_DATADIR}/nano)
-install(FILES ${NANO_SYNTAX_EXTRA_FILES} DESTINATION ${CMAKE_INSTALL_DATADIR}/nano/extra)
-
-install(FILES doc/nano.1 doc/rnano.1 DESTINATION ${CMAKE_INSTALL_MANDIR}/man1)
-install(FILES doc/nanorc.5 DESTINATION ${CMAKE_INSTALL_MANDIR}/man5)
+install(FILES doc/edme.1 doc/redme.1 DESTINATION ${CMAKE_INSTALL_MANDIR}/man1)
+install(FILES doc/edmerc.5 DESTINATION ${CMAKE_INSTALL_MANDIR}/man5)
 
 find_program(MAKEINFO_EXECUTABLE NAMES makeinfo)
 if(MAKEINFO_EXECUTABLE)
   add_custom_command(
-    OUTPUT ${CMAKE_BINARY_DIR}/doc/nano.info
-    COMMAND ${MAKEINFO_EXECUTABLE} -o ${CMAKE_BINARY_DIR}/doc/nano.info ${CMAKE_SOURCE_DIR}/doc/nano.texi
-    DEPENDS ${CMAKE_SOURCE_DIR}/doc/nano.texi
-    COMMENT "Building nano.info")
-  add_custom_target(info ALL DEPENDS ${CMAKE_BINARY_DIR}/doc/nano.info)
-  install(FILES ${CMAKE_BINARY_DIR}/doc/nano.info DESTINATION ${CMAKE_INSTALL_INFODIR})
+    OUTPUT ${CMAKE_BINARY_DIR}/doc/edme.info
+    COMMAND ${MAKEINFO_EXECUTABLE} -o ${CMAKE_BINARY_DIR}/doc/edme.info ${CMAKE_SOURCE_DIR}/doc/edme.texi
+    DEPENDS ${CMAKE_SOURCE_DIR}/doc/edme.texi
+    COMMENT "Building edme.info")
+  add_custom_target(info ALL DEPENDS ${CMAKE_BINARY_DIR}/doc/edme.info)
+  install(FILES ${CMAKE_BINARY_DIR}/doc/edme.info DESTINATION ${CMAKE_INSTALL_INFODIR})
 else()
-  message(STATUS "makeinfo not found: the nano.info manual will not be built")
+  message(STATUS "makeinfo not found: the edme.info manual will not be built")
 endif()

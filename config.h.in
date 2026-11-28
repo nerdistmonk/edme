@@ -1,4 +1,4 @@
-/* Build configuration for GNU nano. Generated from config.h.in by CMake. */
+/* Build configuration for edme. Generated from config.h.in by CMake. */
 
 #ifndef NANO_CONFIG_H
 #define NANO_CONFIG_H
@@ -9,8 +9,7 @@
 #endif
 
 #define VERSION "@PROJECT_VERSION@"
-#define PACKAGE_STRING "GNU nano @PROJECT_VERSION@"
-#define SYSCONFDIR "@NANO_SYSCONFDIR@"
+#define PACKAGE_STRING "edme @PROJECT_VERSION@"
 #define NANO_REG_EXTENDED @NANO_REG_EXTENDED@
 @NANO_RCFILE_DEFINE@
 @NANO_DEBUG_DEFINE@

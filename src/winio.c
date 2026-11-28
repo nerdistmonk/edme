@@ -3457,7 +3457,7 @@ void do_credits(void)
 	int crpos = 0, xlpos = 0;
 
 	const char *credits[CREDIT_LEN] = {
-		NULL,                /* "The nano text editor" */
+		NULL,                /* "The edme text editor" */
 		NULL,                /* "version" */
 		VERSION,
 		"",
@@ -3501,18 +3501,18 @@ void do_credits(void)
 		NULL,                /* "and anyone else we forgot..." */
 		"",
 		"",
-		NULL,                /* "Thank you for using nano!" */
+		NULL,                /* "Thank you for using edme!" */
 		"",
 		"",
 		"(C) 2026",
 		"Free Software Foundation, Inc.",
 		"",
 		"",
-		"https://nano-editor.org/"
+		"https://github.com/nerdistmonk/edme"
 	};
 
 	const char *xlcredits[XLCREDIT_LEN] = {
-		N_("The nano text editor"),
+		N_("The edme text editor"),
 		N_("version"),
 		N_("Brought to you by:"),
 		N_("Special thanks to:"),
@@ -3520,7 +3520,7 @@ void do_credits(void)
 		N_("the many translators and the TP"),
 		N_("For ncurses:"),
 		N_("and anyone else we forgot..."),
-		N_("Thank you for using nano!")
+		N_("Thank you for using edme!")
 	};
 
 	if (with_interface || with_help) {

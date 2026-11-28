@@ -304,7 +304,7 @@ void do_exit(void)
 		statusbar(_("Cancelled"));
 }
 
-/* Save the current buffer under the given name (or "nano.<pid>" when nameless)
+/* Save the current buffer under the given name (or "edme.<pid>" when nameless)
  * with suffix ".save".  If needed, the name is further suffixed to be unique. */
 void emergency_save(const char *filename)
 {
@@ -312,7 +312,7 @@ void emergency_save(const char *filename)
 
 	if (*filename == '\0') {
 		plainname = nmalloc(28);
-		sprintf(plainname, "nano.%u", getpid());
+		sprintf(plainname, "edme.%u", getpid());
 	} else
 		plainname = copy_of(filename);
 
@@ -470,12 +470,12 @@ void print_opt(const char *shortflag, const char *longflag, const char *descript
 /* Explain how to properly use nano and its command-line options. */
 void usage(void)
 {
-	printf(_("Usage: nano [OPTIONS] [[+LINE[,COLUMN]] FILE]...\n\n"));
+	printf(_("Usage: edme [OPTIONS] [[+LINE[,COLUMN]] FILE]...\n\n"));
 	/* TRANSLATORS: The next two strings are part of the --help output.
 	 * It's best to keep its lines within 80 characters. */
 	printf(_("To place the cursor on a specific line of a file, put the line number with\n"
 				"a '+' before the filename.  The column number can be added after a comma.\n"));
-	printf(_("When a filename is '-', nano reads data from standard input.\n\n"));
+	printf(_("When a filename is '-', edme reads data from standard input.\n\n"));
 	/* TRANSLATORS: The next three are column headers of the --help output. */
 	print_opt(_("Option"), _("Long option"), N_("Meaning"));
 	/* TRANSLATORS: The next forty or so strings are option descriptions
@@ -498,7 +498,7 @@ void usage(void)
 		print_opt("-H", "--historylog", N_("Save & reload old search/replace strings"));
 #endif
 #ifdef ENABLE_NANORC
-	print_opt("-I", "--ignorercfiles", N_("Don't look at nanorc files"));
+	print_opt("-I", "--ignorercfiles", N_("Don't look at edmerc files"));
 #endif
 	print_opt(_("-J <number>"), _("--guidestripe=<number>"),
 					N_("Show a guiding bar at this column"));
@@ -540,7 +540,7 @@ void usage(void)
 	print_opt("-e", "--emptyline", N_("Keep the line below the title bar empty"));
 #ifdef ENABLE_NANORC
 	print_opt(_("-f <file>"), _("--rcfile=<file>"),
-					N_("Use only this file for configuring nano"));
+					N_("Use only this file for configuring edme"));
 #endif
 #ifdef ENABLE_HELP
 	print_opt("-g", "--showcursor", N_("Show cursor in help text"));
@@ -588,9 +588,9 @@ void usage(void)
 void version(void)
 {
 #ifdef REVISION
-	printf(" GNU nano from git, %s\n", REVISION);
+	printf(" edme from git, %s\n", REVISION);
 #else
-	printf(_(" GNU nano, version %s\n"), VERSION);
+	printf(_(" edme, version %s\n"), VERSION);
 #endif
 	/* TRANSLATORS: The %s is the year of the latest release. */
 	printf(_(" (C) %s the Free Software Foundation and various contributors\n"), "2026");
@@ -791,7 +791,7 @@ void handle_hupterm(int signal)
 /* Handler for SIGSEGV (segfault) and SIGABRT (abort). */
 void handle_crash(int signal)
 {
-	die(_("Sorry! Nano crashed!  Code: %d.  Please report a bug.\n"), signal);
+	die(_("Sorry! Edme crashed!  Code: %d.  Please report a bug.\n"), signal);
 }
 #endif
 
@@ -806,7 +806,7 @@ void suspend_nano(int signal)
 	printf("\n\n");
 
 	/* Display our helpful message. */
-	printf(_("Use \"fg\" to return to nano.\n"));
+	printf(_("Use \"fg\" to return to edme.\n"));
 	fflush(stdout);
 
 	/* The suspend keystroke must not elicit cursor-position display. */
@@ -2306,7 +2306,7 @@ int main(int argc, char **argv)
 #ifdef ENABLE_HELP
 	if (openfile->filename[0] == '\0' && openfile->totsize == 0 &&
 				openfile->next == openfile && !ISSET(NO_HELP) && NOTREBOUND)
-		statusbar(_("Welcome to nano.  For basic help, type Ctrl+G."));
+		statusbar(_("Welcome to edme.  For basic help, type Ctrl+G."));
 #endif
 
 #ifdef ENABLE_LINENUMBERS

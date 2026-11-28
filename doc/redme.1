@@ -16,20 +16,20 @@
 .\"   Documentation License along with this program.  If not, see
 .\"   <https://www.gnu.org/licenses/>.
 .\"
-.TH RNANO 1 "October 2026" "GNU nano 9.3"
+.TH REDME 1 "October 2026" "edme 9.3"
 
 .SH NAME
-rnano \- a restricted nano
+redme \- a restricted edme
 
 .SH SYNOPSIS
-.B rnano
+.B redme
 .RI [ options "] [[\fB+" line [\fB, column "]] " file ]...
 
 .SH DESCRIPTION
-\fBrnano\fR runs the \fBnano\fR editor in restricted mode.  This allows
+\fBredme\fR runs the \fBedme\fR editor in restricted mode.  This allows
 editing only the \fIfile\fR (or files) specified on the command line.
 .sp
-In restricted mode, \fBnano\fR will:
+In restricted mode, \fBedme\fR will:
 .RS 4
 .IP \[bu] 2
 not make backups;
@@ -49,8 +49,8 @@ not allow inserting another file or opening a new buffer;
 not allow appending or prepending to any file.
 .RE
 .sp
-As an exception, before the specified file or files, the \fInanorc\fR files
-are read, to allow customization.  If customization should not be allowed,
+As an exception, before the specified file or files, the \fIedmerc\fR file
+is read, to allow customization.  If customization should not be allowed,
 use option \fB\-I\fR (\fB\-\-ignorercfiles\fR) as well.
 .sp
 When no \fIfile\fR is specified on the command line, the user may save
@@ -61,14 +61,14 @@ that existing files may not be overwritten.
 .BR \-h ", " \-\-help
 Show the available command-line options and exit.
 .P
-For all existing options, see the \fBnano\fR(1) man page.
+For all existing options, see the \fBedme\fR(1) man page.
 
 .SH BUGS
 Please report bugs via
-.IR https://savannah.gnu.org/bugs/?group=nano .
+.IR https://github.com/nerdistmonk/edme/issues .
 
 .SH HOMEPAGE
-.I https://nano-editor.org/
+.I https://github.com/nerdistmonk/edme
 
 .SH SEE ALSO
-.BR nano (1)
+.BR edme (1)

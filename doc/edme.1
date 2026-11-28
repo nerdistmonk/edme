@@ -16,19 +16,19 @@
 .\"   Documentation License along with this program.  If not, see
 .\"   <https://www.gnu.org/licenses/>.
 .\"
-.TH NANO 1 "October 2026" "GNU nano 9.3"
+.TH EDME 1 "October 2026" "edme 9.3"
 
 .SH NAME
-nano \- Nano's ANOther text editor, inspired by Pico
+edme \- a small text editor, inspired by Pico
 
 .SH SYNOPSIS
-.B nano
+.B edme
 .RI [ options "] [[\fB+" line [\fB, column "]] " file ]...
 .sp
-.BR nano " [" \fIoptions "] [[" + [ crCR ]{ / | ? } \fIstring "] " \fIfile ]...
+.BR edme " [" \fIoptions "] [[" + [ crCR ]{ / | ? } \fIstring "] " \fIfile ]...
 
 .SH DESCRIPTION
-\fBnano\fR is a small and friendly text editor.  It copies the look and feel
+\fBedme\fR is a small and friendly text editor.  It copies the look and feel
 of Pico, but is free software, and implements a few features that Pico
 lacks, such as: opening multiple files, scrolling per line, undo/redo,
 syntax coloring, line numbering, and soft-wrapping overlong lines.
@@ -48,23 +48,23 @@ it needs to be enclosed in quotes.  To give an example: to open a file at
 the first occurrence of the word "Foo", you would do:
 .sp
 .RS 4
-.BI "nano +c/Foo " file
+.BI "edme +c/Foo " file
 .RE
 .sp
 As a special case: if instead of a filename a dash (\fB\-\fR) is given,
-\fBnano\fR will read data from standard input.
+\fBedme\fR will read data from standard input.
 
 .SH NOTICES
 Since version 9.0, all lines are scrolled horizontally together
 (when the cursor approaches the edge), by just the amount needed,
 instead of scrolling only the current line by a large step.
 If you prefer the old behavior, you can use \fB\-\-\%solo\fR on the
-command line or \fBset \%solosidescroll\fR in your \fInanorc\fR.
+command line or \fBset \%solosidescroll\fR in your \fIedmerc\fR.
 .sp
 Also since version 9.0, keystrokes \fBM\-<\fR and \fBM\->\fR have
 been reassigned to the \fB\%scrollleft\fR and \fB\%scrollright\fR functions.
 If you want those keystrokes to do what they did before version 9.0,
-add these two lines at the end of your \fInanorc\fR file:
+add these two lines at the end of your \fIedmerc\fR file:
 .sp
 .RS 4
 .B bind M\-< prevbuf main
@@ -76,7 +76,7 @@ Since version 8.0, to be newcomer friendly, \fB^F\fR starts a forward search,
 \fB^B\fR starts a backward search, \fBM\-F\fR searches the next occurrence
 forward, and \fBM\-B\fR searches the next occurrence backward.  If you want
 those keystrokes to do what they did before version 8.0, add the following
-four lines at the end of your \fInanorc\fR file (the last one only works in a
+four lines at the end of your \fIedmerc\fR file (the last one only works in a
 build made with \fI\-DENABLE_LINTER=ON\fR):
 .sp
 .RS 4
@@ -119,10 +119,10 @@ A literal control code (except \fB^J\fR) can be inserted by typing
 .sp
 The two lines at the bottom of the screen show some important commands;
 the built-in help (\fB^G\fR) lists all the available ones.
-The default key bindings can be changed via a \fInanorc\fR file \[em] see
-.BR nanorc (5).
+The default key bindings can be changed via a \fIedmerc\fR file \[em] see
+.BR edmerc (5).
 .sp
-With \fB^S^X\fR you can save the buffer and exit from \fBnano\fR.
+With \fB^S^X\fR you can save the buffer and exit from \fBedme\fR.
 
 .SH OPTIONS
 .TP
@@ -146,7 +146,7 @@ For the interface, use bold instead of reverse video.
 This can be overridden for specific elements by setting the options
 \fB\%titlecolor\fR, \fB\%statuscolor\fR, \fB\%promptcolor\fR,
 \fB\%minicolor\fR, \fB\%keycolor\fR, \fB\%numbercolor\fR, and/or
-\fB\%selectedcolor\fR in your \fInanorc\fR file.  See \fBnanorc\fR(5).
+\fB\%selectedcolor\fR in your \fIedmerc\fR file.  See \fBedmerc\fR(5).
 .TP
 .BR \-E ", " \-\-tabstospaces
 Convert each typed tab to spaces \[em] to the number of spaces
@@ -165,12 +165,12 @@ Save the last hundred search strings and replacement strings and
 executed commands, so they can be easily reused in later sessions.
 .TP
 .BR \-I ", " \-\-ignorercfiles
-Don't look at the system's \fInanorc\fR nor at the user's \fInanorc\fR.
+Don't read the built-in settings or syntaxes, nor the user's \fIedmerc\fR.
 .TP
 .BI \-J " number\fR, " \-\-guidestripe= number
 Draw a vertical stripe at the given column, to help judge the width of the
 text.  (The color of the stripe can be changed with \fBset \%stripecolor\fR
-in your \fInanorc\fR file.)
+in your \fIedmerc\fR file.)
 .TP
 .BR \-K ", " \-\-rawsequences
 Interpret escape sequences directly, instead of asking \fI\%ncurses\fR
@@ -178,7 +178,7 @@ to translate them.  (If you need this option to get some keys to work
 properly, it means that the \fI\%terminfo\fR terminal description that
 is used does not fully match the actual behavior of your terminal.
 This can happen when you ssh into a BSD machine, for example.)
-Using this option disables \fBnano\fR's mouse support.
+Using this option disables \fBedme\fR's mouse support.
 .TP
 .BR \-L ", " \-\-nonewlines
 Don't automatically add a newline when a text does not end with one.
@@ -213,16 +213,16 @@ don't allow spell checking; don't allow executing any command in the shell;
 don't allow the current buffer to be saved under a different name; don't
 allow appending or prepending to any file; and don't make backup files.
 .sp
-As an exception, before the specified file or files, the \fInanorc\fR files
-are read, to allow customization.  If customization should not be allowed,
+As an exception, before the specified file or files, the \fIedmerc\fR file
+is read, to allow customization.  If customization should not be allowed,
 use option \fB\-I\fR (\fB\-\-\%ignorercfiles\fR) as well.
 .sp
 When no \fIfile\fR is specified on the command line, restricted mode
 allows you to save the contents that you type into the new buffer
 under any name, except that existing files may not be overwritten.
 .sp
-Restricted mode can also be activated by invoking \fBnano\fR
-with a name beginning with 'r' (for example: \fBrnano\fR).
+Restricted mode can also be activated by invoking \fBedme\fR
+with a name beginning with 'r' (for example: \fBredme\fR).
 .TP
 .BR \-S ", " \-\-softwrap
 Display over multiple screen rows lines that exceed the screen's width.
@@ -255,7 +255,7 @@ probably want to omit \fB\-W\fR (\fB\-\-\%wordbounds\fR).
 .TP
 .BI \-Y " name\fR, " \-\-syntax= name
 Specify the name of the syntax highlighting to use from among the ones
-defined in the \fInanorc\fR files.
+defined in the built-in syntaxes or in your \fIedmerc\fR file.
 .TP
 .BR \-Z ", " \-\-zap
 Let an unmodified Backspace or Delete erase the marked region
@@ -278,8 +278,8 @@ system either Backspace acts like Delete or Delete acts like Backspace.
 Do not use the line below the title bar, leaving it entirely blank.
 .TP
 .BI \-f " file\fR, " \-\-rcfile= file
-Read only this \fIfile\fR for setting \fBnano\fR's options, instead of reading
-both the system-wide and the user's \fInanorc\fR files.
+Read only this \fIfile\fR for setting \fBedme\fR's options, instead of reading
+the user's \fIedmerc\fR file (the built-in settings still apply).
 .TP
 .BR \-g ", " \-\-showcursor
 Make the cursor visible in the help viewer.  Useful for braille users
@@ -317,9 +317,9 @@ the Shift key.)
 .TP
 .BR \-n ", " \-\-noread
 Treat any name given on the command line as a new file.  This allows
-\fBnano\fR to write to named pipes: it starts with a blank buffer,
+\fBedme\fR to write to named pipes: it starts with a blank buffer,
 and writes to the pipe when the user saves the \[lq]file\[rq].  This way
-\fBnano\fR can be used as an editor in combination with for instance
+\fBedme\fR can be used as an editor in combination with for instance
 \fBgpg\fR without having to write sensitive data to disk first.
 .TP
 .BR \-p ", " \-\-preserve
@@ -347,7 +347,7 @@ using the built-in corrector that calls \fB\%hunspell\fR(1) or \fBspell\fR(1).
 Save a changed buffer without prompting (when exiting with \fB^X\fR).
 .TP
 .BR \-u ", " \-\-unix
-Save a file by default in Unix format.  This overrides \fBnano\fR's
+Save a file by default in Unix format.  This overrides \fBedme\fR's
 default behavior of saving a file in the format that it had.
 (This option has no effect when you also use \fB\-\-\%noconvert\fR.)
 .TP
@@ -413,7 +413,7 @@ current line sideways by a large amount, instead of scrolling all visible lines
 sideways by just the amount needed to keep the cursor in view.
 This latter whole-window smooth sideways scrolling is the new default behavior.
 The single-line jerky sideways scrolling enabled by this option was the old
-behavior \[em] the only behavior that \fBnano\fR knew.
+behavior \[em] the only behavior that \fBedme\fR knew.
 .TP
 .BR \-/ ", " \-\-modernbindings
 Use key bindings similar to the ones that most modern programs use:
@@ -430,7 +430,7 @@ Note that this overrides option \fB\-p\fR (\fB\-\-\%preserve\fR).
 
 .SH TOGGLES
 Several of the above options can be switched on and off also while
-\fBnano\fR is running.  For example, \fBM\-S\fR toggles soft-wrapping,
+\fBedme\fR is running.  For example, \fBM\-S\fR toggles soft-wrapping,
 \fBM\-N\fR toggles line numbers, \fBM\-M\fR toggles the mouse,
 \fBM\-I\fR auto-indentation, and \fBM\-X\fR the help lines.
 See at the end of the \fB^G\fR help text for a complete list.
@@ -440,17 +440,16 @@ the help viewer and the linter.  All other toggles work in
 the main menu only.
 
 .SH FILES
-When \fB\-\-\%rcfile\fR is given, \fBnano\fR reads just the specified file
+When \fB\-\-\%rcfile\fR is given, \fBedme\fR reads just the specified file
 for setting its options and syntaxes and key bindings.  Without that
-option, \fBnano\fR reads two configuration files: first the system's
-\fInanorc\fR (if it exists), and then the user's \fInanorc\fR (if it
-exists), either \fI\%\[ti]/.nanorc\fR or \fI\%$XDG_CONFIG_HOME/\:nano/\:nanorc\fR
-or \fI\%\[ti]/.config/\:nano/\:nanorc\fR, whichever is encountered first.  See
-.BR nanorc (5)
-for more information on the possible contents of those files.
+option, \fBedme\fR reads the user's \fIedmerc\fR file, \fI\%\[ti]/.edmerc\fR,
+if it exists.  See
+.BR edmerc (5)
+for more information on the possible contents of that file.
 .sp
-See \fI/usr/\:share/\:nano/\fR and \fI/usr/\:share/\:nano/\:extra/\fR
-for available syntax-coloring definitions.
+The default settings and all syntax-coloring definitions are built into
+the program, so \fBedme\fR needs no other files.  The built-in settings are
+applied before any of the files above are read.
 
 .SH EXIT STATUS
 .TP
@@ -465,36 +464,32 @@ The last open buffer was discarded (with \fB^O^Q\fR or \fB^X^Q\fR).
 
 .SH NOTES
 Suspension is enabled by default, reachable via \fB^T^Z\fR.
-(If you want a plain \fB^Z\fR to suspend nano, add
-\fBbind ^Z suspend main\fR to your \fInanorc\fR.)
+(If you want a plain \fB^Z\fR to suspend edme, add
+\fBbind ^Z suspend main\fR to your \fIedmerc\fR.)
 .sp
 At a Yes-No prompt, \fB^Y\fR can be used for "Yes", \fB^N\fR for "No",
 and \fB^A\fR for "All".
 (And when exiting, \fB^Q\fR can be used for "Quit with error".)
 These unlisted bindings work in any locale.
 .sp
-When you want to copy marked text from \fBnano\fR to the system's clipboard,
-see one of the examples in the \fBnanorc\fR(5) man page.
+When you want to copy marked text from \fBedme\fR to the system's clipboard,
+see one of the examples in the \fBedmerc\fR(5) man page.
 .sp
 If no alternative spell checker command is specified on the command
-line nor in one of the \fInanorc\fR files, \fBnano\fR checks the
+line nor in your \fIedmerc\fR file, \fBedme\fR checks the
 \fBSPELL\fR environment variable for one.
 .sp
-In some cases \fBnano\fR tries to dump the buffer into an emergency file.
-This happens mainly if \fBnano\fR receives a SIGHUP or SIGTERM or runs out
-of memory.  It writes the buffer into a file named \fI\%nano.save\fR if the
+In some cases \fBedme\fR tries to dump the buffer into an emergency file.
+This happens mainly if \fBedme\fR receives a SIGHUP or SIGTERM or runs out
+of memory.  It writes the buffer into a file named \fI\%edme.<PID>.save\fR if the
 buffer didn't have a name already, or adds a ".save" suffix to the current
 filename.  If an emergency file with that name already exists in the
 current directory, it adds ".save" plus a number (for example: ".save.1") to
 the current filename in order to make it unique.  When multiple buffers are
-open, \fBnano\fR writes each modified buffer to its respective emergency file.
+open, \fBedme\fR writes each modified buffer to its respective emergency file.
 .sp
 The complete manual is maintained in Texinfo format.
-You can read it with \fBinfo nano\fR, or at
-.IR https://nano\-editor.org/dist/latest/nano.html .
-.sp
-If you have any question about how to use \fBnano\fR in some specific
-situation, you can ask on \fIhelp\-nano@gnu.org\fR.
+You can read it with \fBinfo edme\fR.
 
 .SH BUGS
 The recording and playback of keyboard macros works correctly only on a
@@ -503,16 +498,14 @@ not by default distinguish modified from unmodified arrow keys.
 .sp
 Please report any other bugs that you encounter via:
 .br
-.IR https://savannah.gnu.org/bugs/?group=nano .
+.IR https://github.com/nerdistmonk/edme/issues .
 .sp
-When \fBnano\fR crashes, it saves any modified buffers to emergency \fI.save\fR files.
+When \fBedme\fR crashes, it saves any modified buffers to emergency \fI.save\fR files.
 If you are able to reproduce the crash and you want to get a backtrace, define
 the environment variable \fBNANO_NOCATCH\fR.
 
 .SH HOMEPAGE
-.I https://nano\-editor.org/
+.I https://github.com/nerdistmonk/edme
 
 .SH SEE ALSO
-.BR nanorc (5)
-.sp
-\fI/usr/share/doc/nano/\fR (or equivalent on your system)
+.BR edmerc (5)
