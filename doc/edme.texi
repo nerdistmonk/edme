@@ -185,8 +185,8 @@ Indent, and unindent, the current line or the marked lines.
 Open the execute menu.  It holds spell checking, the formatter, full
 justification, cutting from the cursor to the end of the file, suspending,
 piping text through a command (@kbd{M-\}), and opening a new buffer
-(@kbd{M-F}).  While the spell checker or the formatter runs, @kbd{^Z} or
-@kbd{^C} cancels it.
+(@kbd{M-F}).  While the spell checker or the formatter runs, @kbd{^Z} and
+@kbd{^C} cancel it, instead of undoing and copying.
 @item @key{F12}
 Check the spelling, if a spell checker is available.
 @end table
