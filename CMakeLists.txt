@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.18)
 
 project(edme
-  VERSION 9.3
+  VERSION 9.4
   DESCRIPTION "edme, a small and friendly text editor"
   LANGUAGES C)
 
