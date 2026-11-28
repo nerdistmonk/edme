@@ -1,20 +1,17 @@
-.\" Copyright (C) 2002-2007, 2014-2026 Free Software Foundation, Inc.
+.\" This file is part of edme, a text editor.
 .\"
-.\" This document is dual-licensed.  You may distribute and/or modify it
-.\" under the terms of either of the following licenses:
+.\" edme is free software: you can redistribute it and/or modify it under
+.\" the terms of the GNU General Public License as published by the Free
+.\" Software Foundation, either version 3 of the License, or (at your option)
+.\" any later version.
 .\"
-.\" * The GNU General Public License, as published by the Free Software
-.\"   Foundation, version 3 or (at your option) any later version.  You
-.\"   should have received a copy of the GNU General Public License
-.\"   along with this program.  If not, see
-.\"   <https://www.gnu.org/licenses/>.
+.\" edme is distributed in the hope that it will be useful, but WITHOUT ANY
+.\" WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+.\" FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
+.\" details.
 .\"
-.\" * The GNU Free Documentation License, as published by the Free
-.\"   Software Foundation, version 1.2 or (at your option) any later
-.\"   version, with no Invariant Sections, no Front-Cover Texts, and no
-.\"   Back-Cover Texts.  You should have received a copy of the GNU Free
-.\"   Documentation License along with this program.  If not, see
-.\"   <https://www.gnu.org/licenses/>.
+.\" You should have received a copy of the GNU General Public License along
+.\" with edme.  If not, see <https://www.gnu.org/licenses/>.
 .\"
 .TH REDME 1 "October 2026" "edme 9.3"
 
@@ -26,42 +23,50 @@ redme \- a restricted edme
 .RI [ options "] [[\fB+" line [\fB, column "]] " file ]...
 
 .SH DESCRIPTION
-\fBredme\fR runs the \fBedme\fR editor in restricted mode.  This allows
-editing only the \fIfile\fR (or files) specified on the command line.
-.sp
+\fBredme\fR runs the \fBedme\fR editor in restricted mode.  Restricted
+mode limits \fBedme\fR to editing the \fIfile\fR (or files) given on the
+command line, and removes the features that could reach beyond it.
+
 In restricted mode, \fBedme\fR will:
 .RS 4
 .IP \[bu] 2
 not make backups;
 .IP \[bu]
-not read nor write the history files;
+not record or read history files (only in builds with histories enabled);
 .IP \[bu]
 not allow suspending;
 .IP \[bu]
 not allow spell checking;
 .IP \[bu]
-not allow running any command in the shell;
+not allow running any command in the shell, or piping text through one
+(this includes the ^N macro in the default settings, which runs sed);
 .IP \[bu]
-not allow saving the current buffer under a different name;
+not allow changing the name of an open file at the Write Out prompt, or
+saving over an existing file;
 .IP \[bu]
-not allow inserting another file or opening a new buffer;
+not allow inserting another file, or opening a new buffer;
 .IP \[bu]
 not allow appending or prepending to any file.
 .RE
 .sp
-As an exception, before the specified file or files, the \fIedmerc\fR file
-is read, to allow customization.  If customization should not be allowed,
-use option \fB\-I\fR (\fB\-\-ignorercfiles\fR) as well.
-.sp
-When no \fIfile\fR is specified on the command line, the user may save
-the contents that they type into the new buffer under any name, except
-that existing files may not be overwritten.
+The edmerc file (\fI~/.edmerc\fR) is still read before the file is opened, so
+the editor can be customized.  To skip it, also give option \fB\-I\fR
+(\fB\-\-ignorercfiles\fR).
+
+When no \fIfile\fR is given on the command line, the text typed into the
+new buffer can be saved under any name, except that an existing file may
+not be overwritten.
+
+Restricted mode is turned on in either of two ways: by running the program
+under a name that starts with \(oqr\(cq (the \fBredme\fR symlink is one
+such name), or by passing option \fB\-R\fR (\fB\-\-restricted\fR).
+
 .SH OPTIONS
 .TP
 .BR \-h ", " \-\-help
 Show the available command-line options and exit.
 .P
-For all existing options, see the \fBedme\fR(1) man page.
+For all other options, see the \fBedme\fR(1) man page.
 
 .SH BUGS
 Please report bugs via
@@ -71,4 +76,5 @@ Please report bugs via
 .I https://github.com/nerdistmonk/edme
 
 .SH SEE ALSO
-.BR edme (1)
+.BR edme (1),
+.BR edmerc (5)

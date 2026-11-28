@@ -1,85 +1,40 @@
-\input texinfo
-
+\input texinfo   @c -*-texinfo-*-
 @c %**start of header
 @setfilename edme.info
-@settitle The edme text editor
+@settitle edme Manual
+@documentencoding UTF-8
 @c %**end of header
 
-@documentencoding UTF-8
+@copying
+This file is part of edme, a text editor.
 
-@documentdescription
-The complete manual for the edme text editor.
-@end documentdescription
+edme is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free
+Software Foundation, either version 3 of the License, or (at your option)
+any later version.
 
-@smallbook
-@set EDITION 0.9
-@set VERSION 9.3
-@set UPDATED October 2026
+edme is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
+details.
+
+You should have received a copy of the GNU General Public License along
+with edme.  If not, see @url{https://www.gnu.org/licenses/}.
+@end copying
 
 @dircategory Editors
 @direntry
-* edme: (edme).                 Small and friendly text editor.
+* edme: (edme).                 A small, Pico-style text editor.
 @end direntry
 
-@comment Prevent the black square at the end of an overlong line.
-@finalout
-
-
-@titlepage
-
-@title @command{edme}
-@subtitle a small and friendly text editor
-@subtitle version 9.3
-
-@author Chris Allegretta
-
-@page
-
-This manual documents the @command{edme} text editor.
-@sp 1
-The contents of this manual are part of the @command{edme} distribution.
-
-@sp 5
-Copyright @copyright{} 1999-2009, 2014-2026 Free Software Foundation, Inc.
-@sp 1
-This document is dual-licensed.  You may distribute and/or modify it
-under the terms of either of the following licenses:
-@sp 1
-* The GNU General Public License, as published by the Free Software
-  Foundation, version 3 or (at your option) any later version.  You
-  should have received a copy of the GNU General Public License along
-  with this program.  If not, see @url{https://www.gnu.org/licenses/}.
-@sp 1
-* The GNU Free Documentation License, as published by the Free Software
-  Foundation, version 1.2 or (at your option) any later version, with no
-  Invariant Sections, no Front-Cover Texts, and no Back-Cover Texts.
-  You should have received a copy of the GNU Free Documentation License
-  along with this program.  If not, see @url{https://www.gnu.org/licenses/}.
-
-@sp 5
-You may contact the original author by e-mail: @email{chrisa@@asty.org}
-
-Or contact the current maintainer: @email{bensberg@@coevern.nl}
-
-@sp 1
-For suggesting improvements: @url{https://github.com/nerdistmonk/edme}
-
-@end titlepage
-
-
-@macro blankline
-@iftex
-@sp 1
-@end iftex
-@end macro
-
-
-@ifnottex
-
 @node Top
-@top
+@top edme
 
-This manual documents @command{edme}, version 9.3.
+@command{edme} is a small text editor for the Linux console and terminal
+emulators.  Its layout and most of its commands follow the UW Pico editor.
+It is derived from GNU nano.
+
+@insertcopying
 
 @menu
 * Introduction::
@@ -89,1975 +44,1091 @@ This manual documents @command{edme}, version 9.3.
 * Command-line options::
 * Feature toggles::
 * Edmerc files::
+* Settings::
+* Syntax highlighting::
+* Rebinding keys::
 * Pico compatibility::
 * Building and its options::
 @end menu
 
-@end ifnottex
-
-
 @node Introduction
 @chapter Introduction
 
-@command{edme} is a small and friendly text editor.  Besides
-basic text editing, @command{edme} offers features like undo/redo,
-syntax coloring, interactive search-and-replace, auto-indentation,
-line numbers, word completion, file locking, backup files, and
-internationalization support.
+@command{edme} edits text files in a terminal.  The file is shown in the
+middle of the screen, a title bar shows its name, and a line of shortcuts at
+the bottom lists the most common commands.  In this manual, @kbd{^} stands for
+Ctrl and @kbd{M-} stands for Alt.
 
-The original goal for @command{edme} was to be a complete bug-for-bug
-emulation of Pico.  But currently the goal is to be as compatible
-as is reasonable while offering a superset of Pico's functionality.
-@xref{Pico compatibility} for more details on how @command{edme} and
-Pico differ.
+The defaults and key bindings are built into the program, so @command{edme}
+works without any configuration.  If the file @file{~/.edmerc} exists, it is
+read after the built-in defaults and can change them.  @xref{Edmerc files}.
 
-@blankline
-Since version 4.0, @command{edme} uses linewise scrolling by default, and
-includes the line below the title bar in the editing area.  In case you
-want the old, Pico behavior back, you can use the following options:
-@option{--jumpyscrolling} and @option{--emptyline} (or @option{-je}).
+By default, @command{edme} hides the two help lines and shows a status bar at
+the bottom of the screen instead (the @dfn{minibar}).  It shows the file name.
+Press @kbd{^H} (or @kbd{F1}) to open the help viewer, or @kbd{M-X} to show the
+two help lines.
 
-@blankline
-Since version 8.0, @kbd{^F} starts a forward search, @kbd{^B} starts
-a backward search, @kbd{M-F} searches the next occurrence forward,
-and @kbd{M-B} searches the next occurrence backward.  If you want
-those keystrokes to do what they did before version 8.0, see
-@ref{Rebinding keys}.
-
-@blankline
-Since version 9.0, all lines are scrolled horizontally together
-(when the cursor approaches the edge), by just the amount needed,
-instead of scrolling only the current line by a large step.
-If you prefer the old behavior, you can use @code{--solo} on the
-command line or @code{set solosidescroll} in your @file{~/.edmerc}.
-
-@blankline
-Also since version 9.0, keystrokes @kbd{M-<} and @kbd{M->} have been
-reassigned to the @code{scrollleft} and @code{scrollright} functions.
-If you want those keystrokes to do what they did before version 9.0,
-see @ref{Rebinding keys}.
-
-@blankline
-Please report bugs via @url{https://github.com/nerdistmonk/edme/issues}.
+@command{edme} is supported on Linux only.
 
 @node Invoking
 @chapter Invoking
 
-The usual way to invoke @command{edme} is:
-
-@blankline
 @example
-@code{edme [FILE]}
+edme [@var{options}] [[+@var{line}[,@var{column}]] @var{file}]...
+edme -h
+edme -V
 @end example
-@blankline
 
-But it is also possible to specify one or more options (@pxref{Command-line options}),
-and to edit several files in a row.
+Options can be given in the short or long form.  @xref{Command-line options}.
 
-The cursor can be put on a specific line of a file by adding
-the line number with a plus sign before the filename, and even
-in a specific column by adding it with a comma.
-Negative numbers count from the end of the file or line.
-
-The cursor can be put on the first or last occurrence of a specific string
-by specifying that string after @code{+/} or @code{+?} before the filename.
-The string can be made case sensitive and/or caused to be interpreted as a
-regular expression by inserting a @code{c} and/or @code{r} after the plus sign.
-These search modes can be explicitly disabled by using the uppercase variant
-of those letters: @code{C} and/or @code{R}.  When the string contains spaces,
-it needs to be enclosed in quotes.
-A more complete command synopsis thus is:
-
-@blankline
-@example
-@code{edme [OPTION]@dots{} [[+LINE[,COLUMN]|+[crCR]@{/|?@}STRING] FILE]@dots{}}
-@end example
-@blankline
-
-Normally, however, you set your preferred options in your @file{~/.edmerc}
-file (@pxref{Edmerc files}).  And when using @code{set positionlog}
-(making @command{edme} remember the cursor position when you close a file),
-you will rarely need to specify a line number.
-
-As a special case: when instead of a filename a dash is given, @command{edme}
-will read data from standard input.  This means you can pipe the output of
-a command straight into a buffer, and then edit it.
-
+Several files can be given.  Each is opened in its own buffer.  The
+@kbd{M-Left} and @kbd{M-Right} keys switch between the open buffers.
 
 @node Editor basics
 @chapter Editor basics
 
-@menu
-* Screen layout::
-* Entering text::
-* Commands::
-* The cutbuffer::
-* The mark::
-* Searching and replacing::
-* Using the mouse::
-* Anchors::
-* Macros::
-* Exit status::
-@end menu
-
-@node Screen layout
 @section Screen layout
 
-The default screen of @command{edme} consists of four areas.
-From top to bottom these are: the title bar, the edit window,
-the status bar, and two help lines.
+The top line is the title bar.  It shows the program name and version, the
+file name, and a state word: @samp{View} in view mode, @samp{Modified} when
+there are unsaved changes, or @samp{Restricted} in restricted mode.
 
-The title bar consists of
-three sections: left, center and right.  The section on the left
-displays the version of @command{edme} being used.  The center section
-displays the current filename, or "New Buffer" if the file has not yet
-been named.  The section on the right displays "Modified" if the
-file has been modified since it was last saved or opened.
+The middle of the screen is the edit area, where the text is shown.  With the
+built-in defaults, the bottom line is the minibar, and the help lines are
+hidden.  The minibar shows the file name, followed by a star (@samp{*}) when
+the file is modified.  Right after a file is read or written, it also shows
+the number of lines.  When two or more buffers are open, it shows the position
+of the current buffer, such as @samp{[2/3]}.  The line and column of the cursor
+appear there when @code{constantshow} is on (@kbd{M-C}).
 
-The status bar is the third line from the bottom of the screen.  It
-shows important and informational messages.  Any error messages that
-occur from using the editor appear on the status bar.  Any questions
-that are asked of the user are asked on the status bar, and any user
-input (search strings, filenames, etc.) is input on the status bar.
-
-The two help lines at the bottom of the screen show some of the most
-essential functions of the editor.
-
-@node Entering text
 @section Entering text
 
-@command{edme} is a "modeless" editor.  This means that all keystrokes,
-with the exception of Control and Meta sequences, enter text into the
-file being edited.
+Typing inserts characters at the cursor.  @key{Enter} breaks the line at the
+cursor.  @key{Tab} inserts a tab, or spaces when @code{tabstospaces} is on, as
+it is in the built-in defaults.  @key{Bsp} deletes the character to the left
+of the cursor, and @key{Del} deletes the character under it.  @kbd{M-Bsp}
+deletes the word to the left, and @kbd{^Del} deletes the word to the right.
 
-Characters not present on the keyboard can be entered in two ways:
+@kbd{M-V} inserts the next key literally, so that a shortcut key can be typed
+as text.  @kbd{^]} completes the current word.
 
-@itemize @bullet
-@item
-For characters with a single-byte code,
-pressing the Esc key twice and then typing a three-digit decimal number
-(from @kbd{000} to @kbd{255}) makes @command{edme} behave as if you
-typed the key with that value.
-
-@item
-For any possible character, pressing @kbd{M-V} (Alt+V) and then typing a
-series of hexadecimal digits (at most six, or concluded with @kbd{Enter} or
-@kbd{Space}) enters the corresponding Unicode character into the buffer.
-@end itemize
-
-For example, typing @kbd{Esc Esc 2 3 4} enters the character "ê" ---
-useful when writing about a French party.  Typing @kbd{M-V 0 0 2 2 c 4}
-enters the symbol "⋄", a little diamond.
-
-Typing @kbd{M-V} followed by anything other than a hexadecimal digit
-enters this keystroke verbatim into the buffer, allowing the user
-to insert literal control codes (except @code{^J}) or escape sequences.
-
-@node Commands
 @section Commands
 
-Commands are given by using the Control key (Ctrl, shown as @kbd{^})
-or the Meta key (Alt or Cmd, shown as @kbd{M-}).
+The shortcuts below are the most common ones.  The help viewer lists the rest
+(@pxref{The help viewer}), and any of them can be given other keys
+(@pxref{Rebinding keys}).
 
-@itemize @bullet
-@item
-A control-key sequence is entered by holding down the Ctrl key and
-pressing the desired key.
+@subsection Files and buffers
 
-@item
-A meta-key sequence is entered by holding down the Meta key (normally
-the Alt key) and pressing the desired key.
-@end itemize
+@table @asis
+@item @kbd{^H} (@key{F1})
+Open the help viewer.
+@item @kbd{^Q} (@key{F2})
+Close the buffer, or exit when it is the last one.
+@item @kbd{^W} (@key{F3})
+Write out the buffer, or the marked region.
+@item @kbd{^O} (@key{F5}, @key{Ins})
+Insert another file at the cursor, or into a new buffer.
+@item @kbd{^S}
+Save the file under its current name.
+@item @kbd{^N}
+Strip the trailing blanks from each line, then save.  This uses the external
+@command{sed} program.  It is not available in restricted mode.
+@item @kbd{M-,} and @kbd{M-.}
+Switch to the previous or next buffer.  @kbd{M-Left} and @kbd{M-Right} do the
+same.
+@end table
 
-If for some reason on your system the combinations with Ctrl or Alt do
-not work, you can generate them by using the Esc key.  A control-key
-sequence is generated by pressing the Esc key twice and then pressing
-the desired key, and a meta-key sequence by pressing the Esc key once
-and then pressing the desired key.
+@subsection Moving the cursor
 
-@node The cutbuffer
-@section The cutbuffer
+@table @asis
+@item Arrow keys
+Move one character, or one line.
+@item @key{Home} and @key{End}
+Go to the start or end of the line.
+@item @key{PgUp} (@key{F7}) and @key{PgDn} (@key{F8})
+Move one screen.
+@item @kbd{^Left} and @kbd{M-Space}
+Move to the previous word.
+@item @kbd{^Right} and @kbd{^Space}
+Move to the next word.
+@item @kbd{^Up} and @kbd{^Down}, @kbd{M-7} and @kbd{M-8}
+Move one block of text.
+@item @kbd{M-(} and @kbd{M-)}, or @kbd{M-9} and @kbd{M-0}
+Move to the start or end of a paragraph.
+@item @kbd{M-\} (@kbd{^Home}) and @kbd{M-/} (@kbd{^End})
+Go to the first or last line of the file.
+@end table
 
-Text can be cut from a file a whole line at a time with @kbd{^K}.
-The cut line is stored in the cutbuffer.  Consecutive strokes of @kbd{^K}
-add each cut line to this buffer, but a @kbd{^K}
-after any other keystroke overwrites the entire cutbuffer.
+@subsection Other functions
 
-The contents of the cutbuffer can be pasted at the current cursor position
-with @kbd{^U}.
+@table @asis
+@item @kbd{^J} (@key{F4})
+Justify the current paragraph.
+@item @kbd{^L}
+Center the line where the cursor is.
+@item @kbd{^P} (@key{F11})
+Show the line and column of the cursor.
+@item @kbd{^T} (@kbd{^_}, @kbd{M-G}, @kbd{^/})
+Go to a line, and optionally a column.
+@item @kbd{M-D}
+Count the lines, words, and characters.
+@item @kbd{^Z} (@kbd{M-U}) and @kbd{^Y} (@kbd{M-E})
+Undo, and redo.
+@item @kbd{M-]}
+Jump to the matching bracket.
+@item @kbd{M-3}
+Comment or uncomment the current line.
+@item @kbd{M-@}} and @kbd{M-@{}
+Indent, and unindent, the current line or the marked lines.
+@item @kbd{^E}
+Open the execute menu.  It holds spell checking, the formatter, full
+justification, cutting from the cursor to the end of the file, suspending,
+piping text through a command (@kbd{M-\}), and opening a new buffer
+(@kbd{M-F}).
+@item @key{F12}
+Check the spelling, if a spell checker is available.
+@end table
 
-A line of text can be copied into the cutbuffer (without cutting it)
-with @kbd{M-6}.
+Some functions have no key in the main menu by default, such as full
+justification of the whole file.  They can be given keys with @code{bind}.
 
-@node The mark
-@section The mark
-
-Text can be selected by first 'setting the Mark' with @kbd{^6}
-or @kbd{M-A} and then moving the cursor to the other end of the portion
-to be selected.  The selected portion of text is highlighted.
-This selection can now be cut or copied in its entirety with a single
-@kbd{^K} or @kbd{M-6}.  Or the selection can be used to limit the scope of
-a search-and-replace (@kbd{^\}) or spell-checking session (@kbd{^T^T}).
-
-On some terminals, text can be selected also by holding down @kbd{Shift}
-while using the cursor keys.  Holding down the @kbd{Ctrl} or @kbd{Alt}
-key too increases the stride.  Such a selection is cancelled
-upon any cursor movement where @kbd{Shift} isn't held.
-
-Cutting or copying selected text toggles off the mark automatically.
-If needed, it can be toggled off manually with another @kbd{^6} or @kbd{M-A}.
-
-@node Searching and replacing
 @section Searching and replacing
 
-With the Search command (@kbd{^F} or @kbd{^W}) you can search the
-current buffer for the occurrence of any string.  The default search
-mode is forward, case-insensitive, and for literal strings.  But one
-can search backwards by toggling @kbd{M-B}, search case sensitively
-with @kbd{M-C}, and interpret regular expressions in the search string
-with @kbd{M-R}.
+@table @asis
+@item @kbd{^F} (@key{F6}) and @kbd{^B}
+Search forward, or backward.
+@item @kbd{^G} (@kbd{M-F}, @kbd{M-W}) and @kbd{^D} (@kbd{M-B}, @kbd{M-Q})
+Find the next match, or the previous match.
+@item @kbd{^R} (@kbd{M-R})
+Replace text.  Each match can be replaced, skipped, replaced for all remaining
+matches, or the replacement can be cancelled.
+@end table
 
-With the Replace command (@kbd{M-R} or @kbd{^\}) you can replace
-a given string (or regular expression) with another string.
-When a regular expression contains fragments between parentheses,
-the replacement string can refer back to these fragments via
-@code{\1} to @code{\9}.
+While the search or replace prompt is open, @kbd{M-C} toggles case
+sensitivity, @kbd{M-R} toggles regular expressions, and @kbd{M-B} toggles
+searching backward.
 
-For each occurrence of the search string you are asked whether to
-replace it.  You can choose Yes (replace it), or No (skip this one),
-or All (replace all remaining occurrences without asking any more),
-or Cancel (stop with replacing, but replacements that have already
-been made will not be undone).
-
-If before a replacing session starts a region is marked, then
-only occurrences of the search string within the marked region
-will be replaced.
-
-A regular expression always covers just one line --- it cannot span
-multiple lines.  And neither a search string nor a replacement string
-can contain a newline (LF).
-
-@node Using the mouse
 @section Using the mouse
 
-When mouse support is enabled, a single mouse click places the cursor
-at the indicated position.  Clicking a second time in the same position
-toggles the mark.  Clicking in the two help lines executes the touched
-shortcut.  Clicking in the “scrollbar” scrolls the buffer to roughly
-the corresponding position.  And rolling the wheel scrolls the viewport
-instead of moving the cursor.
+The @code{mouse} option is on in the built-in defaults.  To turn it off, put
+@code{unset mouse} in @file{~/.edmerc}.  With the mouse on:
 
-To still be able to select text by dragging with the left button,
-or paste text with the middle button, hold down the Shift key during
-those actions.
+@itemize
+@item
+A click on one of the shortcuts in the help lines runs that shortcut.
+@item
+A click in the text moves the cursor to that spot.  A click where the cursor
+already is toggles the mark (see @ref{Editor basics}, under The mark).
+@item
+The scroll wheel scrolls the text by two lines for each notch.
+@end itemize
 
-The mouse works in the X Window System, and on the console when
-@command{gpm} is running.
-
-@node Anchors
 @section Anchors
 
-With @kbd{M-Ins} you can place an anchor (a kind of bookmark) at
-the current line.  With @kbd{M-PgUp} and @kbd{M-PgDn} you can jump
-to an anchor in the backward/forward direction.  This jumping wraps
-around at the top and bottom.
+An anchor marks a line, so that you can return to it later.  @kbd{M-Ins}
+places an anchor on the current line, or removes it if there is one.
+@kbd{M-PgUp} jumps back to the nearest anchor above the cursor, and
+@kbd{M-PgDn} jumps forward to the nearest anchor below it.
 
-When an operation removes a line with an anchor, the new line with the
-cursor inherits the anchor.  But after performing an operation on the
-entire buffer (like formatting it, piping it through a command, or
-doing an external spell check on it), any anchors that were present
-are gone.
+@section The mark
 
-When @option{--positionlog} or @code{set positionlog} is active, anchors
-are saved when the file is closed, and restored when the file is reopened.
+@kbd{^A} (or @kbd{M-A}) starts a marked region at the cursor.  Move the cursor
+to extend the region.  Press @kbd{^A} again to remove the mark.  When there is
+a marked region, cut, copy, write out, indent, and erase act on it.
 
-Anchors are visualized in the left margin if line numbers are active,
-and are always visualized (on the right-hand side) in the mini bar.
+@section The cutbuffer
 
-@node Macros
+@kbd{^X} (@key{F9}) cuts text, and @kbd{^C} copies it, into the cutbuffer.
+@kbd{^V} (@key{F10}) pastes the cutbuffer at the cursor.
+
+Cut and copy act on the marked region when there is one.  Without a mark, they
+act on the text from the cursor to the end of the line when @code{cutfromcursor}
+is on, as it is in the built-in defaults.  Without it, they act on the whole
+line.  To cut from the cursor to the end of the file, open the execute menu
+with @kbd{^E} and press @kbd{^T}.
+
+@kbd{^K} erases from the cursor to the end of the line, and @kbd{^U} erases
+from the start of the line to the cursor.  @kbd{M-Del} erases the marked
+region, or else the text from the cursor to the end of the line.  Erased text
+is not stored in the cutbuffer, and the erase can be undone.
+
 @section Macros
 
-To record a series of keystrokes that you need to perform many times,
-start the recording with @kbd{M-:}, carefully type the series of keystrokes,
-and then stop the recording by using @kbd{M-:} again.  The recorded result
-is called a keyboard macro.  You can replay this macro with @kbd{M-;},
-as many times as needed.
+@kbd{M-:} starts recording a macro, and pressing it again stops.  @kbd{M-;}
+plays back the last recorded macro.
 
-When you type @kbd{M-:} (recordmacro) by mistake, then type @kbd{M-:}
-again right away, to cancel the recording.  An existing macro is then
-not overwritten.
+A macro in an edmerc file is a quoted string of keys.  Text in braces is the
+name of a function, so @samp{@{mark@}} runs the mark function.  The built-in
+defaults bind @kbd{^K} and @kbd{^U} with macros, like this:
 
-Note: the recording and playback of keyboard macros works correctly only
-on a terminal emulator, not on a Linux console (VT), because the latter
-does not by default distinguish modified from unmodified cursor keys.
+@example
+bind ^K "@{mark@}@{end@}@{zap@}" main
+@end example
 
-@node Exit status
+@xref{Rebinding keys}.
+
 @section Exit status
 
-The exit status is @code{0} when @command{edme} finished normally,
-@code{1} when an invalid option or option argument was given,
-and @code{2} when the last open buffer was discarded
-(with @kbd{^O^Q} or @kbd{^X^Q}).
-
+@table @asis
+@item 0
+Normal exit.  Answering @kbd{N} at the save prompt also exits with status 0.
+@item 1
+A fatal error, such as an invalid option, or a configuration file that could
+not be used.
+@item 2
+Exit after discarding unsaved changes, by answering @kbd{^Q} (or @kbd{^X}, with
+@option{-/}) at the save prompt.
+@item 11
+A second fatal error happened while the first was being handled.
+@end table
 
 @node The help viewer
 @chapter The help viewer
 
-The built-in help in @command{edme} is available by pressing @kbd{^G}.
-It is fairly self-explanatory.  It documents the various parts of the
-editor and the available keystrokes.  Navigation is via the @kbd{^Y} (Page Up)
-and @kbd{^V} (Page Down) keys.  @kbd{^X} exits from the help viewer.
+Press @kbd{^H} (or @key{F1}) to open the help viewer.  It lists the shortcuts
+that are available, with a short description of each.  These keys work inside
+the viewer:
 
+@table @kbd
+@item ^H
+Close the help viewer.
+@item ^L
+Refresh the screen.
+@item ^F
+Search the help text.
+@item ^D
+Go to the previous match.
+@item ^G
+Go to the next match.
+@item ^P
+@itemx ^N
+Move up or down one line.
+@item PgUp
+@itemx PgDn
+Move up or down one screen.
+@item M-\
+Go to the first line.
+@item M-/
+Go to the last line.
+@end table
+
+The cursor is hidden in the help text unless @option{-g} (@option{--showcursor})
+is given.
 
 @node Command-line options
 @chapter Command-line options
 
-@command{edme} accepts the following options from the command line:
+Options can be given in the short or long form.  An option that takes a value
+is written with the value after it, for example @option{-T} @var{number}.
+
+@section Startup and files
 
 @table @option
-
-@item -A
-@itemx --smarthome
-Make the Home key smarter.  When Home is pressed anywhere but at the
-very beginning of non-whitespace characters on a line, the cursor jumps
-to that beginning (either forwards or backwards).  If the cursor is
-already at that position, it jumps to the true beginning of the line.
-
-@item -B
-@itemx --backup
-When saving a file, back up the previous version of it, using the current
-filename suffixed with a tilde (@code{~}).
-
-@item -C @var{directory}
-@itemx --backupdir=@var{directory}
-Make and keep not just one backup file, but make and keep a uniquely
-numbered one every time a file is saved --- when backups are enabled.
-The uniquely numbered files are stored in the specified directory.
-
-@item -D
-@itemx --boldtext
-For the interface, use bold instead of reverse video.
-This can be overridden for specific elements
-by setting the options @code{titlecolor}, @code{statuscolor},
-@code{promptcolor}, @code{minicolor}, @code{keycolor},
-@code{numbercolor}, and/or @code{selectedcolor} in your
-edmerc file.  @xref{@code{set keycolor}} for details.
-
-@item -E
-@itemx --tabstospaces
-Convert each typed tab to spaces --- to the number of spaces
-that a tab at that position would take up.
-(Note: pasted tabs are not converted.)
-
-@item -F
-@itemx --newbuffer
-Read a file into a new buffer by default.
-(The old form of this option, @option{--multibuffer}, is deprecated.)
-
-@item -G
-@itemx --locking
-Enable vim-style file locking when editing files.
-
-@item -H
-@itemx --historylog
-Save the last hundred search strings and replacement strings and
-executed commands, so they can be easily reused in later sessions.
-
 @item -I
 @itemx --ignorercfiles
-Start as a bare editor: don't read the built-in settings and syntaxes, nor the user's @file{~/.edmerc}.
-
-@item -J
-@itemx --guidestripe
-Draw a vertical stripe at the given column, to help judge the width of the
-text.  (The color of the stripe can be changed with @code{set stripecolor}
-in your edmerc file.)
-
-@item -K
-@itemx --rawsequences
-Interpret escape sequences directly, instead of asking @code{ncurses}
-to translate them.  (If you need this option to get some keys to work
-properly, it means that the terminfo terminal description that is used
-does not fully match the actual behavior of your terminal.  This can
-happen when you ssh into a BSD machine, for example.)
-Using this option disables @command{edme}'s mouse support.
-
-@item -L
-@itemx --nonewlines
-Don't automatically add a newline when a text does not end with one.
-(This can cause you to save non-POSIX text files.)
-
-@item -M
-@itemx --trimblanks
-Snip trailing whitespace from the wrapped line when text is justified.
-
-@item -N
-@itemx --noconvert
-Disable automatic conversion of files from DOS format.
-
-@item -O
-@itemx --bookstyle
-When justifying, treat any line that starts with whitespace as the
-beginning of a paragraph (unless auto-indenting is on).
-
-@item -P
-@itemx --positionlog
-For the 200 most recent files, log the last position of the cursor,
-and place it at that position again upon reopening such a file.
-Also save and restore the positions of any anchors.
-
-@item -Q "@var{regex}"
-@itemx --quotestr="@var{regex}"
-Set the regular expression for matching the quoting part of a line.
-The default value is "@t{^([@w{ }\t]*([!#%:;>|@}]|//))+}".
-(Note that @code{\t} stands for a literal Tab character.)
-This makes it possible to rejustify blocks of quoted text when composing
-email, and to rewrap blocks of line comments when writing source code.
-
-@item -R
-@itemx --restricted
-Read and write only the file (or files) specified on the command line.
-This means: don't read or write the history files; don't allow suspending;
-don't allow spell checking; don't allow executing any command in the shell;
-don't allow the current buffer to be saved under a different name; don't
-allow appending or prepending to any file; and don't make backup files.
-
-As an exception, before the specified file or files, the edmerc settings are
-read, to allow customization.  If customization should not be allowed,
-use option @option{-I} (@option{--ignorercfiles}) as well.
-
-When no file is specified on the command line, restricted mode
-allows you to save the contents that you type into the new buffer
-under any name, except that existing files may not be overwritten.
-
-Restricted mode can also be activated by invoking @command{edme} with
-a name beginning with @code{r} (for example: @command{redme}).
-
-@item -S
-@itemx --softwrap
-Display over multiple screen rows lines that exceed the screen's width.
-(You can make this soft-wrapping occur at whitespace instead of rudely at
-the screen's edge, by using also @code{--atblanks}.)
-
-@item -T @var{number}
-@itemx --tabsize=@var{number}
-Set the displayed tab length to @var{number} columns.  The value of
-@var{number} must be greater than 0.  The default value is @t{8}.
-
-@item -U
-@itemx --quickblank
-Make status-bar messages disappear after 1 keystroke instead of after 20.
-Note that option @option{-c} (@option{--constantshow}) overrides this.
-When option @option{--minibar} or @option{--zero} is in effect,
-@option{--quickblank} makes a message disappear after
-0.8 seconds instead of after the default 1.5 seconds.
-
-@item -V
-@itemx --version
-Show the current version number and exit.
-
-@item -W
-@itemx --wordbounds
-Detect word boundaries differently by treating punctuation
-characters as parts of words.
-
-@item -X "@var{characters}"
-@itemx --wordchars="@var{characters}"
-Specify which other characters (besides the normal alphanumeric ones)
-should be considered as parts of words.  When using this option, you
-probably want to omit @option{-W} (@option{--wordbounds}).
-
-@item -Y @var{name}
-@itemx --syntax=@var{name}
-Specify the syntax to be used for highlighting.
-@xref{Syntax highlighting} for more info.
-
-@item -Z
-@itemx --zap
-Let an unmodified @kbd{Backspace} or @kbd{Delete} erase the marked region
-(instead of a single character, and without affecting the cutbuffer).
-
-@item -a
-@itemx --atblanks
-When doing soft line wrapping, wrap lines at whitespace
-instead of always at the edge of the screen.
-
-@item -c
-@itemx --constantshow
-Constantly report the cursor position (line number, column number,
-and character number) on the status bar.
-Note that this overrides option @option{-U} (@option{--quickblank}).
-
-@item -d
-@itemx --rebinddelete
-Interpret the @kbd{Delete} and @kbd{Backspace} keys differently so that
-both work properly.  You should only use this option when on your system
-either @kbd{Backspace} acts like Delete or @kbd{Delete} acts like Backspace.
-
-@item -e
-@itemx --emptyline
-Do not use the line below the title bar, leaving it entirely blank.
+Do not read any edmerc file.  The built-in defaults are still used.
 
 @item -f @var{file}
 @itemx --rcfile=@var{file}
-Read only this @var{file} for setting edme's options, instead of reading
-the user's @file{~/.edmerc} file.  The built-in settings still apply.
-
-@item -g
-@itemx --showcursor
-Make the cursor visible in the help viewer.  Useful for braille users
-and people with poor vision.
-
-@item -h
-@itemx --help
-Show a summary of command-line options and exit.
-
-@item -i
-@itemx --autoindent
-Automatically indent a newly created line to the same number of tabs
-and/or spaces as the previous line.
-
-@item -j
-@itemx --jumpyscrolling
-Scroll the buffer contents per half-screen instead of per line.
-
-@item -k
-@itemx --cutfromcursor
-Make the 'Cut Text' command (normally @kbd{^K}) cut from the current cursor
-position to the end of the line, instead of cutting the entire line.
-
-@item -l
-@itemx --linenumbers
-Display line numbers to the left of the text area.
-(Any line with an anchor additionally gets a mark in the margin.)
-
-@item -m
-@itemx --mouse
-Enable mouse support.  This means: a click in the edit window places
-the cursor, two clicks at the same spot toggle the mark, a click in the
-help lines executes the touched shortcut, a click in the “scrollbar”
-scrolls the buffer to roughly that position, and rolling the wheel
-scrolls the viewport instead of moving the cursor.  (The mouse works
-in the X Window System, and on the console when @command{gpm} is running.
-Under X, text can still be selected through dragging by holding down
-the Shift key.)
-
-@item -n
-@itemx --noread
-Treat any name given on the command line as a new file.  This allows
-@command{edme} to write to named pipes: it starts with a blank buffer,
-and writes to the pipe when the user saves the “file”.  This way
-@command{edme} can be used as an editor in combination with for instance
-@command{gpg} without having to write sensitive data to disk first.
-
-@item -p
-@itemx --preserve
-Preserve the @kbd{^S} (XOFF) and @kbd{^Q} (XON) sequences so that
-data being sent to the terminal can be stopped and resumed.
-Note that option @option{-/} (@option{--modernbindings}) overrides this.
-
-@item -q
-@itemx --indicator
-Display a “scrollbar” on the righthand side of the edit window.
-It shows the position of the viewport in the buffer
-and how much of the buffer is covered by the viewport.
-
-@item -r @var{number}
-@itemx --fill=@var{number}
-Set the target width for justifying at this
-@var{number} of columns.  If the value is 0 or less, wrapping occurs
-at the width of the screen minus @var{number} columns, allowing the wrap
-point to vary along with the width of the screen if the screen is resized.
-The default value is @t{-8}.
-
-@anchor{@option{--speller}}
-@item -s "@var{program} [@var{argument} @dots{}]"
-@itemx --speller="@var{program} [@var{argument} @dots{}]"
-Use the given program to do spell checking and correcting.  By default,
-@command{edme} uses the command specified in the @env{SPELL} environment
-variable.  If @env{SPELL} is not set, and @option{--speller} is
-not specified either, then @command{edme} uses its own interactive spell
-corrector, which requires either @command{hunspell} or GNU @command{spell}
-to be installed.
-
-@item -t
-@itemx --saveonexit
-Save a changed buffer without prompting (when exiting with @kbd{^X}).
-This can be handy when @command{edme} is used as the composer of an
-email program.
-
-@item -u
-@item --unix
-Save a file by default in Unix format.  This overrides edme's
-default behavior of saving a file in the format that it had.
-(This option has no effect when you also use @option{--noconvert}.)
-
-@item -v
-@itemx --view
-Don't allow the contents of the file to be altered: read-only mode.
-This mode allows the user to open also other files for viewing,
-unless @option{--restricted} is given too.
-(Note that this option should NOT be used in place of correct
-file permissions to implement a read-only file.)
-
-@item -x
-@itemx --nohelp
-Expert mode: don't show the two help lines at the bottom of the screen.
-This affects the location of the status bar as well, as in Expert mode it
-is located at the very bottom of the editor.
-
-Note: When accessing the help system, Expert mode is temporarily
-disabled to display the help-system navigation keys.
-
-@item -y
-@itemx --afterends
-Make @kbd{Ctrl+Right} and @kbd{Ctrl+Delete} stop at word ends
-instead of beginnings.
+Read only @var{file} as the configuration, instead of @file{~/.edmerc}.  The
+built-in defaults still apply, and a missing file is an error.
 
 @item -z
 @itemx --listsyntaxes
-List the names of the available syntaxes and exit.
+List the names of the syntaxes that are built in, then exit.
+
+@item -Y @var{name}
+@itemx --syntax=@var{name}
+Use the syntax named @var{name} for coloring, instead of choosing one by file
+name.
+
+@item -R
+@itemx --restricted
+Restrict access to the file system.  See @command{redme}.
+
+@item -n
+@itemx --noread
+Do not read the file; only write it.
+
+@item -F
+@itemx --newbuffer
+Open a file as a new buffer by default.
+
+@item -B
+@itemx --backup
+Save a backup of each file, named @file{@var{file}~}, when it is saved.
+
+@item -C @var{dir}
+@itemx --backupdir=@var{dir}
+Save backups in @var{dir}, under unique names.
+
+@item -G
+@itemx --locking
+Use vim-style lock files (@file{.@var{name}.swp}) to warn about other editors.
+
+@item -t
+@itemx --saveonexit
+Save modified buffers on exit, without asking.
+
+@item -u
+@itemx --unix
+Save files in Unix format by default.
+
+@item -N
+@itemx --noconvert
+Do not convert files from DOS or Mac format.
 
 @item -@@
 @itemx --colonparsing
-When a filename given on the command line ends in a colon plus digits
-and this filename does not exist, then snip the colon plus digits and
-understand the digits as a line number.  If the trimmed filename does
-not exist either, then repeat the process and understand the obtained
-two numbers as line and column number.  But if the doubly trimmed
-filename does not exist either, then forget the trimming and accept
-the original filename as is.  To disable this colon parsing for some
-file, use @code{+1} or similar before the relevant filename.
+Accept @var{filename}:@var{linenumber} on the command line.
+
+@item -v
+@itemx --view
+View mode: the file cannot be changed.
+
+@item -p
+@itemx --preserve
+Pass the XON (^Q) and XOFF (^S) keys through to the terminal, instead of using
+them as shortcuts.
+
+@item -K
+@itemx --rawsequences
+Fix confusion between the numeric keypad keys.
+
+@item -d
+@itemx --rebinddelete
+Fix confusion between the Backspace and Delete keys.
+@end table
+
+@section Display
+
+@table @option
+@item -l
+@itemx --linenumbers
+Show line numbers in front of the text.
+
+@item -c
+@itemx --constantshow
+Always show the cursor position.
+
+@item -q
+@itemx --indicator
+Show a position and portion indicator in the bar.
 
 @item -%
 @itemx --stateflags
-Use the top-right corner of the screen for showing some state flags:
-@code{I} when auto-indenting, @code{M} when the mark is on,
-@code{R} when recording a macro, and @code{S} when soft-wrapping.
-When the buffer is modified, a star (@code{*}) is shown after the
-filename in the center of the title bar.
+Show some editor states in the title bar.
 
 @item -_
 @itemx --minibar
-Suppress the title bar and instead show information about
-the current buffer at the bottom of the screen, in the space
-for the status bar.  In this “mini bar” the filename is shown
-on the left, followed by an asterisk if the buffer has been modified.
-On the right are displayed the current line and column number, the
-code of the character under the cursor (in Unicode format: U+xxxx),
-the same flags as are shown by @code{--stateflags}, and a percentage
-that expresses how far the cursor is into the file (linewise).
-When a file is loaded or saved, and also when switching between buffers,
-the number of lines in the buffer is displayed after the filename.
-This number is cleared upon the next keystroke, or replaced with an
-[i/n] counter when multiple buffers are open.
-The line plus column numbers and the character code are displayed only when
-@code{--constantshow} is used, and can be toggled on and off with @kbd{M-C}.
-The state flags are displayed only when @code{--stateflags} is used.
+Show a feedback bar at the bottom of the screen.
+
+@item -U
+@itemx --quickblank
+Wipe the status bar upon the next keystroke.
 
 @item -0
 @itemx --zero
-Hide all elements of the interface (title bar, status bar, and help lines)
-and use all rows of the terminal for showing the contents of the buffer.
-The status bar appears only when there is a significant message,
-and disappears after 1.5 seconds or upon the next keystroke.
-With @kbd{M-Z} the title bar plus status bar can be toggled.
-With @kbd{M-X} the help lines.
+Hide all bars and use the whole terminal for text.
+
+@item -x
+@itemx --nohelp
+Do not show the two help lines.
+
+@item -e
+@itemx --emptyline
+Keep the line below the title bar empty.
+
+@item -g
+@itemx --showcursor
+Show the cursor in the help text.
+
+@item -D
+@itemx --boldtext
+Use bold instead of reverse video for the text highlights.
+
+@item -J @var{number}
+@itemx --guidestripe=@var{number}
+Show a guiding bar at column @var{number}.
+
+@item -S
+@itemx --softwrap
+Display overlong lines on more than one row.
+
+@item -a
+@itemx --atblanks
+When soft-wrapping, wrap at whitespace.
+
+@item -j
+@itemx --jumpyscrolling
+Scroll by half a screen, not by one line.
 
 @item -1
 @itemx --solosidescroll
-When the cursor approaches the right edge of the edit window, scroll only the
-current line sideways by a large amount, instead of scrolling all visible lines
-sideways by just the amount needed to keep the cursor in view.
-This latter whole-window smooth sideways scrolling is the new default behavior.
-The single-line jerky sideways scrolling enabled by this option was the old
-behavior --- the only behavior that @command{edme} knew.
+Scroll only the current line sideways.
 
-@item -/
-@itemx --modernbindings
-Use key bindings similar to the ones that most modern programs use:
-@kbd{^X} cuts, @kbd{^C} copies, @kbd{^V} pastes,
-@kbd{^Z} undoes, @kbd{^Y} redoes,
-@kbd{^F} searches forward, @kbd{^G} searches next,
-@kbd{^S} saves, @kbd{^O} opens a file, @kbd{^Q} quits,
-and (when the terminal permits) @kbd{^H} shows help.
-Furthermore, @kbd{^A} sets the mark, @kbd{^B} searches backward,
-@kbd{^D} searches previous, @kbd{^R} makes replacements,
-@kbd{^P} shows the position, @kbd{^T} goes to a line,
-@kbd{^W} writes out a file, and @kbd{^E} executes a command.
-Note that this overrides option @option{-p} (@option{--preserve}).
+@item -W
+@itemx --wordbounds
+Detect word boundaries more accurately.
 
+@item -X @var{string}
+@itemx --wordchars=@var{string}
+Treat the characters in @var{string} as parts of words.
+
+@item -y
+@itemx --afterends
+Make @kbd{^Right} stop at word ends.
+
+@item -s @var{program}
+@itemx --speller=@var{program}
+Use @var{program} for spell checking, instead of the built-in checker.
 @end table
 
-@sp 1
-Suspension is enabled by default, reachable via @kbd{^T^Z}.
-(If you want a plain @kbd{^Z} to suspend edme, add
-@code{bind ^Z suspend main} to your @file{~/.edmerc}.)
+@section Editing
 
+@table @option
+@item -A
+@itemx --smarthome
+Make the Home key go to the first non-blank character first.
+
+@item -i
+@itemx --autoindent
+Indent each new line like the line above it.
+
+@item -E
+@itemx --tabstospaces
+Convert typed tabs to spaces.
+
+@item -T @var{number}
+@itemx --tabsize=@var{number}
+Make a tab @var{number} columns wide.
+
+@item -r @var{number}
+@itemx --fill=@var{number}
+Justify to a line width of @var{number} columns.
+
+@item -M
+@itemx --trimblanks
+Remove trailing spaces when justifying.
+
+@item -L
+@itemx --nonewlines
+Do not add a newline at the end of a file that lacks one.
+
+@item -O
+@itemx --bookstyle
+Treat leading whitespace as the start of a new paragraph.
+
+@item -Q @var{regex}
+@itemx --quotestr=@var{regex}
+Use @var{regex} to recognize the quoting prefix of a line when justifying.
+
+@item -Z
+@itemx --zap
+Let Backspace and Delete erase a marked region.
+
+@item -k
+@itemx --cutfromcursor
+Cut from the cursor to the end of the line, not the whole line.
+
+@item -m
+@itemx --mouse
+Enable mouse support.
+@end table
+
+@section Keys
+
+@table @option
+@item -/
+@itemx --modernbindings
+Use the more widely known key bindings, for example @kbd{^S} to save and
+@kbd{^F} to search.
+@end table
+
+@section Information
+
+@table @option
+@item -h
+@itemx --help
+Show the list of options and exit.
+
+@item -V
+@itemx --version
+Show the version and exit.
+@end table
+
+The @option{-H} (@option{--historylog}) and @option{-P} (@option{--positionlog})
+options are only present in builds made with @option{-DENABLE_HISTORIES=ON}.
+See @ref{Building and its options}.
 
 @node Feature toggles
 @chapter Feature toggles
 
-Toggles allow you to change certain aspects of the editor while you are
-editing, aspects that you would normally specify via command-line options
-or edmerc options.  Each toggle can be flicked via a Meta-key combination
---- the @kbd{Meta} key is normally the @kbd{Alt} key (@pxref{Commands}
-for more details).  The following global toggles are available:
+The keys below switch an option on or off while editing.  Each key is followed
+by the matching option, with its command-line form in parentheses.
 
-@sp 1
-@table @code
-
-@item Constant Cursor Position Display
-@kbd{M-C} toggles the @option{-c} (@option{--constantshow}) command-line option.
-
-@item Smart Home Key
-@kbd{M-H} toggles the @option{-A} (@option{--smarthome}) command-line option.
-
-@item Auto Indent
-@kbd{M-I} toggles the @option{-i} (@option{--autoindent}) command-line option.
-
-@item Cut From Cursor To End-of-Line
-@kbd{M-K} toggles the @option{-k} (@option{--cutfromcursor}) command-line option.
-
-@item Mouse Support
-@kbd{M-M} toggles the @option{-m} (@option{--mouse}) command-line option.
-
-@item Line Numbers
-@kbd{M-N} toggles the @option{-l} (@option{--linenumbers}) command-line option.
-
-@item Tabs To Spaces
-@kbd{M-O} toggles the @option{-E} (@option{--tabstospaces}) command-line option.
-
-@item Whitespace Display
-@kbd{M-P} toggles the displaying of whitespace (@pxref{Whitespace}).
-
-@item Soft Wrapping
-@kbd{M-S} toggles the @option{-S} (@option{--softwrap}) command-line option.
-
-@item Expert
-@kbd{M-X} toggles the @option{-x} (@option{--nohelp}) command-line option.
-
-@item Syntax Coloring
-@kbd{M-Y} toggles syntax coloring, when your edmerc defines syntaxes
-(@pxref{Syntax highlighting}).
-
-@item Hidden Interface
-@kbd{M-Z} toggles the @option{-0} (@option{--zero}) command-line option,
-but without the @option{-x} (@option{--nohelp}) part.  That is: it toggles
-just the title bar plus status bar (or the combined mini bar plus status bar),
-not the help lines.  The latter are toggled with @kbd{M-X}.
-
+@table @kbd
+@item M-Z
+Hidden interface (@option{-0}, @option{--zero}).
+@item M-X
+Show or hide the help lines (@option{-x}, @option{--nohelp}).
+@item M-C
+Constantly show the cursor position (@option{-c}, @option{--constantshow}).
+@item M-N
+Line numbers (@option{-l}, @option{--linenumbers}).
+@item M-P
+Show whitespace (the @code{whitespacedisplay} setting in an edmerc file).
+@item M-Y
+Color syntax highlighting (turns off @code{nosyntax}).
+@item M-S
+Soft wrapping of long lines (@option{-S}, @option{--softwrap}).
+@item M-O
+Convert typed tabs to spaces (@option{-E}, @option{--tabstospaces}).
+@item M-I
+Automatic indent (@option{-i}, @option{--autoindent}).
+@item M-H
+Smart Home key (@option{-A}, @option{--smarthome}).
+@item M-K
+Cut to the end of the line (@option{-k}, @option{--cutfromcursor}).
+@item M-M
+Mouse support (@option{-m}, @option{--mouse}).
 @end table
-
 
 @node Edmerc files
 @chapter Edmerc files
 
-Edmerc files can be used to configure @command{edme} to your liking
-without using command-line options.  The settings, syntax highlighting,
-and key bindings that ship with @command{edme} are built into the binary,
-so no system-wide file is needed.  During startup @command{edme}
-loads these built-in settings first, then reads the user-specific file
-@file{~/.edmerc}, if it exists.
-However, if @option{--rcfile} is given, @command{edme} reads just the
-specified settings file in place of @file{~/.edmerc}; the built-in
-settings still apply.  With @option{--ignorercfiles} (@option{-I})
-@command{edme} reads neither the built-in settings nor any file.
+@command{edme} starts with a set of defaults that are built into the program.
+They come from the sample file @file{doc/sample.edmerc} in the source tree, and
+are compiled in at build time.  After that, @command{edme} reads the user file,
+@file{~/.edmerc}, if it exists.  Each line of the user file replaces the
+built-in setting it names, so the user file only needs the settings that differ
+from the defaults.
 
-An edmerc file can contain @command{set} and @command{unset} commands for
-various options (@pxref{Settings}).  It can also contain commands that
-define syntax highlighting (@pxref{Syntax highlighting}) and commands
-that rebind keys (@ref{Rebinding keys}).  Each command should be on a
-separate line, and all commands should be written in lowercase.
+Each line holds one command.  A line whose first non-blank character is
+@samp{#} is a comment, and blank lines are ignored.  An argument that starts
+with a double quote ends at the last double quote on the line, so it can
+contain spaces.  Lines are read in order, so a later line overrides an earlier
+one.
 
-Options that do not take an argument are unset by default.  So using
-the @code{unset} command is only needed when wanting to override a
-setting from the built-in defaults in your own edmerc file.  Options that
-take an argument cannot be unset, but can be assigned the empty string.
+@section Commands
 
-Any command-line option overrides its edmerc setting, of course.
+@table @code
+@item set @var{name} [@var{value}]
+Turn on a flag, or give a value to a value option.
+@item unset @var{name}
+Turn off a flag.  A value option cannot be unset.
+@item bind @var{key} @var{function} @var{menu}
+Attach a key to a function, or to a macro, in one menu.
+@item unbind @var{key} @var{menu}
+Remove the binding of a key in one menu.
+@item syntax, header, color, icolor, comment, tabgives, linter, formatter, extendsyntax, include
+Define syntax highlighting, or read more files.  See @ref{Syntax highlighting}.
+@end table
 
-Quotes inside the @var{characters} parameters below should not be escaped.
-The last double quote on the line will be seen as the closing quote.
+A flag is turned on with @code{set} and off with @code{unset}.  For example:
 
-@menu
-* Settings::
-* Syntax highlighting::
-* Rebinding keys::
-@end menu
+@example
+set linenumbers
+unset nohelp
+@end example
+
+@section Files
+
+@table @file
+@item ~/.edmerc
+The user configuration file.  Its name can be changed at build time with
+@option{-DALTRCNAME}; see @ref{Building and its options}.  The name is used
+exactly as given, so @option{-DALTRCNAME=foo} gives @file{~/foo}, not
+@file{~/.foo}.
+@item ~/.edme/
+The directory for search histories and cursor positions, in builds with
+histories turned on.
+@item doc/sample.edmerc
+The built-in defaults.  The file is compiled into @command{edme} at build time.
+@end table
+
+The @option{-f} option uses a different file in place of @file{~/.edmerc}.  The
+@option{-I} option skips the user file.  In both cases the built-in defaults are
+still loaded.  If the file named by @option{-f} does not exist, @command{edme}
+stops.
+
+@section Errors
+
+If a line cannot be read, @command{edme} skips it and goes on.  The problems are
+printed to standard error when @command{edme} exits, not when it starts.
+
+@section Example
+
+A short user file that changes a few built-in settings:
+
+@example
+# Use 4-column tabs and keep the help lines.
+set tabsize 4
+unset nohelp
+
+# Justify and hard-wrap at 72 columns.
+set fill 72
+
+# Search with F13, which has no default binding.
+bind F13 whereis main
+@end example
 
 @node Settings
-@section Settings
+@chapter Settings
 
-The supported settings in an edmerc file are:
+A setting is either a flag or a value.  A flag is turned on with @code{set} and
+off with @code{unset}.  A value is given with @code{set} and the value, and a
+value cannot be unset.  The command-line form of each setting, where there is
+one, is shown in parentheses.
+
+@section Editing flags
 
 @table @code
-
-@item set afterends
-Make @kbd{Ctrl+Right} and @kbd{Ctrl+Delete} stop at word ends
-instead of beginnings.
-
-@item set allow_insecure_backup
-When backing up files, allow the backup to succeed even if its
-permissions can't be (re)set due to special OS considerations.
-You should NOT enable this option unless you are sure you need it.
-
-@item set arrowcolor [bold,][italic,]@var{fgcolor},@var{bgcolor}
-Use this color combination for the continuation markers @samp{<} and @samp{>}
-that are shown at the edge of the terminal when a line continues offscreen.
-@xref{@code{set keycolor}} for valid color names.
-
-@item set atblanks
-When soft line wrapping is enabled, make it wrap lines at blank characters
-(tabs and spaces) instead of always at the edge of the screen.
-
-@item set autoindent
-Automatically indent a newly created line to the same number of tabs
-and/or spaces as the previous line.
-
-@item set backup
-When saving a file, back up the previous version of it, using the current
-filename suffixed with a tilde (@code{~}).
-
-@item set backupdir "@var{directory}"
-Make and keep not just one backup file, but make and keep a uniquely
-numbered one every time a file is saved --- when backups are enabled
-with @code{set backup} or @option{--backup} or @option{-B}.
-The uniquely numbered files are stored in the specified directory.
-
-@item set boldtext
-Use bold instead of reverse video for the title bar, status bar,
-prompt bar, mini bar, key combos, line numbers, and selected text.
-This can be overridden by setting the options @code{titlecolor},
-@code{statuscolor}, @code{promptcolor}, @code{minicolor},
-@code{keycolor}, @code{numbercolor}, and/or @code{selectedcolor}.
-
-@item set bookstyle
-When justifying, treat any line that starts with whitespace as the
-beginning of a paragraph (unless auto-indenting is on).
-
-@item set brackets "@var{characters}"
-Set the characters treated as closing brackets when justifying
-paragraphs.  This may not include blank characters.  Only closing
-punctuation (see @code{set punct}), optionally followed by the specified
-closing brackets, can end sentences.  The default value is
-"@t{"')>]@}}".
-
-@item set casesensitive
-Do case-sensitive searches by default.
-
-@item set colonparsing
-When a filename given on the command line ends in a colon plus digits
-and this filename does not exist, then snip the colon plus digits and
-understand the digits as a line number.  If the trimmed filename does
-not exist either, then repeat the process and understand the obtained
-two numbers as line and column number.  But if the doubly trimmed
-filename does not exist either, then forget the trimming and accept
-the original filename as is.  To disable this colon parsing for some
-file, use @code{+1} or similar before the relevant filename.
-
-@item set constantshow
-Constantly report the cursor position on the status bar.
-Note that this overrides @option{quickblank}.
-
-@item set cutfromcursor
-Use cut-from-cursor-to-end-of-line by default, instead of cutting the whole line.
-
-@item set emptyline
-Do not use the line below the title bar, leaving it entirely blank.
-
-@item set errorcolor [bold,][italic,]@var{fgcolor},@var{bgcolor}
-Use this color combination for the status bar when an error message is displayed.
-The default value is @t{bold,white,red}.
-@xref{@code{set keycolor}} for valid color names.
-
-@item set fill @var{number}
-Set the target width for justifying at this
-@var{number} of columns.  If the value is 0 or less, wrapping occurs
-at the width of the screen minus @var{number} columns, allowing the wrap
-point to vary along with the width of the screen if the screen is resized.
-The default value is @t{-8}.
-
-@item set functioncolor [bold,][italic,]@var{fgcolor},@var{bgcolor}
-Use this color combination for the concise function descriptions
-in the two help lines at the bottom of the screen.
-@xref{@code{set keycolor}} for valid color names.
-
-@item set guidestripe @var{number}
-Draw a vertical stripe at the given column, to help judge the width of the
-text.  (The color of the stripe can be changed with @code{set stripecolor}.)
-
-@item set historylog
-Save the last hundred search strings and replacement strings and
-executed commands, so they can be easily reused in later sessions.
-
-@item set indicator
-Display a “scrollbar” on the righthand side of the edit window.
-It shows the position of the viewport in the buffer
-and how much of the buffer is covered by the viewport.
-
-@item set jumpyscrolling
-Scroll the buffer contents per half-screen instead of per line.
-
-@anchor{@code{set keycolor}}
-@item set keycolor [bold,][italic,]@var{fgcolor},@var{bgcolor}
-Use this color combination for the shortcut key combos
-in the two help lines at the bottom of the screen.
-Valid names for the foreground and background colors are:
-@code{red}, @code{green}, @code{blue},
-@code{magenta}, @code{yellow}, @code{cyan},
-@code{white}, and @code{black}.
-Each of these eight names may be prefixed with the word
-@code{light} to get a brighter version of that color.
-The word @code{grey} or @code{gray} may be used
-as a synonym for @code{lightblack}.
-On a Linux console, @code{light} does not have
-any effect for a background color.
-
-On terminal emulators that can do at least 256 colors,
-other valid (but unprefixable) color names are:
-@code{pink}, @code{purple}, @code{mauve},
-@code{lagoon}, @code{mint}, @code{lime},
-@code{peach}, @code{orange}, @code{latte},
-@code{rosy}, @code{beet}, @code{plum}, @code{sea},
-@code{sky}, @code{slate}, @code{teal}, @code{sage},
-@code{brown}, @code{ocher}, @code{sand}, @code{tawny},
-@code{brick}, @code{crimson}, and @code{normal}
---- where @code{normal} means the default foreground or background color.
-On such emulators, the color may also be specified as a three-digit hexadecimal
-number prefixed with @code{#}, with the digits representing the amounts of red,
-green, and blue, respectively.  This tells @command{edme} to select from the
-available palette the color that approximates the given values.
-
-Either @var{fgcolor} or ,@var{bgcolor} may be left out,
-and the pair may be preceded by @code{bold} and/or @code{italic}
-(separated by commas) to get a bold and/or slanting typeface,
-if your terminal can do those.
-
-@item set linenumbers
-Display line numbers to the left of the text area.
-(Any line with an anchor additionally gets a mark in the margin.)
-
-@item set locking
-Use vim-style lock-files when editing files.
-
-@anchor{@code{set matchbrackets}}
-@item set matchbrackets "@var{characters}"
-Specify the opening and closing brackets that can be found by bracket
-searches.  This may not include blank characters.  The opening set must
-come before the closing set, and the two sets must be in the same order.
-The default value is "@t{(<[@{)>]@}}".
-
-@item set minibar
-Suppress the title bar and instead show information about
-the current buffer at the bottom of the screen, in the space
-for the status bar.  In this “mini bar” the filename is shown
-on the left, followed by an asterisk if the buffer has been modified.
-On the right are displayed the current line and column number, the
-code of the character under the cursor (in Unicode format: U+xxxx),
-the same flags as are shown by @code{set stateflags}, and a percentage
-that expresses how far the cursor is into the file (linewise).
-When a file is loaded or saved, and also when switching between buffers,
-the number of lines in the buffer is displayed after the filename.
-This number is cleared upon the next keystroke, or replaced with an
-[i/n] counter when multiple buffers are open.
-The line plus column numbers and the character code are displayed only when
-@code{set constantshow} is used, and can be toggled on and off with @kbd{M-C}.
-The state flags are displayed only when @code{set stateflags} is used.
-
-@item set minicolor [bold,][italic,]@var{fgcolor},@var{bgcolor}
-Use this color combination for the mini bar.
-(When this option is not specified, the colors of the title bar are used.)
-@xref{@code{set keycolor}} for valid color names.
-
-@item set modernbindings
-Use key bindings similar to the ones that most modern programs use:
-@kbd{^X} cuts, @kbd{^C} copies, @kbd{^V} pastes,
-@kbd{^Z} undoes, @kbd{^Y} redoes,
-@kbd{^F} searches forward, @kbd{^G} searches next,
-@kbd{^S} saves, @kbd{^O} opens a file, @kbd{^Q} quits,
-and (when the terminal permits) @kbd{^H} shows help.
-Furthermore, @kbd{^A} sets the mark, @kbd{^B} searches backward,
-@kbd{^D} searches previous, @kbd{^R} makes replacements,
-@kbd{^P} shows the position, @kbd{^T} goes to a line,
-@kbd{^W} writes out a file, and @kbd{^E} executes a command.
-When used, this option must be put near the beginning of
-your @file{~/.edmerc} file, before any @code{bind} command.
-(Note that this overrides option @option{preserve}.)
-
-@item set mouse
-Enable mouse support, so that mouse clicks can be used to place the
-cursor, set the mark (with two clicks), or execute shortcuts.
-
-@item set newbuffer
-When reading in a file with @kbd{^R}, put it in a new buffer by default.
-(The old form of this option, @code{set multibuffer}, is deprecated.)
-
-@item set noconvert
-Don't convert files from DOS format.
-
-@item set nohelp
-Don't display the help lists at the bottom of the screen.
-
-@item set nonewlines
-Don't automatically add a newline when a text does not end with one.
-(This can cause you to save non-POSIX text files.)
-
-@item set numbercolor [bold,][italic,]@var{fgcolor},@var{bgcolor}
-Use this color combination for line numbers.
-@xref{@code{set keycolor}} for valid color names.
-
-@item set positionlog
-Save the positions of cursor and anchors between editing sessions.
-These positions are remembered for the 200 most-recently edited files.
-
-@item set preserve
-Preserve the XOFF and XON sequences (@kbd{^S} and @kbd{^Q}) so that
-they are caught by the terminal (stopping and resuming the output).
-
-@item set promptcolor [bold,][italic,]@var{fgcolor},@var{bgcolor}
-Use this color combination for the prompt bar.
-(When this option is not specified, the colors of the title bar are used.)
-@xref{@code{set keycolor}} for valid color names.
-
-@item set punct "@var{characters}"
-Set the characters treated as closing punctuation when justifying
-paragraphs.  This may not include blank characters.  Only the
-specified closing punctuation, optionally followed by closing brackets
-(see @code{set brackets}), can end sentences.
-The default value is "@t{!.?}".
-
-@item set quickblank
-Make status-bar messages disappear after 1 keystroke instead of after 20.
-Note that option @option{constantshow} overrides this.
-When option @option{minibar} or @option{zero} is in effect,
-@option{quickblank} makes a message disappear after
-0.8 seconds instead of after the default 1.5 seconds.
-
-@item set quotestr "@var{regex}"
-Set the regular expression for matching the quoting part of a line.
-The default value is "@t{^([@w{ }\t]*([!#%:;>|@}]|//))+}".
-(Note that @code{\t} stands for a literal Tab character.)
-This makes it possible to rejustify blocks of quoted text when composing
-email, and to rewrap blocks of line comments when writing source code.
-
-@item set rawsequences
-Interpret escape sequences directly, instead of asking @code{ncurses}
-to translate them.  (If you need this option to get some keys to work
-properly, it means that the terminfo terminal description that is used
-does not fully match the actual behavior of your terminal.  This can
-happen when you ssh into a BSD machine, for example.)
-Using this option disables @command{edme}'s mouse support.
-
-@item set rebinddelete
-Interpret the @kbd{Delete} and @kbd{Backspace} keys differently so that
-both work properly.  You should only use this option when on your system
-either @kbd{Backspace} acts like Delete or @kbd{Delete} acts like Backspace.
-
-@item set regexp
-Do regular-expression searches by default.
-Regular expressions in @command{edme} are of the extended type (ERE).
-
-@item set saveonexit
-Save a changed buffer automatically on exit (@kbd{^X}); don't prompt.
-
-@item set scrollercolor @var{fgcolor},@var{bgcolor}
-Use this color combination for the indicator alias “scrollbar”.
-@xref{@code{set keycolor}} for valid color names.
-
-@item set selectedcolor [bold,][italic,]@var{fgcolor},@var{bgcolor}
-Use this color combination for selected text.
-@xref{@code{set keycolor}} for valid color names.
-
-@item set showcursor
-Show the cursor in the help viewer, to aid braille users and people with
-poor vision.
-
-@item set smarthome
-Make the Home key smarter.  When Home is pressed anywhere but at the
-very beginning of non-whitespace characters on a line, the cursor jumps
-to that beginning (either forwards or backwards).  If the cursor is
-already at that position, it jumps to the true beginning of the line.
-
-@item set softwrap
-Display lines that exceed the screen's width over multiple screen lines.
-(You can make this soft-wrapping occur at whitespace instead of rudely at
-the screen's edge, by using also @code{set atblanks}.)
-
-@item set solosidescroll
-When the cursor approaches the right edge of the edit window, scroll only the
-current line sideways by a large amount, instead of scrolling all visible lines
-sideways by just the amount needed to keep the cursor in view.
-This latter whole-window smooth sideways scrolling is the new default behavior.
-The single-line jerky sideways scrolling enabled by this option was the old
-behavior --- the only behavior that @command{edme} knew.
-
-@item set speller "@var{program} [@var{argument} @dots{}]"
-Use the given program to do spell checking and correcting.
-@xref{@option{--speller}} for details.
-
-@item set spotlightcolor [bold,][italic,]@var{fgcolor},@var{bgcolor}
-Use this color combination for highlighting a search match.
-The default value is @t{black,lightyellow}.
-@xref{@code{set keycolor}} for valid color names.
-
-@item set stateflags
-Use the top-right corner of the screen for showing some state flags:
-@code{I} when auto-indenting, @code{M} when the mark is on,
-@code{R} when recording a macro, and @code{S} when soft-wrapping.
-When the buffer is modified, a star (@code{*}) is shown after the
-filename in the center of the title bar.
-
-@item set statuscolor [bold,][italic,]@var{fgcolor},@var{bgcolor}
-Use this color combination for the status bar.
-@xref{@code{set keycolor}} for valid color names.
-
-@item set stripecolor [bold,][italic,]@var{fgcolor},@var{bgcolor}
-Use this color combination for the vertical guiding stripe.
-@xref{@code{set keycolor}} for valid color names.
-
-@item set tabsize @var{number}
-Use a tab size of @var{number} columns.  The value of @var{number} must be
-greater than 0.  The default value is @t{8}.
-
-@item set tabstospaces
-Convert each typed tab to spaces --- to the number of spaces
-that a tab at that position would take up.
-(Note: pasted tabs are not converted.)
-
-@item set titlecolor [bold,][italic,]@var{fgcolor},@var{bgcolor}
-Use this color combination for the title bar.
-@xref{@code{set keycolor}} for valid color names.
-
-@item set trimblanks
-Remove trailing whitespace from wrapped lines when text is justified.
-
-@item set unix
-Save a file by default in Unix format.  This overrides edme's
-default behavior of saving a file in the format that it had.
-(This option has no effect when you also use @code{set noconvert}.)
-
-@anchor{Whitespace}
-@item set whitespace "@var{characters}"
-Set the two characters used to indicate the presence of tabs and
-spaces.  They must be single-column characters.  The default pair
-for a UTF-8 locale is @t{"»·"}, and for other locales @t{">."}.
-
-@item set wordbounds
-Detect word boundaries differently by treating punctuation
-characters as part of a word.
-
-@item set wordchars "@var{characters}"
-Specify which other characters (besides the normal alphanumeric ones)
-should be considered as parts of words.  When using this option, you
-probably want to unset @code{wordbounds}.
-
-@item set zap
-Let an unmodified @kbd{Backspace} or @kbd{Delete} erase the marked region
-(instead of a single character, and without affecting the cutbuffer).
-
-@item set zero
-Hide all elements of the interface (title bar, status bar, and help lines)
-and use all rows of the terminal for showing the contents of the buffer.
-The status bar appears only when there is a significant message,
-and disappears after 1.5 seconds or upon the next keystroke.
-With @kbd{M-Z} the title bar plus status bar can be toggled.
-With @kbd{M-X} the help lines.
-
+@item afterends (@option{-y})
+Make @kbd{^Right} stop at word ends.
+@item atblanks (@option{-a})
+When soft-wrapping, wrap at whitespace.
+@item autoindent (@option{-i})
+Indent a new line to the same level as the line above.
+@item backup (@option{-B})
+Save backups of existing files.
+@item bookstyle (@option{-O})
+Treat leading whitespace as the start of a new paragraph.
+@item cutfromcursor (@option{-k})
+Cut from the cursor to the end of the line, not the whole line.
+@item emptyline (@option{-e})
+Keep the line below the title bar empty.
+@item locking (@option{-G})
+Create lock files, so other editors can see that a file is being edited.
+@item newbuffer (@option{-F})
+Open a file in a new buffer instead of replacing the current one.
+@code{multibuffer} is a deprecated name for this flag.
+@item noconvert (@option{-N})
+Do not convert files from DOS or Mac format.
+@item nonewlines (@option{-L})
+Do not add a newline at the end of a file that does not have one.
+@item colonparsing (@option{-@@})
+Accept the @var{filename}:@var{linenumber} notation on the command line.
+@item preserve (@option{-p})
+Keep @kbd{^Q} and @kbd{^S} as the XON and XOFF keys, not as editor commands.
+@item quickblank (@option{-U})
+Clear the status bar on the next keystroke.
+@item rawsequences (@option{-K})
+Fix a confusion between the numeric keypad keys.
+@item rebinddelete (@option{-d})
+Fix the confusion between Backspace and Delete.
+@item saveonexit (@option{-t})
+Save changes on exit without asking.
+@item smarthome (@option{-A})
+Enable the smart Home key.
+@item tabstospaces (@option{-E})
+Convert typed tabs to spaces.
+@item trimblanks (@option{-M})
+Remove trailing blanks when justifying or hard-wrapping.
+@item unix (@option{-u})
+Save files in Unix format by default.
+@item wordbounds (@option{-W})
+Detect word boundaries more accurately.
+@item zap (@option{-Z})
+Let Backspace and Delete erase a marked region.
+@item allow_insecure_backup
+Let a backup be written when @command{edme} cannot delete the old backup first.
+By default, @command{edme} deletes an old backup and creates a new one, and it
+stops if the delete fails.  With this set, @command{edme} ignores a failed
+delete and opens the old name with truncation.  A symbolic link at the backup
+name is then followed, and the file it points to is overwritten, so this is
+less safe.  This name has no command-line option.
 @end table
+
+@section Display flags
+
+@table @code
+@item boldtext (@option{-D})
+Show marked text in bold instead of reverse video.
+@item constantshow (@option{-c})
+Always show the cursor position.
+@item indicator (@option{-q})
+Show a position and portion indicator.
+@item jumpyscrolling (@option{-j})
+Scroll half a screen at a time instead of one line.
+@item linenumbers (@option{-l})
+Show line numbers in front of the text.
+@item minibar (@option{-_})
+Show a feedback bar at the bottom of the screen.
+@item mouse (@option{-m})
+Enable mouse clicks and scrolling.
+@item nohelp (@option{-x})
+Hide the two help lines at the bottom of the screen.
+@item showcursor (@option{-g})
+Show the cursor in the help text.
+@item softwrap (@option{-S})
+Show long lines on several screen rows.
+@item solosidescroll (@option{-1})
+Scroll only the current line sideways.
+@item stateflags (@option{-%})
+Show some editor states on the title bar.
+@item whitespacedisplay
+Show tabs and spaces using the characters set by @code{whitespace}.  This name
+has no command-line option.
+@item zero (@option{-0})
+Hide all bars and use the whole terminal.  Turning this on also hides the help
+lines.
+@end table
+
+@section Searching and key flags
+
+@table @code
+@item casesensitive
+Start searches as case-sensitive.  This name has no command-line option.
+@item regexp
+Start searches with regular expressions turned on.  This name has no
+command-line option.
+@item modernbindings (@option{-/})
+Use the better-known key bindings.
+@end table
+
+@section Histories
+
+These flags are only available in a build made with @code{-DENABLE_HISTORIES=ON}.
+See @ref{Building and its options}.
+
+@table @code
+@item historylog (@option{-H})
+Save and reload the search and replace strings between sessions.
+@item positionlog (@option{-P})
+Save and restore the cursor position of each file.
+@end table
+
+@section Values
+
+A value is set with @code{set} and the name, then the value.  Use quotes for a
+value with spaces.
+
+@table @code
+@item fill @var{number} (@option{-r})
+The width used by justify and hard-wrap.  A positive number is a column.  A
+negative number is counted back from the screen width, so @code{-8} means eight
+columns less than the width of the screen.  The default is @code{-8}.
+@item tabsize @var{number} (@option{-T})
+The width of a tab, in columns.  The built-in default is 4.
+@item guidestripe @var{number} (@option{-J})
+Show a guide bar at this column.  The default is 0, which shows no bar.
+@item speller "@var{program}" (@option{-s})
+The spell checker program to run, with its arguments.
+@item quotestr "@var{regex}" (@option{-Q})
+The regular expression that recognizes a quote prefix at the start of a line,
+used when justifying quoted text.  The default matches a line that starts with
+blanks and then one of the characters @samp{!#%:;>|@}}, or @samp{//}.  An
+invalid expression stops @command{edme} at startup.
+@item matchbrackets "@var{pairs}"
+The opening and closing brackets that a bracket search can find, given as
+pairs.  The default is @samp{(<[@{)>]@}}.
+@item punct "@var{chars}"
+The closing punctuation that can end a sentence.  The default is @samp{!.?}.
+@item brackets "@var{chars}"
+The closing brackets that can follow closing punctuation and still end a
+sentence.  The default is @samp{"')>]@}}.
+@item wordchars "@var{chars}" (@option{-X})
+Characters, in addition to letters and digits, that count as part of a word.
+@item whitespace "@var{xy}"
+The two single-column characters used to show tabs and spaces when
+@code{whitespacedisplay} is set.  The default is a double right-angle quote and
+a middle dot in a UTF-8 terminal, and @samp{>.} otherwise.
+@item backupdir "@var{dir}" (@option{-C})
+The directory where unique backup files are saved.
+@end table
+
+@section Colors
+
+Interface colors are set with @code{set} and the name, then the color, where
+the color is @var{fg} or @var{fg},@var{bg}.  The interface color names are:
+@code{titlecolor}, @code{promptcolor}, @code{minicolor}, @code{statuscolor},
+@code{errorcolor}, @code{keycolor}, @code{functioncolor}, @code{numbercolor},
+@code{selectedcolor}, @code{spotlightcolor}, @code{scrollercolor},
+@code{arrowcolor}, and @code{stripecolor}.
+
+A color is written as a name, a @code{#rgb} value, or one of the names with a
+prefix.  The names are @code{red}, @code{green}, @code{blue}, @code{yellow},
+@code{cyan}, @code{magenta}, @code{white}, @code{black}, @code{normal},
+@code{pink}, @code{purple}, @code{mauve}, @code{lagoon}, @code{mint},
+@code{lime}, @code{peach}, @code{orange}, @code{latte}, @code{rosy},
+@code{beet}, @code{plum}, @code{sea}, @code{sky}, @code{slate}, @code{teal},
+@code{sage}, @code{brown}, @code{ocher}, @code{sand}, @code{tawny},
+@code{brick}, @code{crimson}, @code{grey}, and @code{gray}.
+
+A @code{#rgb} value has three hexadecimal digits, one each for red, green, and
+blue.
+
+The @code{bold} and @code{italic} attributes come before the color, followed by
+a comma, as in @code{bold,red}.  The @code{light} prefix is written directly
+before the name, as in @code{lightred}.  It gives the vivid version of one of
+the first eight names, @code{red} through @code{black}.  Using it with any other
+name is an error.  The @code{bright} prefix is an older form of @code{light}.
+It also makes the text bold, and it is deprecated.  A @code{#rgb} value takes no
+prefix.
 
 @node Syntax highlighting
-@section Syntax highlighting
+@chapter Syntax highlighting
 
-Coloring the different syntactic elements of a file
-is done via regular expressions (see the @code{color} command below).
-This is inherently imperfect, because regular expressions are not
-powerful enough to fully parse a file.  Nevertheless, regular
-expressions can do a lot and are easy to make, so they are a
-good fit for a small editor like @command{edme}.
+Syntax highlighting is defined by files that end in @file{.nanorc}.  The
+built-in files are compiled in.  Files of your own can be read with
+@code{include}.  Each syntax starts with:
 
-The syntax-coloring definitions that are available out of the box
-are built into @command{edme}.
+@example
+syntax @var{name} "@var{file-regex}"
+@end example
 
-All regular expressions in @command{edme} are POSIX extended regular expressions
-(ERE).  This means that @code{.}, @code{?}, @code{*}, @code{+}, @code{^},
-@code{$}, and several other characters are special.
-The period @code{.} matches any single character,
-@code{?} means the preceding item is optional,
-@code{*} means the preceding item may be matched zero or more times,
-@code{+} means the preceding item must be matched one or more times,
-@code{^} matches the beginning of a line, and @code{$} the end,
-@code{\<} matches the start of a word, and @code{\>} the end,
-and @code{\s} matches a blank.
-It also means that lookahead and lookbehind are not possible.
-A complete explanation can be found in the manual of GNU grep:
-@code{info grep regular}.
-
-Each regular expression in an edmerc file should be wrapped in
-double quotes (@code{""}).  Multiple regular expressions can follow
-each other on a line by separating them with blanks.  This means that
-a regular expression cannot contain a double quote followed by a blank.
-When you need this combination inside a regular expression,
-then either the double quote or the blank should be put
-between square brackets (@code{[]}).
-
-A separate syntax can be defined for each kind of file
-via the following commands in an edmerc file:
+where @var{file-regex} matches the file names the syntax applies to.  The name
+@code{default} cannot take file names, and @code{none} cannot be redefined.  The
+keywords that follow @code{syntax}, up to the next @code{syntax}, apply to it:
 
 @table @code
-
-@item syntax @var{name} ["@var{fileregex}" @dots{}]
-Start the definition of a syntax with this @var{name}.
-All subsequent @code{color} and other such commands
-are added to this syntax, until a new @code{syntax}
-command is encountered.
-
-When @command{edme} is run, this syntax is automatically
-activated (for the relevant buffer) if the absolute filename
-matches the extended regular expression @var{fileregex}.
-Or the syntax can be explicitly activated (for all buffers)
-by using the @option{-Y} or @option{--syntax}
-command-line option followed by the @var{name}.
-
-The @code{default} syntax is special: it takes no @var{fileregex},
-and applies to files that don't match any syntax's regexes.
-The @code{none} syntax is reserved; specifying it on the
-command line is the same as not having a syntax at all.
-
-@item header "@var{regex}" @dots{}
-If from all defined syntaxes no @var{fileregex} matched, then compare
-this @var{regex} (or regexes) against the first line of the current file,
-to determine whether this syntax should be used for it.
-
-@item formatter @var{program} [@var{argument} @dots{}]
-Run the given @var{program} on the full contents of the current buffer.
-
-@item linter @var{program} [@var{argument} @dots{}]
-Use the given @var{program} to do a syntax check on the current buffer.
-
+@item header "@var{regex}"
+Match the first line of a file.  This chooses the syntax when the file name
+does not match.
+@item color @var{color} "@var{regex}"
+Color the text that matches @var{regex}.  If more than one rule matches the
+same text, the last one in the file wins.  Colors are named as described in
+@pxref{Settings}.
+@item icolor @var{color} "@var{regex}"
+The same as @code{color}, but case-insensitive.
 @item comment "@var{string}"
-Use the given string for commenting and uncommenting lines.
-If the string contains a vertical bar or pipe character (@t{|}),
-this designates bracket-style comments; for example, "@t{/*|*/}" for
-CSS files.  The characters before the pipe are prepended to the line and the
-characters after the pipe are appended at the end of the line.  If no pipe
-character is present, the full string is prepended; for example, "@t{#}"
-for Python files.  If nothing is specified between the double quotes, then
-the comment/uncomment function is disabled; for example, "" for JSON.
-The default value is "@t{#}".
-
+The text that starts a comment line in the syntax.
 @item tabgives "@var{string}"
-Make the <Tab> key produce the given @var{string}.  Useful for languages like
-Python that want to see only spaces for indentation.
-This overrides the setting of the @code{tabstospaces} option.
-
-@item color [bold,][italic,]@var{fgcolor},@var{bgcolor} "@var{regex}" @dots{}
-Paint all pieces of text that match the extended regular expression "regex"
-with the given foreground and background colors, at least one of which must
-be specified.  Valid color names are:
-@code{red}, @code{green}, @code{blue},
-@code{magenta}, @code{yellow}, @code{cyan},
-@code{white}, and @code{black}.
-Each of these eight names may be prefixed with the word
-@code{light} to get a brighter version of that color.
-The word @code{grey} or @code{gray} may be used
-as a synonym for @code{lightblack}.
-On a Linux console, @code{light} does not have
-any effect for a background color.
-
-On terminal emulators that can do at least 256 colors,
-other valid (but unprefixable) color names are:
-@code{pink}, @code{purple}, @code{mauve},
-@code{lagoon}, @code{mint}, @code{lime},
-@code{peach}, @code{orange}, @code{latte},
-@code{rosy}, @code{beet}, @code{plum}, @code{sea},
-@code{sky}, @code{slate}, @code{teal}, @code{sage},
-@code{brown}, @code{ocher}, @code{sand}, @code{tawny},
-@code{brick}, @code{crimson}, and @code{normal}
---- where @code{normal} means the default foreground or background color.
-On such emulators, the color may also be specified as a three-digit hexadecimal
-number prefixed with @code{#}, with the digits representing the amounts of red,
-green, and blue, respectively.  This tells @command{edme} to select from the
-available palette the color that approximates the given values.
-
-The color pair may be preceded by @code{bold} and/or @code{italic}
-(separated by commas) to get a bold and/or slanting typeface,
-if your terminal can do those.
-
-All coloring commands are applied in the order in which they are specified,
-which means that later commands can recolor stuff that was colored earlier.
-
-@item icolor [bold,][italic,]@var{fgcolor},@var{bgcolor} "@var{regex}" @dots{}
-Same as above, except that the matching is case insensitive.
-
-@item color [bold,][italic,]@var{fgcolor},@var{bgcolor} start="@var{fromrx}" end="@var{torx}"
-Paint all pieces of text whose start matches extended regular expression
-@var{fromrx} and whose end matches extended regular expression @var{torx}
-with the given foreground and background colors, at least one of
-which must be specified.  This means that, after an initial instance of
-@var{fromrx}, all text until the first instance of @var{torx} is colored.
-This allows syntax highlighting to span multiple lines.
-
-@item icolor [bold,][italic,]@var{fgcolor},@var{bgcolor} start="@var{fromrx}" end="@var{torx}"
-Same as above, except that the matching is case insensitive.
-
-@item include "@var{syntaxfile}"
-Read in self-contained color syntaxes from @var{syntaxfile}.  Note that
-such a syntax file may contain only the above commands, from @code{syntax}
-to @code{icolor}.
-
-@item extendsyntax @var{name} @var{command} @var{argument} @dots{}
-Extend the syntax previously defined as "@var{name}" with another @var{command}.
-This allows you to add a new @code{color}, @code{icolor}, @code{header},
-@code{formatter}, @code{linter}, @code{comment},
-or @code{tabgives} command to an already
-defined syntax --- useful when you want to slightly improve a syntax defined
-in one of the system-installed files (which normally are not writable).
-
+The text inserted when Tab is typed in this syntax.
+@item linter @var{command}
+The command that the linter function runs.
+@item formatter @var{command}
+The command that the formatter function runs.
+@item extendsyntax @var{name} @var{keyword} @var{args}
+Add a keyword to a syntax that already exists.  A @code{header} given this way
+takes effect at once.
+@item include "@var{pattern}"
+Read the files that match @var{pattern}.  Wildcards are allowed.
 @end table
+
+An example of a syntax file:
+
+@example
+syntax mydata "\.dat$"
+comment "#"
+color yellow "^[0-9]+"
+icolor red "warning"
+@end example
+
+To use one, put this line in @file{~/.edmerc}:
+
+@example
+include "/home/you/nanorc/*.nanorc"
+@end example
 
 @node Rebinding keys
-@section Rebinding keys
+@chapter Rebinding keys
 
-Key bindings can be changed via the following three commands in an
-edmerc file:
+A key is bound with @code{bind} and removed with @code{unbind}:
 
-@table @code
+@example
+bind ^X cut main
+unbind ^U all
+@end example
 
-@item bind key function menu
-Rebinds @code{key} to @code{function} in the context of @code{menu}
-(or in all menus where the function exists when @code{all} is used).
+The menu at the end of the line is where the binding applies.  The menus are
+@code{main}, @code{search}, @code{replace}, @code{replacewith}, @code{yesno},
+@code{gotoline}, @code{writeout}, @code{insert}, @code{execute}, @code{help},
+@code{spell}, @code{linter}, and @code{all}.  The menu @code{all} covers every
+menu, including the help viewer and the yes/no prompts.
 
-@item bind key "string" menu
-Makes @code{key} produce @code{string} in the context of @code{menu}
-(or in all menus where the key exists when @code{all} is used).
-Besides literal text and/or control codes, the  @code{string} may contain
-function names between braces.  These functions are invoked when the
-key is typed. To include a literal opening brace, use @code{@{@{@}}.
+A key is written as follows:
 
-@item unbind key menu
-Unbinds @code{key} from @code{menu}
-(or from all menus where the key exists when @code{all} is used).
-
-@end table
-
-Note that @code{bind key "@{function@}" menu} is equivalent to
-@code{bind key function menu}, except that for the latter form
-@command{edme} checks the availability of the @code{function}
-in the given @code{menu} at startup time (and reports an error if
-it does not exist there), whereas for the first form @command{edme}
-checks at execution time that the @code{function} exists but not
-whether it makes any sense in the current menu. The user has to take
-care that a function name between braces (or any sequence of them)
-is appropriate.  Strange behavior or even a crash can result when
-the braced name is unfitting.
-
-@sp 1
-The format of @code{key} should be one of:
-
-@indentedblock
 @table @asis
-
-@item @code{^@var{X}}
-where @var{X} is a Latin letter, or one of several
-ASCII characters (@@, ], \, ^, _), or the word "Space".
-Example: @code{^C}.
-
-@item @code{M-@var{X}}
-where @var{X} is any ASCII character (except [),
-or the word "Space", "Left", "Right", "Up", "Down", "Ins", or "Del".
-Example: @code{M-8}.
-
-@item @code{Sh-M-@var{X}}
-where @var{X} is a Latin letter.
-Example: @code{Sh-M-U}.
-By default, each Shift+Meta+letter keystroke does the same as the
-corresponding Meta+letter.  But when any Shift+Meta bind is made,
-that will no longer be the case, for all letters.
-
-@item @code{F@var{n}}
-where @var{n} is a numeric value from 1 to 24.
-Example: @code{F10}.
-(Often, @code{F13} to @code{F24} can be typed as @code{F1} to @code{F12}
-with Shift.)
-
-@item @code{Ins} or @code{Del}
-
-@end table
-@end indentedblock
-
-@sp 1
-Rebinding @code{^M} (Enter) or @code{^I} (Tab) is probably not a good idea.
-Rebinding @code{^[} (Esc) is not possible, because its keycode
-is the starter byte of Meta keystrokes and escape sequences.
-Rebinding any of the dedicated cursor-moving keys (Home, End,
-PageUp, PageDown, and the arrows) is not possible.
-On some terminals it's not possible to rebind @code{^H} (unless @code{--raw}
-is used) because its keycode is identical to that of the Backspace key.
-
-@sp 1
-Valid names for the @code{function} to be bound are:
-
-@table @code
-
-@item help
-Invokes the help viewer.
-
-@item cancel
-Cancels the current command.
-
-@item exit
-Exits from the program (or from the help viewer).
-
-@item writeout
-Writes the current buffer to disk, asking for a name.
-
-@item savefile
-Writes the current file to disk without prompting.
-
-@item insert
-Inserts a file into the current buffer (at the current cursor position),
-or into a new buffer when option @code{newbuffer} is set.
-
-@item whereis
-Starts a forward search for text in the current buffer.
-
-@item wherewas
-Starts a backward search for text in the current buffer.
-
-@item findprevious
-Searches the next occurrence in the backward direction.
-
-@item findnext
-Searches the next occurrence in the forward direction.
-
-@item replace
-Interactively replaces text within the current buffer.
-
-@item cut
-Cuts and stores the current line (or the marked region).
-
-@item copy
-Copies the current line (or the marked region) without deleting it.
-
-@item paste
-Pastes the currently stored text into the current buffer at the
-current cursor position.
-
-@item zap
-Throws away the current line (or the marked region).
-(This function is bound by default to @kbd{Alt+Delete}.)
-
-@item chopwordleft
-Deletes from the cursor position to the beginning of the preceding word.
-(This function is bound by default to @kbd{Shift+Ctrl+Delete}.  If your terminal
-produces @code{^H} for @kbd{Ctrl+Backspace}, you can make @kbd{Ctrl+Backspace} delete
-the word to the left of the cursor by rebinding @kbd{^H} to this function.)
-
-@item chopwordright
-Deletes from the cursor position to the beginning of the next word.
-(This function is bound by default to @kbd{Ctrl+Delete}.)
-
-@item cutrestoffile
-Cuts all text from the cursor position till the end of the buffer.
-
-@item mark
-Sets the mark at the current position, to start selecting text.
-Or, when it is set, unsets the mark.
-
-@item location
-Reports the current position of the cursor in the buffer:
-the line, column, and character positions.
-
-@item wordcount
-Counts and reports on the status bar the number of lines, words,
-and characters in the current buffer (or in the marked region).
-
-@item execute
-Prompts for a program to execute.  The program's output will be inserted
-into the current buffer --- or into a new buffer when @kbd{M-F} is toggled.
-When the program's name is preceded by a pipe symbol (@kbd{|}), then the
-current buffer (or the marked region) is piped to the program, and the
-output of the program replaces the buffer (or the marked region).
-
-@item speller
-Invokes a spell-checking program, either the default @command{hunspell}
-or GNU @command{spell}, or the one defined by @option{--speller} or
-@code{set speller}.
-
-@item formatter
-Invokes a full-buffer-processing program (if the active syntax defines one).
-(The current buffer is written out to a temporary file, the program
-is run on it, and then the temporary file is read back in, replacing
-the contents of the buffer.)
-
-@item linter
-Invokes a syntax-checking program (if the active syntax defines one).
-If this program produces lines of the form "filename:linenum:charnum:
-some message", then the cursor is put at the indicated position
-in the mentioned file while showing "some message" on the status bar.
-You can move from message to message with @kbd{PgUp} and @kbd{PgDn},
-and leave linting mode with @kbd{^C} or @kbd{Enter}.
-
-@item justify
-Justifies the current paragraph (or the marked region).
-A paragraph is a group of contiguous lines that, apart from possibly
-the first line, all have the same indentation.  The beginning of a
-paragraph is detected by either this lone line with a differing
-indentation or by a preceding blank line.
-
-@item fulljustify
-Justifies the entire current buffer (or the marked region).
-
-@item indent
-Indents (shifts to the right) the current line or the marked lines.
-
-@item unindent
-Unindents (shifts to the left) the current line or the marked lines.
-
-@item comment
-Comments or uncomments the current line or the marked lines,
-using the comment style specified in the active syntax.
-
-@item complete
-Completes (when possible) the fragment before the cursor
-to a full word found elsewhere in the current buffer.
-
-@item left
-Goes left one position.
-
-@item right
-Goes right one position.
-
-@item up
-Goes one line up.
-
-@item down
-Goes one line down.
-
-@item scrollleft
-Scrolls the viewport a tabsize to the left, when possible.
-(This function is bound by default to @kbd{M-<}.)
-
-@item scrollright
-Scrolls the viewport a tabsize to the right.  When needed to keep
-the cursor visible, it is moved to a longer line in the viewport.
-If there is no sufficiently longer line, no scroll is made.
-(This function is bound by default to @kbd{M->}.)
-
-@item scrollup
-Scrolls the viewport up one row (meaning that the text slides down)
-while keeping the cursor in the same text position, if possible.
-(This function is bound by default to @kbd{M-Up}.)
-
-@item scrolldown
-Scrolls the viewport down one row (meaning that the text slides up)
-while keeping the cursor in the same text position, if possible.
-(This function is bound by default to @kbd{M-Down}.)
-
-@item center
-Scrolls the line with the cursor to the middle of the viewport.
-
-@item cycle
-Scrolls the line with the cursor first to the middle of the viewport,
-then to the top, then to the bottom.
-
-@item prevword
-Moves the cursor to the beginning of the previous word.
-
-@item nextword
-Moves the cursor to the beginning of the next word.
-
-@item home
-Moves the cursor to the beginning of the current line.
-
-@item end
-Moves the cursor to the end of the current line.
-
-@item beginpara
-Moves the cursor to the beginning of the current paragraph.
-
-@item endpara
-Moves the cursor to the end of the current paragraph.
-
-@item prevblock
-Moves the cursor to the beginning of the current or preceding block of text.
-(Blocks are separated by one or more blank lines.)
-
-@item nextblock
-Moves the cursor to the beginning of the next block of text.
-
-@item toprow
-Moves the cursor to the first row in the viewport.
-
-@item bottomrow
-Moves the cursor to the last row in the viewport.
-
-@item pageup
-Goes up one screenful.
-
-@item pagedown
-Goes down one screenful.
-
-@item firstline
-Goes to the first line of the file.
-
-@item lastline
-Goes to the last line of the file.
-
-@item gotoline
-Goes to a specific line (and column if given).
-A negative number counts from the end of the buffer (and end of the line).
-Putting @code{++} or @code{--} before the first number will jump the given
-number of lines forward or backward.
-
-@item findbracket
-Moves the cursor to the bracket (or brace or parenthesis, etc.) that matches
-(pairs) with the one under the cursor.  @xref{@code{set matchbrackets}}.
-
-@item anchor
-Places an anchor at the current line, or removes it when already present.
-(An anchor is visible when line numbers are activated.)
-
-@item prevanchor
-Goes to the first anchor before the current line.
-
-@item nextanchor
-Goes to the first anchor after the current line.
-
-@item prevbuf
-Switches to editing/viewing the previous buffer when multiple buffers are open.
-
-@item nextbuf
-Switches to editing/viewing the next buffer when multiple buffers are open.
-
-@item verbatim
-Inserts the next keystroke verbatim into the file, or begins Unicode input
-when a hexadecimal digit is typed (@pxref{Entering text} for details).
-
-@item tab
-Inserts a tab at the current cursor location.
-
-@item enter
-Inserts a new line below the current one.
-
-@item delete
-Deletes the character under the cursor.
-
-@item backspace
-Deletes the character before the cursor.
-
-@item recordmacro
-Starts the recording of keystrokes --- the keystrokes are stored
-as a macro.  When already recording, the recording is stopped.
-
-@item runmacro
-Replays the keystrokes of the last recorded macro.
-
-@item undo
-Undoes the last performed text action (add text, delete text, etc).
-
-@item redo
-Redoes the last undone action (that is: it undoes an undo).
-
-@item refresh
-Refreshes the screen.
-
-@item suspend
-Suspends the editor and returns control to the shell
-(until you tell the process to resume execution with @kbd{fg}).
-
-@item casesens
-Toggles whether searching/replacing ignores or respects the case of
-the given characters.
-
-@item regexp
-Toggles whether searching/replacing uses literal strings or regular expressions.
-
-@item backwards
-Toggles whether searching/replacing goes forward or backward.
-
-@item older
-Retrieves the previous (earlier) entry at a prompt.
-
-@item newer
-Retrieves the next (later) entry at a prompt.
-
-@item flipreplace
-Toggles between searching for something and replacing something.
-
-@item flipexecute
-Switches from inserting a file to executing a command.
-
-@item flippipe
-When executing a command, toggles whether the current buffer (or marked
-region) is piped to the command.
-
-@item flipnewbuffer
-When reading in a file or executing a command, toggles between inserting
-the result into the current buffer and into a new empty buffer.
-
-@item flipconvert
-When reading in a file, toggles between converting and not converting
-it from DOS format.  Converting is the default.
-
-@item dosformat
-When writing a file, switches to writing DOS format (CR+LF line endings).
-
-@item append
-When writing a file, appends to the end instead of overwriting.
-
-@item prepend
-When writing a file, “prepends” (writes at the beginning) instead of overwriting.
-
-@item backup
-When writing a file, creates a backup of the current file.
-
-@item discardbuffer
-Discards the current buffer without saving (when in the Write Out menu).
-When it was the last buffer, then @command{edme} exits with error status 2.
-
-@item nohelp
-Toggles the presence of the two-line list of key bindings at the bottom of the screen.
-(This toggle is special: it is available in all menus except the help viewer
-and the linter.  All further toggles are available in the main menu only.)
-
-@item zero
-Toggles the presence of title bar and status bar.
-
-@item constantshow
-Toggles the constant reporting (on the status bar)
-of the current line, column, and character positions.
-
-@item softwrap
-Toggles the displaying of overlong lines on multiple screen lines.
-
-@item linenumbers
-Toggles the display of line numbers in front of the text.
-
-@item whitespacedisplay
-Toggles the showing of whitespace.
-
-@item nosyntax
-Toggles syntax highlighting.
-
-@item smarthome
-Toggles the smartness of the Home key.
-
-@item autoindent
-Toggles whether a newly created line will contain the same amount of leading
-whitespace as the preceding line.
-
-@item cutfromcursor
-Toggles whether cutting text cuts the whole line or just from the current cursor
-position to the end of the line.
-
-@item tabstospaces
-Toggles whether typed tabs are converted to spaces.
-
-@item mouse
-Toggles mouse support.
-
+@item @kbd{^@var{x}}
+Ctrl plus a letter, or one of the characters that Ctrl maps to, such as
+@kbd{^/}.  @kbd{^Space} is Ctrl+Space.
+@item @kbd{M-@var{x}}
+Alt plus a letter or character.  Esc followed by the key gives the same result.
+@kbd{M-Space}, @kbd{M-Up}, @kbd{M-Down}, @kbd{M-Left}, @kbd{M-Right},
+@kbd{M-Ins}, and @kbd{M-Del} are also accepted.
+@item @kbd{Sh-M-@var{x}}
+Shift plus Alt plus a letter.
+@item @key{F1} to @key{F24}, @key{Ins}, @key{Del}
+Function keys and the Insert and Delete keys.
 @end table
 
-@sp 1
-Valid names for @code{menu} are:
+A function is one of the names below.  The @code{linter} function needs a build
+with @option{-DENABLE_LINTER=ON}.
 
-@table @code
+@noindent
+@strong{Editing}: @code{cut}, @code{copy}, @code{paste}, @code{cutrestoffile},
+@code{zap}, @code{mark}, @code{insert}, @code{backspace}, @code{delete},
+@code{enter}, @code{tab}, @code{verbatim}, @code{undo}, @code{redo},
+@code{execute}, @code{suspend}, @code{cancel}.
 
-@item main
-The main editor window where text is entered and edited.
+@noindent
+@strong{Moving}: @code{left}, @code{right}, @code{up}, @code{down},
+@code{forward}, @code{back}, @code{prevword}, @code{nextword}, @code{prevblock},
+@code{nextblock}, @code{home}, @code{end}, @code{prevline}, @code{nextline},
+@code{prevpage}, @code{nextpage}, @code{firstline}, @code{lastline},
+@code{pageup}, @code{pagedown}, @code{toprow}, @code{bottomrow}, @code{center},
+@code{location}, @code{gotoline}, @code{scrollleft}, @code{scrollright},
+@code{scrollup}, @code{scrolldown}, @code{beginpara}, @code{endpara},
+@code{cycle}, @code{anchor}, @code{prevanchor}, @code{nextanchor},
+@code{findbracket}.
 
-@item help
-The help-viewer menu.
+@noindent
+@strong{Searching and replacing}: @code{whereis}, @code{wherewas},
+@code{findnext}, @code{findprevious}, @code{replace}, @code{casesens},
+@code{regexp}, @code{backwards}, @code{flipreplace}, @code{older}, @code{newer}.
 
-@item search
-The search menu (AKA whereis).
+@noindent
+@strong{Files and buffers}: @code{writeout}, @code{savefile},
+@code{discardbuffer}, @code{exit}, @code{append}, @code{prepend}, @code{backup},
+@code{dosformat}, @code{flipnewbuffer}, @code{prevbuf}, @code{nextbuf}.
 
-@item replace
-The 'search to replace' menu.
+@noindent
+@strong{Text formatting}: @code{justify}, @code{fulljustify}, @code{comment},
+@code{complete}, @code{indent}, @code{unindent}, @code{chopwordleft},
+@code{chopwordright}, @code{formatter}, @code{speller}, @code{tospell},
+@code{linter}, @code{wordcount}.
 
-@item replacewith
-The 'replace with' menu, which comes up after 'search to replace'.
+@noindent
+@strong{Toggles, macros, and help}: @code{recordmacro}, @code{runmacro},
+@code{help}, @code{refresh}, @code{nohelp}, @code{zero}, @code{constantshow},
+@code{softwrap}, @code{linenumbers}, @code{whitespacedisplay}, @code{nosyntax},
+@code{smarthome}, @code{autoindent}, @code{cutfromcursor}, @code{tabstospaces},
+@code{mouse}.
 
-@item yesno
-The 'yesno' menu, where the Yes/No/All/Cancel question is asked.
+Running @code{nohelp}, @code{zero}, @code{constantshow}, @code{softwrap},
+@code{linenumbers}, @code{whitespacedisplay}, @code{nosyntax}, @code{smarthome},
+@code{autoindent}, @code{cutfromcursor}, @code{tabstospaces}, or @code{mouse} as
+a key or in a macro switches that setting on or off.
 
-@item gotoline
-The 'goto line (and column)' menu.
+A binding can also be a macro, which is a quoted string of keystrokes and
+function names.  A function name is written in braces, and plain text is typed
+as it is.  The sample file uses one to delete from the cursor to the end of the
+line:
 
-@item writeout
-The 'write file' menu.
+@example
+bind ^K "@{mark@}@{end@}@{zap@}" main
+@end example
 
-@item insert
-The 'insert file' menu.
-
-@item execute
-The menu for inserting the output from an external command,
-or for filtering the buffer (or the marked region) through
-an external command, or for executing one of several tools.
-
-@item spell
-The menu of the integrated spell checker where the user can edit a misspelled word.
-
-@item linter
-The linter menu, which allows jumping through the linting messages.
-
-@item all
-A special name that encompasses all menus.  For @code{bind} it means
-all menus where the specified @code{function} exists; for @code{unbind}
-it means all menus where the specified @code{key} exists.
-
-@end table
-
+Restricted mode (see @command{redme}) does not allow the @code{execute}
+function, so a macro that uses it stops at that point.
 
 @node Pico compatibility
 @chapter Pico compatibility
 
-@command{edme} emulates Pico quite closely, but there
-are some differences between the two editors:
+@command{edme} emulates Pico quite closely, but there are some differences
+between the two editors:
 
-@table @code
+@table @asis
 
 @item Scrolling
-By default, @command{edme} scrolls just one line (instead of half
-a screen) when the cursor is moved to a line that is just out of view.
-And when paging up or down, @command{edme} keeps the cursor in the same
-screen position as much as possible, instead of always placing it on the
-first line of the viewport.  The Pico-like behavior can be obtained
-with the @option{--jumpyscrolling} option.
+By default, @command{edme} scrolls one line at a time when the cursor moves
+just out of view.  The @option{--jumpyscrolling} option (@option{-j}) makes
+it scroll half a screen at a time, like Pico.
 
-@item Edit Area
+@item Edit area
 Pico never uses the line directly below the title bar, leaving it always
-blank.  @command{edme} includes this line in the editing area, in order
-to not waste space, and because in this way it is slightly clearer where
-the text starts.  If you are accustomed to this line being empty, you can
-get it back with the @option{--emptyline} option.
+blank.  @command{edme} includes this line in the edit area.  To keep it
+empty, use the @option{--emptyline} option (@option{-e}).
 
-@item Interactive Replace
-Instead of allowing you to replace either just one occurrence of a search
-string or all of them, @command{edme}'s replace function is interactive:
-it pauses at each found search string and asks whether to replace this
-instance.  You can then choose Yes, or No (skip this one), or All (don't
-ask any more), or Cancel (stop with replacing).
+@item Interactive replace
+Instead of replacing either just one occurrence of a search string or all
+of them, the replace key (@kbd{^R}) pauses at each match and asks whether to
+replace this instance.  You can answer Yes, No (skip this one), All (stop
+asking and replace the rest), or Cancel (stop replacing).
 
-@item Search and Replace History
-When the option @option{-H} or @option{--historylog} is given (or set in
-an edmerc file), text entered as search or replace strings is stored.
-These strings can be accessed with the up/down arrow keys at their
-respective prompts, or you can
-type the first few characters and then use @kbd{Tab} to cycle through the
-matching strings.  A retrieved string can subsequently be edited.
+@item Search and replace history
+The @option{-H} option (@option{--historylog}) stores the search and replace
+strings you enter, and the executed commands, so that they are remembered
+between sessions.  This option exists only when @command{edme} is built with
+@code{-DENABLE_HISTORIES=ON}; see @ref{Building and its options}.
 
-@item Position History
-When the option @option{-P} or @option{--positionlog} is given (or set in
-an edmerc file), @command{edme} will store the position of the cursor
-when you close a file, and will place the cursor in that position
-again when you later reopen the file.
+@item Position history
+The @option{-P} option (@option{--positionlog}) stores the cursor position
+when a file is closed, and places the cursor there again when the file is
+reopened.  Like @option{-H}, it needs @code{-DENABLE_HISTORIES=ON}.
 
-@item Current Cursor Position
-The output of the "Display Cursor Position" command (@kbd{^C}) displays
-not only the current line and character position of the cursor,
-but also (between the two) the current column position.
+@item Current cursor position
+The @kbd{^P} key (or @key{F11}) shows the line and column of the cursor.  In
+Pico this is @kbd{^C}, but in @command{edme} @kbd{^C} copies text.
 
-@item Spell Checking
-In the internal spell checker misspelled words are sorted alphabetically
-and trimmed for uniqueness, such that the strings 'Aplpe' and 'aplpe'
-will be offered for correction separately.
+@item Spell checking
+The internal spell checker passes the text through the external
+@command{spell}, @command{sort}, and @command{uniq} programs, so misspelled
+words are listed alphabetically, with duplicates removed.  Those programs
+must be installed.
 
-@item Writing Selected Text to Files
-When using the Write-Out key (@kbd{^O}), text that has been selected using the
-marking key (@kbd{^^}) can not just be written out to a new (or existing) file,
-it can also be appended or prepended to an existing file.
+@item Reading and writing files
+In Pico, @kbd{^R} reads a file and @kbd{^O} writes one.  In @command{edme},
+@kbd{^O} is Insert File, which reads a file, and @kbd{^W} is Write Out, which
+writes one.  At the Insert File prompt, @kbd{^X} reads the output of a
+command instead of a file.
 
-@item Reading Text from a Command
-When using the Read-File key (@kbd{^R}), @command{edme} can not just read a file,
-it can also read the output of a command to be run (@kbd{^X}).
-
-@item Reading from Working Directory
-By default, Pico reads files from the user's home directory (when
-using @kbd{^R}), but it writes files to the current working directory
-(when using @kbd{^O}).  @command{edme} makes this symmetrical: always reading
-from and writing to the current working directory --- the directory
-that @command{edme} was started in.
+@item Writing selected text
+If text has been marked with @kbd{^A}, @kbd{^W} writes out only the marked
+text.  At the Write Out prompt, @kbd{M-A} appends that text to an existing
+file, and @kbd{M-P} prepends it.
 
 @item Toggles
-Many options which alter the functionality of the program can be
-"toggled" on or off using Meta key sequences, meaning the program does
-not have to be restarted to turn a particular feature on or off.
-@xref{Feature toggles} for a list of options that can be toggled.
-Or see the list at the end of the main internal help text (@kbd{^G}) instead.
+Many options can be switched on and off with Meta key sequences while you
+edit, so the program does not have to be restarted to change them.  See
+@ref{Feature toggles} for the list.
 
 @end table
-
 
 @node Building and its options
 @chapter Building and its options
 
-Building @command{edme} from source needs CMake (version 3.18 or newer),
-GCC, and the development files for the ncurses library (for example
-@code{libncurses-dev} on Debian/Ubuntu or @code{ncurses-devel} on Fedora).
-Only Linux is supported.
+Building @command{edme} needs CMake (version 3.18 or newer), GCC, and the
+development files for the ncurses library (for example @code{libncurses-dev}
+on Debian and Ubuntu, or @code{ncurses-devel} on Fedora).  Only Linux and GCC
+are supported; the build stops with an error on any other system or compiler.
 
-@blankline
 @example
-  cd edme
-  cmake -S . -B build
-  cmake --build build
-  sudo cmake --install build
+cd edme
+cmake -S . -B build
+cmake --build build
+sudo cmake --install build
 @end example
-@blankline
 
 The default install location is @file{/usr/local}.  To install somewhere
 else, add @code{-DCMAKE_INSTALL_PREFIX=@var{path}} to the first command.
-The manual (@file{edme.info}) is also built if @command{makeinfo} is installed.
+The manual, @file{edme.info}, is also built if @command{makeinfo} is
+installed; otherwise the build skips it and prints a message.
 
 Optional features are switched on with @code{-D} options on the first
-command, for example @code{cmake -S . -B build -DENABLE_EXTRA=ON}.
-The possible options are:
+command, for example @code{cmake -S . -B build -DENABLE_HISTORIES=ON}.
+The options are:
 
 @table @code
 
-@item -DENABLE_EXTRA=ON
-Include the Easter egg: a crawl of major contributors.  Off by default.
-
 @item -DENABLE_HISTORIES=ON
-Save the search and replace strings that were used, the commands that
-were executed, and the cursor position at which each file was closed,
-so that they are remembered between sessions.  This also enables the
-@option{-H} and @option{-P} command-line options, which switch on the
-storing of search/replace strings, executed commands, and cursor
-positions.  Off by default.
+Store the search and replace strings, the executed commands, and the
+cursor position at which each file was closed, so that they are remembered
+between sessions.  The files are kept in @file{~/.edme}.  This also enables
+the @option{-H} and @option{-P} command-line options.  Off by default.
 
 @item -DENABLE_LINTER=ON
-Include the code for calling an external linting tool.  Off by default.
+Include the code for running an external linter, which is set with the
+@code{linter} option in an edmerc file.  Off by default.
 
 @item -DENABLE_DEBUG=ON
-Include some code for runtime debugging output.  This can get messy, so
-chances are you only want this feature when you're working on the edme
-source.  Off by default.
+Enable debug messages and abort on failing assertions.  This is only useful
+when working on the edme source.  Off by default.
 
 @item -DALTRCNAME=@var{name}
-Use the file with the given @var{name} (in the user's home directory)
-as edme's settings file, instead of the default @code{.edmerc}.
-Empty by default.
+Use @file{~/@var{name}} as the settings file instead of @file{~/.edmerc}.
+The name is used exactly as given.  Empty by default, which means
+@file{.edmerc}.
 
 @end table
 
 The following features are always included: syntax coloring, comment and
 uncomment, the formatter, help, justify, line numbers, mouse support,
 multiple buffers, edmerc files, spell checking, tab completion, and word
-completion.
-
-UTF-8 support is switched on automatically when the curses library provides
-wide-character functions (@code{ncursesw}).
-
-@html
-<hr>
-@end html
-
-@iftex
-@contents
-@end iftex
+completion.  UTF-8 support is enabled automatically when the wide-character
+ncursesw library is found.
 
 @bye
