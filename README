@@ -29,9 +29,13 @@ Appearance
   |                                                                    |
    --------------------------------------------------------------------
   |                       [ Some status message ]                      |
-  |^G Help       ^O Write Out  ^F Where Is   ^K Cut        ^T Execute  |
-  |^X Exit       ^R Read File  ^\ Replace    ^U Paste      ^J Justify  |
+  |^H Help      ^W Write Out ^F Where Is  ^X Cut       ^E Execute      |
+  |^Q Exit      ^O Read File ^R Replace   ^V Paste     ^J Justify      |
    --------------------------------------------------------------------
+
+    The built-in defaults hide these two shortcut rows and show a one-line
+    minibar at the bottom instead. Add "unset nohelp" to ~/.edmerc to show
+    the rows.
 
 How to compile and install edme
 
