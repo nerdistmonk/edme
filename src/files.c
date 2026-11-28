@@ -1010,6 +1010,9 @@ void execute_command(const char *command)
 
 		/* Create a separate process for piping the data to the command. */
 		if ((pid_of_sender = fork()) == 0) {
+			/* Drop our read end, so writing to a command that has exited
+			 * fails with SIGPIPE instead of blocking forever. */
+			close(to_fd[0]);
 			send_data(whole_buffer ? openfile->filetop : cutbuffer, to_fd[1]);
 			exit(0);
 		}
