@@ -23,6 +23,7 @@
 /* All external variables.  See global.c for their descriptions. */
 
 extern volatile sig_atomic_t the_window_resized;
+extern volatile sig_atomic_t formatter_pid;
 
 extern bool on_a_vt;
 extern bool using_utf8;

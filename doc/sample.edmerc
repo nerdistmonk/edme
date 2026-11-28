@@ -87,7 +87,7 @@ bind ^N "{execute}| sed 's/\s\+$//' {enter}{savefile}" main
 bind ^A mark main
 bind ^P location main
 bind ^T gotoline main
-bind ^T cutrestoffile execute
+bind M-T cutrestoffile execute
 #Run the linter (^L). Needs a build with the linter enabled (-DENABLE_LINTER=ON).
 #bind ^L linter execute
 bind ^E execute main

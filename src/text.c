@@ -1862,7 +1862,8 @@ void treat(char *tempfile_name, char *theprogram, bool spelling)
 	long timestamp_nsec = 0;
 	static char **arguments = NULL;
 	pid_t thepid;
-	int program_status, errornumber;
+	int program_status = -1, errornumber;
+	sigset_t tstp_set, old_set;
 	bool replaced = FALSE;
 
 	/* Stat the temporary file.  If that succeeds and its size is zero,
@@ -1890,23 +1891,48 @@ void treat(char *tempfile_name, char *theprogram, bool spelling)
 
 	construct_argument_list(&arguments, theprogram, tempfile_name);
 
+	/* Block SIGTSTP across the fork, so that a ^Z arriving now stays
+	 * pending until the child ignores it and the formatter's PID is known. */
+	sigemptyset(&tstp_set);
+	sigaddset(&tstp_set, SIGTSTP);
+	sigprocmask(SIG_BLOCK, &tstp_set, &old_set);
+
 	/* Fork a child process and run the given program in it.  Restore the
 	 * default SIGINT and SIGQUIT, which edme ignores, so that ^C stops it. */
 	if ((thepid = fork()) == 0) {
 		signal(SIGINT, SIG_DFL);
 		signal(SIGQUIT, SIG_DFL);
+		/* A formatter ignores ^Z, because edme cancels it instead. */
+		if (!spelling)
+			signal(SIGTSTP, SIG_IGN);
+		sigprocmask(SIG_SETMASK, &old_set, NULL);
+
 		execvp(arguments[0], arguments);
 
 		/* Terminate the child if the program is not found. */
 		exit(9);
-	} else if (thepid > 0) {
+	}
+
+	if (!spelling && thepid > 0)
+		formatter_pid = thepid;
+	sigprocmask(SIG_SETMASK, &old_set, NULL);
+
+	if (thepid > 0) {
 		/* Block SIGWINCHes while waiting for the forked program to end,
 		 * so nano doesn't get pushed past the wait(). */
 		block_sigwinch(TRUE);
-		wait(&program_status);
+		if (spelling)
+			wait(&program_status);
+		else {
+			/* Cancelling a formatter interrupts this wait, so retry it. */
+			while (waitpid(thepid, &program_status, 0) == -1 &&
+								errno == EINTR)
+				;
+		}
 		block_sigwinch(FALSE);
 	}
 
+	formatter_pid = 0;
 	errornumber = errno;
 
 	if (!spelling)

@@ -32,6 +32,9 @@
 volatile sig_atomic_t the_window_resized = FALSE;
 		/* Set to TRUE by the handler whenever a SIGWINCH occurs. */
 
+volatile sig_atomic_t formatter_pid = 0;
+		/* The PID of a running formatter, or 0 if none.  A ^Z cancels it. */
+
 bool on_a_vt = FALSE;
 		/* Whether we're running on a Linux console (a VT). */
 bool using_utf8 = FALSE;

@@ -246,7 +246,7 @@ Cut and copy act on the marked region when there is one.  Without a mark, they
 act on the text from the cursor to the end of the line when @code{cutfromcursor}
 is on, as it is in the built-in defaults.  Without it, they act on the whole
 line.  To cut from the cursor to the end of the file, open the execute menu
-with @kbd{^E} and press @kbd{^T}.
+with @kbd{^E} and press @kbd{M-T}.
 
 @kbd{^K} erases from the cursor to the end of the line, and @kbd{^U} erases
 from the start of the line to the cursor.  @kbd{M-Del} erases the marked
