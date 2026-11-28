@@ -36,8 +36,7 @@ set noconvert
 # -E: Convert tabs to spaces
 set tabstospaces
 
-# -_: Automatically append newline to the end of files
-# Don't automatically add a newline when a file does not end with one.
+# -L: Don't automatically add a newline when a file does not end with one.
 set nonewlines
 
 # -r 72: Set hard wrap margin to 72 chars

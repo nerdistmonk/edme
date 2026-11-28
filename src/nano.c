@@ -2297,16 +2297,14 @@ int main(int argc, char **argv)
 	if (startup_problem)
 		statusline(ALERT, "%s", startup_problem);
 
-#define NOTREBOUND  first_sc_for(MMAIN, do_help) && \
-						first_sc_for(MMAIN, do_help)->keycode == 0x07
-#else
-#define NOTREBOUND  TRUE
 #endif
 
 #ifdef ENABLE_HELP
+	const keystruct *helpsc = first_sc_for(MMAIN, do_help);
+
 	if (openfile->filename[0] == '\0' && openfile->totsize == 0 &&
-				openfile->next == openfile && !ISSET(NO_HELP) && NOTREBOUND)
-		statusbar(_("Welcome to edme.  For basic help, type Ctrl+G."));
+				openfile->next == openfile && !ISSET(NO_HELP) && helpsc)
+		statusline(HUSH, _("Welcome to edme.  For basic help, type %s."), helpsc->keystr);
 #endif
 
 #ifdef ENABLE_LINENUMBERS
