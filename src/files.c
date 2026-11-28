@@ -947,12 +947,15 @@ void execute_command(const char *command)
 		if (dup2(from_fd[1], STDERR_FILENO) < 0)
 			exit(4);
 
+		/* Drop the extra copy of the write end, so background jobs that
+		 * redirect their output do not keep the pipe open. */
+		close(from_fd[1]);
+
 		/* If the parent sends text, connect the read end of the
 		 * feeding pipe to the child's input stream. */
 		if (should_pipe) {
 			if (dup2(to_fd[0], STDIN_FILENO) < 0)
 				exit(5);
-			close(from_fd[1]);
 			close(to_fd[1]);
 		}
 
@@ -1046,10 +1049,16 @@ void execute_command(const char *command)
 		add_undo(COUPLE_END, N_("filtering"));
 	}
 
-	/* Wait for the external command (and possibly data sender) to terminate. */
+	/* Wait for the external command (and possibly data sender) to terminate.
+	 * Then clear their PIDs, so that a later ^C cannot signal a reused PID. */
+	bool sender_started = should_pipe && pid_of_sender > 0;
+
 	waitpid(pid_of_command, &command_status, 0);
-	if (should_pipe && pid_of_sender > 0)
+	pid_of_command = -1;
+	if (sender_started) {
 		waitpid(pid_of_sender, &sender_status, 0);
+		pid_of_sender = -1;
+	}
 
 	/* If the command failed, show what the shell reported. */
 	if (!WIFEXITED(command_status) || WEXITSTATUS(command_status))
@@ -1057,7 +1066,7 @@ void execute_command(const char *command)
 							_("Error: %s"), openfile->current->prev &&
 							strstr(openfile->current->prev->data, ": ") ?
 							strstr(openfile->current->prev->data, ": ") + 2 : "---");
-	else if (should_pipe && pid_of_sender > 0 &&
+	else if (sender_started &&
 				(!WIFEXITED(sender_status) || WEXITSTATUS(sender_status)))
 		statusline(ALERT, _("Piping failed"));
 

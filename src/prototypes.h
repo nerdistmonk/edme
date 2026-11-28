@@ -367,7 +367,7 @@ void suggest_ctrlT_ctrlZ(void);
 void finish(void);
 void close_and_go(void);
 void do_exit(void);
-void die(const char *msg, ...);
+void die(const char *msg, ...) __attribute__((noreturn));
 void window_init(void);
 void install_handler_for_Ctrl_C(void);
 void restore_handler_for_Ctrl_C(void);
