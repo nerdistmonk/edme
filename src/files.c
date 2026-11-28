@@ -933,6 +933,11 @@ void execute_command(const char *command)
 		if (theshell == NULL)
 			theshell = (char *)"/bin/sh";
 
+		/* Edme ignores ^C and ^\ by default, and the command would inherit that,
+		 * so restore the defaults for it. */
+		signal(SIGINT, SIG_DFL);
+		signal(SIGQUIT, SIG_DFL);
+
 		/* Child: close the unused read end of the output pipe. */
 		close(from_fd[0]);
 
